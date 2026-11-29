@@ -1,0 +1,78 @@
+// Quick literal hero props built by the news agent (generic, our own work → CC0). Used as scene.hero names 'prim/...'.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const M = (c, r = .45, m = 0, cc = 0) => new THREE.MeshPhysicalMaterial({color: c, roughness: r, metalness: m, clearcoat: cc, clearcoatRoughness: .3});
+const white = M(0xdfe2e6, .38, 0, .5), dark = M(0x23262c, .4, .6), alloy = M(0xa7acb4, .3, 1), rubber = M(0x101114, .9), glass = M(0x05070a, .05, .2, 1),
+  blue = M(0x6f8fd6, .5, .2), suit = M(0x555b69, .8), vest = M(0xd8792a, .65), helm = M(0xe8e9ec, .3, 0, .6);
+const add = (g, mesh, x = 0, y = 0, z = 0) => { mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); return mesh; };
+const rb = (g, w, h, d, m, x, y, z, r = .04) => add(g, new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m), x, y, z);
+const V = (a) => new THREE.Vector3(...a);
+/** capsule/cylinder segment between two points */
+function seg(g, a, b, r, m, cap = true) { const A = V(a), B = V(b), d = B.clone().sub(A), L = d.length();
+  const o = new THREE.Mesh(cap ? new THREE.CapsuleGeometry(r, L, 8, 20) : new THREE.CylinderGeometry(r, r, L, 16), m);
+  o.position.copy(A).add(B).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); o.castShadow = o.receiveShadow = true; g.add(o); return o; }
+const ball = (g, p, r, m) => add(g, new THREE.Mesh(new THREE.SphereGeometry(r, 24, 18), m), ...p);
+/** disc joint, axis along x */
+const joint = (g, p, r, w, m = dark) => { const o = add(g, new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 32), m), ...p); o.rotation.z = Math.PI / 2;
+  const c = add(g, new THREE.Mesh(new THREE.CylinderGeometry(r * .45, r * .45, w + .006, 24), alloy), ...p); c.rotation.z = Math.PI / 2; return o; };
+
+function arm(g, s, sh, el, wr) {
+  joint(g, sh, .062, .09); seg(g, sh, el, .04, white); joint(g, el, .045, .095); seg(g, el, wr, .033, white); ball(g, wr, .036, dark);
+  const t = [wr[0], wr[1] - .02, wr[2] + .1]; for (const k of [-1, 1]) { seg(g, [wr[0] + k * .03, wr[1], wr[2] + .02], [t[0] + k * .045, t[1], t[2]], .011, alloy); seg(g, [t[0] + k * .045, t[1], t[2]], [t[0] + k * .015, t[1] - .005, t[2] + .05], .009, rubber); }
+}
+function wheeledBase(g) {
+  rb(g, .52, .16, .56, white, 0, .13, 0, .07); rb(g, .525, .025, .565, dark, 0, .075, 0, .01);
+  for (const x of [-.24, .24]) for (const z of [-.2, .2]) { const w = add(g, new THREE.Mesh(new THREE.CylinderGeometry(.065, .065, .05, 32), rubber), x, .065, z); w.rotation.z = Math.PI / 2; }
+  rb(g, .22, .035, .012, glass, 0, .14, .282, .006);
+}
+function head(g, x, y, z) { rb(g, .24, .15, .17, white, x, y, z, .06); rb(g, .19, .07, .02, glass, x, y + .005, z + .082, .02); for (const k of [-.045, .045]) ball(g, [x + k, y + .005, z + .094], .014, blue); }
+/** generic folding home robot, fully extended: wheeled base, three-section column, two arms */
+export function foldBot() {
+  const g = new THREE.Group(); wheeledBase(g);
+  seg(g, [0, .22, -.1], [0, .62, -.17], .07, white); joint(g, [0, .65, -.17], .095, .22);
+  seg(g, [0, .68, -.16], [0, 1.02, -.02], .065, white); joint(g, [0, 1.05, -.01], .085, .2);
+  rb(g, .36, .34, .2, white, 0, 1.27, 0, .09); rb(g, .16, .012, .01, blue, 0, 1.31, .101, .003);
+  seg(g, [0, 1.42, 0], [0, 1.52, 0], .035, dark); head(g, 0, 1.6, .01);
+  arm(g, -1, [-.23, 1.37, 0], [-.34, 1.08, .04], [-.3, .92, .3]); arm(g, 1, [.23, 1.37, 0], [.34, 1.08, .04], [.3, .92, .3]);
+  return g;
+}
+/** the same robot folded flat (under 40 cm) */
+export function foldBotClosed() {
+  const g = new THREE.Group(); wheeledBase(g);
+  rb(g, .36, .13, .34, white, 0, .285, -.03, .06); head(g, 0, .29, .17);
+  for (const k of [-1, 1]) { joint(g, [k * .23, .28, -.12], .06, .09); seg(g, [k * .24, .28, -.12], [k * .25, .28, .14], .038, white); joint(g, [k * .25, .28, .16], .043, .08); seg(g, [k * .22, .245, .2], [k * .1, .22, .27], .025, white); }
+  return g;
+}
+/** faceless worker walking a four-conductor bundle high up, slim waist + leg exoskeleton, lattice mast behind */
+export function lineWorker() {
+  const g = new THREE.Group(); const w = new THREE.Group(); g.add(w);
+  const wire = M(0x8f949c, .35, 1);
+  for (const x of [-.24, .24]) for (const y of [.55, .13]) seg(g, [x, y, -7], [x, y, 2.2], .022, wire, false);
+  for (const z of [-.75, -3.4]) { for (const y of [.55, .13]) seg(g, [-.24, y, z], [.24, y, z], .018, dark, false); for (const x of [-.24, .24]) { seg(g, [x, .13, z], [x, .55, z], .018, dark, false); ball(g, [x, .55, z], .05, alloy); ball(g, [x, .13, z], .05, alloy); } }
+  const foot = (x, z) => { rb(w, .12, .09, .27, rubber, x, .615, z + .04, .035); };
+  const L = {hip: [-.12, 1.38, 0], knee: [-.2, 1.04, .26], ank: [-.23, .66, .2]}, R = {hip: [.12, 1.38, 0], knee: [.2, 1.0, .02], ank: [.23, .66, -.2]};
+  for (const [s, side] of [[-1, L], [1, R]]) {
+    seg(w, side.hip, side.knee, .082, suit); seg(w, side.knee, side.ank, .062, suit); foot(side.ank[0], side.ank[2]);
+    // exoskeleton: struts on the outside of each leg with motor discs at hip and knee
+    const o = (p, k = .105) => [p[0] + s * k, p[1], p[2]];
+    seg(w, o(side.hip, .12), o(side.knee), .022, dark); seg(w, o(side.knee), o(side.ank, .08), .018, alloy);
+    joint(w, o(side.hip, .125), .07, .045); joint(w, o(side.knee), .055, .04);
+    const mid = side.hip.map((v, i) => v * .4 + side.knee[i] * .6); rb(w, .19, .055, .19, dark, mid[0], mid[1], mid[2], .02);
+    const shin = side.knee.map((v, i) => v * .55 + side.ank[i] * .45); rb(w, .145, .05, .145, dark, shin[0], shin[1], shin[2], .02);
+    ball(w, o(side.hip, .15), .018, blue);
+  }
+  rb(w, .34, .17, .22, suit, 0, 1.42, 0, .07); rb(w, .39, .085, .27, dark, 0, 1.48, 0, .035); rb(w, .17, .16, .07, dark, 0, 1.52, -.16, .025);
+  seg(w, [0, 1.55, 0], [0, 1.88, .06], .15, suit); rb(w, .35, .33, .29, vest, 0, 1.77, .045, .11); for (const y of [1.7, 1.82]) rb(w, .356, .028, .296, helm, 0, y, .045, .008);
+  seg(w, [0, 1.95, .07], [0, 2.05, .09], .05, suit); ball(w, [0, 2.14, .1], .115, suit);
+  add(w, new THREE.Mesh(new THREE.SphereGeometry(.14, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), helm), 0, 2.17, .09); add(w, new THREE.Mesh(new THREE.CylinderGeometry(.155, .155, .014, 32), helm), 0, 2.17, .1);
+  for (const s of [-1, 1]) { const sh = [s * .21, 1.9, .06], el = [s * .38, 1.62, .1], hd = [s * .34, 1.38, .28]; seg(w, sh, el, .06, suit); seg(w, el, hd, .047, suit); ball(w, hd, .055, rubber); }
+  seg(w, [0, 1.5, -.2], [.24, .57, -.55], .008, vest, false); // safety lanyard to the conductor
+  // lattice mast far behind
+  const t = new THREE.Group(); t.position.set(-1.7, 0, -5.5); g.add(t); const st = M(0x6b7180, .5, .8), H = 5.4, n = 7;
+  const corner = (i, sx, sz) => { const k = 1 - i / n * .65; return [sx * .75 * k, -.6 + i * H / n, sz * .75 * k]; };
+  for (let i = 0; i < n; i++) for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
+    seg(t, corner(i, ...a), corner(i + 1, ...a), .03, st, false); seg(t, corner(i, ...a), corner(i + 1, ...b), .016, st, false); seg(t, corner(i + 1, ...a), corner(i + 1, ...b), .016, st, false); }
+  for (const y of [3.4, 4.5]) { seg(t, [-1.3, y, 0], [1.3, y, 0], .03, st, false); for (const x of [-1.25, 1.25]) seg(t, [x, y, 0], [x, y - .35, 0], .025, glass, false); }
+  g.userData.frame = w; return g;
+}
+export const PRIMS = {'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};

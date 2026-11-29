@@ -1662,7 +1662,8 @@ cam.setViewOffset(W, H, 0, H * (sc.shift ?? 0.2), W, H);
 if (sc.look) {
   const LOOK = await import('./look.js');
   grid.visible = ring.visible = glow.visible = false;
-  let heroObj = null;
+  let heroObj = null, frameObj = null;
+  const {PRIMS} = await import('./prims.js');
   if (sc.hero) { const hs = Array.isArray(sc.hero) ? sc.hero : [sc.hero]; heroObj = new THREE.Group(); scene.add(heroObj);
     for (const h of hs) { if (h.name === 'prim/wafer') { // silicon wafer standing on a thin stand (die grid drawn on canvas)
         const cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d'); c.fillStyle = '#8d93a6'; c.fillRect(0, 0, 512, 512);
@@ -1671,6 +1672,8 @@ if (sc.look) {
         const d = new THREE.Mesh(new THREE.CircleGeometry(.36, 96), new THREE.MeshPhysicalMaterial({map: tx, metalness: .7, roughness: .22, iridescence: .8, side: THREE.DoubleSide})); w.add(d);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(.36, .008, 8, 96), new THREE.MeshStandardMaterial({color: 0xcfd3da, metalness: 1, roughness: .3})); w.add(rim);
         const st_ = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, (h.y ?? .9) - .36, 16), rim.material); st_.position.y = -.36 - ((h.y ?? .9) - .36) / 2; w.add(st_); heroObj.add(w); continue; }
+      if (PRIMS[h.name]) { const o = PRIMS[h.name](); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
+        if (o.userData.frame) { scene.add(o); frameObj = o.userData.frame; } else heroObj.add(o); continue; }   // userData.frame: auto-frame only that part, the rest is scenery
       const g = await load(h.name); const o = SkeletonUtils.clone(g.scene); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
       for (const [n, v] of Object.entries(h.pose || {})) { const nd = o.getObjectByName(n); if (nd) typeof v === 'number' ? (nd.rotation.x = v) : Object.assign(nd.rotation, v); }
       for (const n of h.hide || []) { const nd = o.getObjectByName(n); if (nd) nd.removeFromParent(); } if (!h.raw) LOOK.pro(o, {people: h.name.includes('people/'), paint: h.paint}); for (const [n, c] of Object.entries(h.recolor || {})) o.getObjectByName(n)?.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(c); } }); heroObj.add(o); } }
@@ -1678,7 +1681,7 @@ if (sc.look) {
   const L = LOOK.setup({renderer, scene, cam, composer, preset: sc.look === true ? 'studio' : sc.look, dof: sc.dof !== 0});
   let tgt = new THREE.Vector3(...ct);
   if (heroObj && !sc.cam) { const h0 = Array.isArray(sc.hero) ? sc.hero[0] : sc.hero; const top = S.stat ? $('stat').getBoundingClientRect().bottom + 24 : 150, bottom = Math.min(980, $('bottom').getBoundingClientRect().top - 24);
-    tgt = LOOK.heroCam(cam, heroObj, {frac: h0.frac ?? .9, az: h0.az ?? .55, el: h0.el ?? .16, top, bottom}).target; }
+    tgt = LOOK.heroCam(cam, frameObj || heroObj, {frac: h0.frac ?? .9, az: h0.az ?? .55, el: h0.el ?? .16, top, bottom}).target; }
   L.focus(tgt); L.render();
 } else composer.render();
 window.ready = true;
