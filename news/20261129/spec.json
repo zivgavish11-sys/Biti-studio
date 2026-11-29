@@ -1,0 +1,104 @@
+{
+ "date_label": "חדשות היום · 29.11",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "רובוט ביתי שמתקפל לגודל של שואב אבק גדול",
+    "שלד רובוטי לעובדים על קו מתח, מאות מטרים מעל נהר"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "hero": [
+     {
+      "name": "prim/foldBot",
+      "x": -0.4,
+      "z": 0,
+      "ry": 0.35,
+      "az": 0.2,
+      "el": 0.14
+     },
+     {
+      "name": "prim/foldBotClosed",
+      "x": 0.55,
+      "z": 0.35,
+      "ry": -0.5
+     }
+    ],
+    "color": "cyan"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "1.8 מ׳",
+   "statSub": "הגובה כשהוא פתוח, לפי הדיווחים",
+   "statColor": "cyan",
+   "title": "רובוט ביתי<br>ש<span class=\"pill\">מתקפל</span>",
+   "text": "KNOWIN-X1 הוצג בתערוכה בשנזן. לפי החברה הוא מסדר, משקה עציצים ולומד משימה מהדגמה אחת. שוק ביתי: 2027.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "CGTN, PEdaily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "hero": [
+     {
+      "name": "prim/foldBot",
+      "x": -0.38,
+      "z": 0,
+      "ry": 0.55,
+      "az": 0.15,
+      "el": 0.14,
+      "frac": 1.05
+     },
+     {
+      "name": "prim/foldBotClosed",
+      "x": 0.5,
+      "z": 0.3,
+      "ry": -0.45
+     }
+    ],
+    "color": "cyan"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "364 מ׳",
+   "statSub": "גובה העבודה מעל הנהר, לפי הדיווח",
+   "statColor": "orange",
+   "title": "<span class=\"pill\">שלד רובוטי</span><br>על קו המתח",
+   "text": "לפי הדיווח בסין, עובדי חשמל השתמשו בשלד רובוטי של 2.5 ק״ג בבדיקת קו מתח מעל נהר היאנגצה. הוא מסייע לרגליים ולגב התחתון.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "CCTV דרך IT之家 · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "hero": {
+     "name": "prim/lineWorker",
+     "ry": 0.55,
+     "az": 0.15,
+     "el": 0.1,
+     "frac": 1.0
+    },
+    "color": "orange"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "hero": {
+     "name": "pro/serviceRobot",
+     "ry": 0.35,
+     "az": 0.35
+    },
+    "color": "cyan"
+   }
+  }
+ ]
+}
