@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 const M = (c, r = .45, m = 0, cc = 0) => new THREE.MeshPhysicalMaterial({color: c, roughness: r, metalness: m, clearcoat: cc, clearcoatRoughness: .3});
-const white = M(0xdfe2e6, .38, 0, .5), dark = M(0x23262c, .4, .6), alloy = M(0xa7acb4, .3, 1), rubber = M(0x101114, .9), glass = M(0x05070a, .05, .2, 1),
-  blue = M(0x6f8fd6, .5, .2), suit = M(0x555b69, .8), vest = M(0xd8792a, .65), helm = M(0xe8e9ec, .3, 0, .6);
+const white = M(0xdfe2e6, .38, 0, .5), dark = M(0x2e323a, .4, .6), alloy = M(0xa7acb4, .3, 1), rubber = M(0x101114, .9), glass = M(0x05070a, .05, .2, 1),
+  blue = M(0x6f8fd6, .5, .2), suit = M(0x7d8598, .8), vest = M(0xd8792a, .65), helm = M(0xe8e9ec, .3, 0, .6);
 const add = (g, mesh, x = 0, y = 0, z = 0) => { mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); return mesh; };
 const rb = (g, w, h, d, m, x, y, z, r = .04) => add(g, new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), m), x, y, z);
 const V = (a) => new THREE.Vector3(...a);
@@ -68,7 +68,7 @@ export function lineWorker() {
   for (const s of [-1, 1]) { const sh = [s * .21, 1.9, .06], el = [s * .38, 1.62, .1], hd = [s * .34, 1.38, .28]; seg(w, sh, el, .06, suit); seg(w, el, hd, .047, suit); ball(w, hd, .055, rubber); }
   seg(w, [0, 1.5, -.2], [.24, .57, -.55], .008, vest, false); // safety lanyard to the conductor
   // lattice mast far behind
-  const t = new THREE.Group(); t.position.set(-1.7, 0, -5.5); g.add(t); const st = M(0x6b7180, .5, .8), H = 5.4, n = 7;
+  const t = new THREE.Group(); t.position.set(-1.15, 0, -4.2); g.add(t); const st = M(0x9aa2b4, .5, .8), H = 5.4, n = 7;
   const corner = (i, sx, sz) => { const k = 1 - i / n * .65; return [sx * .75 * k, -.6 + i * H / n, sz * .75 * k]; };
   for (let i = 0; i < n; i++) for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
     seg(t, corner(i, ...a), corner(i + 1, ...a), .03, st, false); seg(t, corner(i, ...a), corner(i + 1, ...b), .016, st, false); seg(t, corner(i + 1, ...a), corner(i + 1, ...b), .016, st, false); }
