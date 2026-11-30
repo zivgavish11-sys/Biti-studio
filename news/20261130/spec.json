@@ -1,0 +1,152 @@
+{
+ "date_label": "חדשות היום · 30.11",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "רובוט מפעל חדש שמחליף סוללות בלי להיכבות",
+    "בסין נפתח תיאטרון שבו רובוטים מופיעים לצד רקדנים"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": -0.55,
+      "z": 0,
+      "ry": 0.4,
+      "az": 0.05,
+      "el": 0.1
+     },
+     {
+      "name": "pro/humanoid",
+      "x": 0.55,
+      "z": 0,
+      "ry": -0.35,
+      "pose": {
+       "shoulderR": {
+        "x": -0.5,
+        "z": -1.1
+       },
+       "elbowR": -0.9,
+       "shoulderL": {
+        "x": -0.2,
+        "z": 1.3
+       },
+       "elbowL": -0.5
+      }
+     },
+     {
+      "name": "prim/operaMask",
+      "raw": true,
+      "x": 0.55,
+      "z": 0,
+      "ry": -0.35
+     }
+    ],
+    "color": "cyan"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "8 שעות",
+   "statSub": "זמן העבודה המרבי ברצף, לפי החברה",
+   "statColor": "cyan",
+   "title": "רובוט מפעל<br><span class=\"pill\">בלי להיכבות</span>",
+   "text": "UBTech הסינית השיקה את Walker S3, רובוט דמוי אדם לתעשייה. לפי החברה, אפשר להחליף לו סוללה בזמן שהוא ממשיך לפעול.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "The Paper, MyDrivers · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": -0.36,
+      "z": 0,
+      "ry": 2.6,
+      "az": 0.15,
+      "el": 0.1,
+      "frac": 1.05
+     },
+     {
+      "name": "prim/swapStation",
+      "x": 0.38,
+      "z": 0.1,
+      "ry": -0.55
+     }
+    ],
+    "color": "cyan"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "29.11",
+   "statSub": "ערב הבכורה בעיר צ'נגדו שבסין",
+   "statColor": "orange",
+   "title": "רובוטים<br><span class=\"pill\">על הבמה</span>",
+   "text": "לפי הדיווחים, רובוטים ביצעו תנועות מהאופרה הסינית, ריקודים והחלפת מסכות, יחד עם רקדנים בשר ודם.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "Sohu, Sina · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "hero": [
+     {
+      "name": "prim/operaStage",
+      "raw": true,
+      "x": 0,
+      "z": 0,
+      "az": 0.12,
+      "el": 0.08,
+      "frac": 1.0
+     },
+     {
+      "name": "pro/humanoid",
+      "x": 0,
+      "z": 0,
+      "ry": 0.15,
+      "pose": {
+       "shoulderR": {
+        "x": -0.5,
+        "z": -1.1
+       },
+       "elbowR": -0.9,
+       "shoulderL": {
+        "x": -0.2,
+        "z": 1.3
+       },
+       "elbowL": -0.5
+      }
+     },
+     {
+      "name": "prim/operaMask",
+      "raw": true,
+      "x": 0,
+      "z": 0,
+      "ry": 0.15
+     }
+    ],
+    "color": "orange"
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "hero": {
+     "name": "pro/industrialArm",
+     "ry": 0.5,
+     "az": 0.35
+    },
+    "color": "cyan"
+   }
+  }
+ ]
+}

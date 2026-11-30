@@ -75,4 +75,43 @@ export function lineWorker() {
   for (const y of [3.4, 4.5]) { seg(t, [-1.3, y, 0], [1.3, y, 0], .03, st, false); for (const x of [-1.25, 1.25]) seg(t, [x, y, 0], [x, y - .35, 0], .025, glass, false); }
   g.userData.frame = w; return g;
 }
-export const PRIMS = {'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** battery swap rack: pedestal with two bays, one pack seated and one half pulled out (hot swap) */
+export function swapStation() {
+  const g = new THREE.Group();
+  rb(g, .5, .06, .42, dark, 0, .03, 0, .02); rb(g, .12, .72, .12, alloy, 0, .42, -.08, .02);
+  rb(g, .56, .5, .3, dark, 0, 1.0, -.03, .05);
+  for (const [x, out] of [[-.13, 0], [.13, .2]]) {
+    rb(g, .21, .39, .02, glass, x, 1.0, .125, .01);
+    rb(g, .18, .35, .22, white, x, 1.0, .05 + out, .03); rb(g, .1, .03, .04, dark, x, 1.12, .17 + out, .012);
+    for (let i = 0; i < 4; i++) rb(g, .09, .018, .006, blue, x, .9 + i * .036, .163 + out, .003);
+  }
+  return g;
+}
+/** round wooden stage with a red curtain behind */
+export function operaStage() {
+  const g = new THREE.Group(), wood = M(0x6b4528, .55), red = M(0x8e1420, .7), gold = M(0xc59a45, .35, .8);
+  add(g, new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, .06, 64), wood), 0, -.03, 0);
+  const rim = add(g, new THREE.Mesh(new THREE.TorusGeometry(1.0, .018, 12, 80), gold), 0, 0, 0); rim.rotation.x = Math.PI / 2;
+  for (let i = -8; i <= 8; i++) { const x = i * .135; add(g, new THREE.Mesh(new THREE.CylinderGeometry(.085, .095, 2.1, 20), red), x, 1.05, -.95 + Math.abs(i % 2) * .05); }
+  rb(g, 2.4, .16, .2, red, 0, 2.14, -.9, .06); rb(g, 2.42, .025, .22, gold, 0, 2.05, -.9, .008);
+  return g;
+}
+/** painted face-changing (bian lian) style mask, placed at humanoid head height; own generic pattern */
+export function operaMask() {
+  const g = new THREE.Group(), cv = document.createElement('canvas'); cv.width = cv.height = 512; const c = cv.getContext('2d');
+  c.fillStyle = '#b3131f'; c.fillRect(0, 0, 512, 512);
+  const blob = (col, pts) => { c.fillStyle = col; for (const m of [1, -1]) { c.beginPath(); pts.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](256 + m * x, y)); c.fill(); } };
+  blob('#f4efe2', [[12, 205], [60, 120], [185, 100], [160, 215], [80, 250]]);
+  blob('#101014', [[25, 215], [75, 165], [170, 140], [130, 215], [60, 230]]);
+  blob('#e9b93a', [[0, 40], [38, 90], [10, 190], [0, 190]]);
+  blob('#f4efe2', [[0, 360], [105, 345], [140, 300], [95, 410], [0, 420]]);
+  blob('#101014', [[0, 375], [75, 368], [48, 392], [0, 392]]);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const geo = new THREE.PlaneGeometry(.21, .27, 32, 32), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const u = p.getX(i) / .105, v = p.getY(i) / .135, k = Math.max(0, 1 - Math.hypot(u, v)); p.setZ(i, .06 * Math.sqrt(Math.max(0, 1 - u * u * .8 - v * v * .5)) - .06 + k * .012);
+    const w = Math.sqrt(Math.max(0, 1 - v * v * .82)); p.setX(i, p.getX(i) * w); }
+  geo.computeVertexNormals();
+  add(g, new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({map: t, roughness: .35, clearcoat: .6, side: THREE.DoubleSide})), 0, 1.62, .15);
+  return g;
+}
+export const PRIMS = {'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
