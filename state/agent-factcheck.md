@@ -87,3 +87,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-11-30 news/20261130 (spec+caption+dms): Walker S3 OK. Theatre: robots-did-mask-changing overclaim → softening sent to news inbox. Not yet scheduled in Buffer/Metricool → no notification.
 - 2026-12-01 news/20261201 spec+caption+dms: all OK; 1 minor DM-2 fix (unnamed sources unconfirmed; Samsung declined to comment) → inbox/news. DM-only; no push.
 - 2026-12-01 video ep032-poweroff script: core OK; 2 soft fixes (home robots "lighter+soft" → "some"; "fall won't hurt" → "less dangerous") + optional "most robots collapse" → inbox/video. Script stage, not scheduled → no push.
+- 2026-12-01 video ep033-grandma script: 1 fix — AI fall-risk line implied it is for E-BAR; MIT News: separate project, new robot (Kamienski) → "בפרויקט נפרד". Optional "מעל גיל 65" (CDC). Rest OK → inbox/video. Script stage, airs 2.12 (>12 h) → no push.
