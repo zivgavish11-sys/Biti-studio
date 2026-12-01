@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP035-crib — pro-v3 night, NEW set: nursery at 3 AM (media run 22: nursery35 + smartBassinet35 + babySwaddle35 + phoneNight35). Generic robotic bassinet, no brand. Camera v3 (test ep032–036).
+// Ziv 2026-12-02: hook 4 "היא מקשיבה לבכי"; no mid follow, no end question; last line "עוד הסברים כאלה? תעקבו." on the outro card.
+// Phrases: 0-1 hook | 2 microphones | 3-5 cry → motor rocks the platform + white noise | 6-11 not calming → steps up to the top level | 12-14 asleep → back to gentle
+//          15-21 sack clipped to the sides; no clips = no motion; stays on the back | 22-26 TWIST minutes at the top → stops on purpose + alert to the parents' phone | 27-31 food / diaper / hug | 32-33 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win} from '/engine/lib/core.js';
+import {orbRig} from '/engine/props/fx-biti.js';
+import {camV3} from '/engine/lib/cam-v3.js';
+import {nightLights, rock, levels, clipLock, cry, breathe, waves, phoneAlert} from '/engine/props/fx-ep035.js';
+const st = await studio({look: 'hero', episode: 35, fog: .001, outro: 'card', outroAt: 32,
+  hook: ['היא <span class="pill">שומעת</span>', 'אותו'], hookEnd: 3.1,
+  keys: ['סתם.', 'לבכי.', 'מיקרופונים.', 'לבכות,', 'מנוע', 'לבן.', 'שלב:', 'מהיר', 'גבוהה.', 'נרדם,', 'עדין.', 'שומר', 'בשק', 'לתפסים', 'מתחיל.', 'הגב.', 'חכם:', 'מפסיקה.', 'בכוונה.', 'התראה', 'חיבוק.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/nursery35'); room.updateMatrixWorld(true);
+const bass = await M('robots/smartBassinet35'); bass.position.copy(S(room, 'bassinetSpot')); bass.updateMatrixWorld(true);
+const baby = await M('people/mannequin-babySwaddle35'); bass.getObjectByName('platform').attach(baby); baby.position.set(0, .06, 0);
+const phone = await M('everyday/phoneNight35'); phone.position.copy(S(room, 'parentsPhoneSpot')); phone.rotation.y = -.3;
+const orb = await M('robots/bitiOrb');
+scene.updateMatrixWorld(true);
+const cryW = waves(scene, S(baby, 'mouthSpot'), {dir: V(-1, .6, 0), n: 3, r0: .03, r1: .22, color: 0x8ea6ff});
+const noise = waves(scene, S(bass, 'speakerSpot'), {dir: V(0, 0, 1), n: 4, r0: .06, r1: .55, arc: 1.8, color: 0x4f6fe0, speed: .5});
+const al = phoneAlert(st, phone.getObjectByName('screen'));
+const BB = S(bass, 'babySpot');
+const PL = await proLook(st, {mode: 'night', robots: [], people: [], focus: BB, exposure: 1.1});
+const NL = nightLights(scene, room);
+const C3 = camV3(st);
+const rig = orbRig(st, orb);
+const PH = S(phone, 'glowSpot');
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const EYE0 = [[BB.x + 1.1, 1.55, BB.z + 2.4], [BB.x + .05, .85, BB.z]], EYE1 = [[BB.x + .95, 1.5, BB.z + 2.1], [BB.x + .05, .82, BB.z]];
+const HIGH = [[BB.x + .75, 1.75, BB.z + 1.0], [BB.x - .05, .8, BB.z]], HIGH2 = [[BB.x - .7, 1.7, BB.z + 1.1], [BB.x, .78, BB.z]];
+const CLOSE = [[BB.x + .55, 1.05, BB.z + .85], [BB.x + .02, .72, BB.z + .15]], CLIP = [[BB.x + .45, .95, BB.z + .65], [BB.x + .08, .7, BB.z + .05]];
+const WIDE = [[BB.x + 2.2, 2.6, BB.z + 3.2], [BB.x - .3, .6, BB.z - .3]];
+const PHN = [[PH.x - .4, PH.y + .45, PH.z + .35], [PH.x, PH.y - .03, PH.z]], HALL = S(room, 'hallSpot'), HALLV = [[HALL.x, 1.5, HALL.z], [PH.x, PH.y, PH.z]];
+st.frame(t => {
+  // ---------- state ----------
+  let lv = 0, crying = 0, timeout = 0, lock = 1;
+  if (t < A[12]) { crying = 1; lv = t < A[3] ? 1 : t < A[6] ? 1 : t < A[8] ? 2 : t < A[9] ? 3 : 4; }
+  else if (t < A[15]) { crying = t < A[12] + .4 ? 1 : 0; lv = t < A[13] ? 3 : t < A[14] ? 2 : 1; }
+  else if (t < A[22]) { crying = 0; lv = 1; lock = t < A[18] - .1 ? 0 : 1; if (t > A[19] && t < A[20]) lock = 0; if (lock < 1) lv = 0; }
+  else if (t < A[27]) { crying = 1; lv = 4; timeout = t > A[24] ? 1 : 0; }
+  else { crying = 1; lv = 0; timeout = 1; }
+  const lockK = lock ? sm(0, 1, 1) : 0; clipLock(bass, t > A[17] && t < A[18] + .1 ? sm(A[17] + .3, A[18] + .1, t) : lockK);
+  rock(bass, t * 3, timeout ? 0 : lv); levels(bass, lv, {timeout});
+  cry(baby, crying, t * 3); breathe(baby, t * 3, {fast: crying});
+  cryW.update(t * 3, crying && t < A[12] + .4 ? 1 : 0); noise.update(t * 3, lv > 0 && !timeout && t > A[5] - .2 && t < A[15] ? 1 : 0);
+  al.alert = t > A[26] - .1 ? 1 : 0; al.update(t); NL.set(1, {parents: t > A[26] ? .3 : 0});
+  // ---------- camera ----------
+  const KF = [k(0, EYE0), k(1.6, EYE1), k(2.8, WIDE), k(A[2] + .3, HIGH), k(A[4] + .3, CLOSE), k(A[5] + .2, HIGH), k(A[6] + .3, HIGH2), k(B[11], HIGH2),
+    k(A[12] + .3, EYE1), k(B[14], EYE1), k(A[15] + .3, CLIP), k(B[21], CLOSE), k(A[22] + .3, HIGH), k(B[25], HIGH), k(A[26] + .3, PHN), k(B[26], PHN),
+    k(A[27] + .3, WIDE), k(B[31], EYE1), k(A[32] + .2, EYE0), k(END, EYE0)];
+  const r = C3.path(t, KF);
+  // ---------- Biti ----------
+  const dir = r.ct.clone().sub(r.cp).normalize(), RT = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
+  const near = (d, s, u) => r.cp.clone().addScaledVector(dir, d).addScaledVector(RT, s).add(V(0, u, 0));
+  const IN = S(room, 'doorSpot').setY(1.6);
+  let op = null, mood = 'curious', pt = 0;
+  if (t < 3.2) { op = IN.clone().lerp(near(1.9, -.5, .15), sm(.3, 1.3, t)).lerp(IN, sm(2.6, 3.2, t)); pt = win(t, 1.2, 2.6, .2); }
+  else if (t > A[22] - .5 && t < B[25] + .5) { op = IN.clone().lerp(near(1.8, .5, .1), sm(A[22] - .5, A[22] + .3, t)).lerp(IN, sm(B[25], B[25] + .5, t)); mood = t < A[24] ? 'think' : 'surprise'; }
+  else if (t > A[32] - .5) { op = IN.clone().lerp(near(2.1, 0, .12), sm(A[32] - .5, A[32] + .3, t)); mood = 'happy'; }
+  orb.visible = !!op;
+  if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(r.cp.x, orb.position.y, r.cp.z); }
+  PL.update(t, r.ct);
+  return {cp: r.cp, ct: r.ct, fov: r.fov, noFlash: true, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const box = (x, y, txt, al2, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al2 < .02 || !txt) return; c.save(); c.globalAlpha = al2; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
+      const w = c.measureText(txt).width + 60, h = size * 1.6; st.rr(x - w / 2, y - h / 2, w, h, 18); c.fillStyle = bg; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(txt, x, y + size * .36); c.restore(); };
+    const co = (node, lab, a, b, dx, dy) => { const o = bass.getObjectByName(node); if (!o) return; const [x, y, z] = PJ(o.getWorldPosition(new THREE.Vector3())); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, y + dy), lab, x, y, win(t2, a, b, .25), 46); };
+    co('mic0', 'מיקרופון', A[2], B[3], 170, -260); co('platform', 'מנוע', A[4], B[4] + .2, -180, 220); co('speaker', 'רמקול', A[5], B[5] + .3, 180, -220);
+    co('clipL', 'תפס', A[18], B[21], -170, -240); co('clipR', 'תפס', A[18], B[21], 170, -240);
+    const lvA = win(t2, A[6], B[14] + .3, .3) + win(t2, A[22], B[25] + .3, .3);
+    if (lvA > .02) { const L = t2 < A[22] ? (t2 < A[8] ? 2 : t2 < A[9] ? 3 : t2 < A[12] ? 4 : t2 < A[13] ? 3 : t2 < A[14] ? 2 : 1) : 4; c.save(); c.globalAlpha = Math.min(1, lvA);
+      for (let i = 0; i < 4; i++) { st.rr(330 + i * 110, 500, 90, 40, 12); c.fillStyle = i < L ? (t2 > A[24] && t2 > A[22] ? '#f0502a' : '#8ea6ff') : 'rgba(255,255,255,.25)'; c.fill(); }
+      c.restore(); box(540, 590, t2 > A[24] && t2 > A[22] ? 'עצירה' : 'רמה ' + L, Math.min(1, lvA), {size: 40}); }
+    box(540, 520, 'נרדם ← נדנוד עדין', win(t2, A[12], B[14] + .3, .25) * 0, {size: 48});
+    box(540, 520, 'בלי תפסים = אין נדנוד', win(t2, A[19], B[20] + .3, .25), {size: 50, bg: '#f0502a', fg: '#fff'});
+    box(540, 520, 'שוכב על הגב', win(t2, A[21], B[21] + .3, .25), {size: 52, bg: '#8ea6ff'});
+    box(540, 680, '🍼 אוכל', win(t2, A[29] - .1, B[31] + .4, .2), {size: 50}); box(540, 790, '🧷 חיתול', win(t2, A[30] - .1, B[31] + .4, .2), {size: 50}); box(540, 900, '🤗 חיבוק', win(t2, A[31] - .1, B[31] + .4, .2), {size: 50});
+  }};
+});
+st.ready();
+</script></body></html>
