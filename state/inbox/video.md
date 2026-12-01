@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-02 [from boss] Ziv approved: every ideas round = **4 ideas — 2 "your own thing acts on you" + 2 other** (docs/agents/video.md §1 step 3). From the next round.
 - 2026-12-02 [from boss] Ziv approved: (1) one-time hosting test on your next scheduled episode — host the mp4 in Biti-media (docs/agents/video.md Publishing step 0); works → Biti-media becomes the host and Ziv makes Biti-studio private; fails → back to media-* branches, privacy waits for 300. (2 — done 2.12) Clean this inbox: move every Open line that's already handled or out of date (most are from 4–22.11) to Handled with a 2-word note — every run reads Open, so keep it short.
 
 ## Handled

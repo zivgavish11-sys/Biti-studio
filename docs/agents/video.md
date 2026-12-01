@@ -62,20 +62,22 @@ Right after the twist / surprise moment of every script, one short spoken line: 
 ### CTA tracking (Ziv 2026-11-25)
 For every episode add to its entry in state/episodes.json: `"cta": {"mid_follow_s": <second or null>, "end": "follow"|"question", "question": "<text or null>", "biti": [<seconds where Biti is on screen>] or []}`. Fill it when you schedule.
 
-### 1) Morning: three ideas (scheduled every day at 09:00 Manila time, or whenever Ziv asks)
+### 1) Morning: four ideas (scheduled every day at 09:00 Manila time, or whenever Ziv asks)
 **One open episode at a time (Ziv, 2026-11-03):** if an episode folder exists that is not yet in `state/episodes.json` and is waiting for Ziv (recording/approval), do NOT send new ideas — remind him in one line and continue that episode. New ideas only when nothing is open.
 1. Setup: `cd engine && npm i --silent` ; `python3 -c "import scipy" || pip install --break-system-packages -q scipy`.
 2. Read `state/episodes.json` (next episode number, past topics), `state/topics.md` (topic bank), `state/performance.md` (what worked).
-3. Pick **3 explainer topics** that were not done yet, from **different domains**:
+3. Pick **4 explainer topics** that were not done yet (Ziv 2026-12-02: 4 per round, was 3):
+   **2 + 2 split (Ziv 2026-12-02):** exactly **2 ideas = "your own thing acts on you"** — a robot/system the viewer owns or uses (car, vacuum, pool robot, phone…) suddenly does something that touches them, and we explain how (hits: ep024 drowsy 20k IG, phantom brake, hacked vacuum, pool robot). The other **2 = anything else** (follower question, viral clip, future/humanoids, deep science). Mark each idea [שלך] or [אחר].
+   Spread the 4 across **different domains**:
    איך רובוטים עובדים · בינה מלאכותית ברובוטים · רובוטים בחיי היום־יום · היסטוריה ועתיד.
    Prefer topics with (a) one jaw-dropping fact, (b) a strong visual idea in 3D, (c) relevance to everyday life, (d) a clear "who would I send this to?" answer (sends drive reach). Use performance learnings.
-   **Everyday first (Ziv 2026-11-07, analytics #2):** among the 3 ideas, prefer things people own at home or see every day, with a broad send-group ("שלחו את זה למי שיש לו שואב רובוטי") — vacuum = 746 TikTok views (record) vs surgeon/hospital workers = weakest.
+   **Everyday first (Ziv 2026-11-07, analytics #2):** among the ideas, prefer things people own at home or see every day, with a broad send-group ("שלחו את זה למי שיש לו שואב רובוטי") — vacuum = 746 TikTok views (record) vs surgeon/hospital workers = weakest.
    **Number hook when there is one (Ziv 2026-11-07):** if the topic has a strong concrete number/shock fact, put it in hook line 1 ("3,000 מדרגות" held 60% at 3 s vs 31% for a plain question). Not forced every time.
    **Deep science every 3rd episode (Ziv 2026-11-07):** he loves deeper, more scientific explanations — every third episode is a deep explainer (the science behind it: senses, physics, brain vs chip), may run ~25–30 s. Include at least one such idea when the next slot is a deep one.
    Quickly verify each idea's key fact with web search.
 4. For each idea write: **hook title** (2 short lines, max ~7 words, one key word in a pill), **one-line pitch**, **the wow fact**, **visual idea** (one line).
-5. **No images with the ideas (Ziv 2026-11-07: wastes tokens)** — send the 3 ideas as text only. Render a concept card only for the idea he picks, after he picks (optional): `python3 tools/concept.py <outdir> <nextEp> 'line1|line2 <span class="pill">word</span>?' ...` (append `::anim=Dance` etc. to vary).
-6. Send the 3 ideas (numbered, text only) and ask which one. Nothing else.
+5. **No images with the ideas (Ziv 2026-11-07: wastes tokens)** — send the 4 ideas as text only. Render a concept card only for the idea he picks, after he picks (optional): `python3 tools/concept.py <outdir> <nextEp> 'line1|line2 <span class="pill">word</span>?' ...` (append `::anim=Dance` etc. to vary).
+6. Send the 4 ideas (numbered, text only) and ask which one. Nothing else.
 
 ### 2) Script (after Ziv picks)
 **Read `docs/playbook.md` before writing every script and every idea set.** It is the retention playbook; follow it.
