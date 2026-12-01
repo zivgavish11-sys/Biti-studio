@@ -1,0 +1,136 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP032-poweroff — pro-v3 studio warm, NEW set: Israeli kids' playroom at dusk (media run 22 kit), frame0 eye level from the doorway. Camera v3 (test ep032–036).
+// Ziv 2026-12-02: no mid follow, no end question → last line "עוד הסברים כאלה? תעקבו." on the outro card. Voice = raw-voice-recut.mp3 (follow line moved to the end).
+// Phrases: 0-2 hook | 3-6 standing ≠ resting | 7-8 motor in every joint | 9-11 hundreds/s correct | 12-15 power gone → collapse (cut before contact)
+//          16-21 battery: knows the level → dock / sit on the bench | 22 sudden cut? (Biti twist) | 23-30 knee brake: spring presses, power releases, power gone → locks
+//          31-34 no brakes → lighter + soft cover | 35-36 payoff (doorway echo) | 37-38 outro card
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win} from '/engine/lib/core.js';
+import {orbRig} from '/engine/props/fx-biti.js';
+import {camV3} from '/engine/lib/cam-v3.js';
+import {collapse, sitPose, sway, brake, powerGauge} from '/engine/props/fx-ep032.js';
+const st = await studio({look: 'hero', episode: 32, fog: .001, outro: 'card', outroAt: 37,
+  hook: ['<span class="pill">עשרות קילו.</span>', 'בלי חשמל.'], hookEnd: 3.2,
+  keys: ['קילו,', 'נח.', 'מנוע,', 'בשנייה,', 'משתחררים.', 'צונחים,', 'בהפתעה.', 'להיטען,', 'פתאום?', 'הפוך.', 'קפיץ', 'משחרר', 'ננעל', 'קלים', 'רך,', 'ריקה.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/playroom32'); room.updateMatrixWorld(true);
+const kid = await M('people/mannequin-childKneel'); kid.position.copy(S(room, 'childSpot')); kid.rotation.y = Math.PI * .92;
+const tower = await M('everyday/blockTower'); tower.position.copy(S(room, 'towerSpot'));
+const rob = await M('pro/humanoidSoft'); const RS = S(room, 'robotSpot'); rob.position.copy(RS);
+const blk = await M('everyday/toyBlock');
+const kb = await M('pro/kneeBrake'); kb.scale.setScalar(4);
+const orb = await M('robots/bitiOrb');
+const WIN = S(room, 'windowSpot'), DOOR = S(room, 'doorEye'), BENCH = S(room, 'benchSpot'), DOCK = S(room, 'dockSpot');
+const gauge = new THREE.Mesh(new THREE.PlaneGeometry(.56, .28)); gauge.position.copy(DOCK).add(V(-.75, 1.55, .3)); scene.add(gauge);
+let gPct = 100, gAlarm = 0; const gs = st.screen(gauge, (c, t, W, H) => powerGauge(c, t, W, H, {pct: gPct, alarm: gAlarm}));
+scene.updateMatrixWorld(true);
+const BR = brake(kb);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [kid], focus: V(0, .8, 0), exposure: .66, vig: .32});
+const lamp = new THREE.PointLight(0xffd6a0, 3.5, 6, 1.6); lamp.position.copy(S(room, 'lampSpot')); scene.add(lamp);
+const C3 = camV3(st);
+const rig = orbRig(st, orb);
+const R0 = {}; rob.traverse(o => { if (o.name) R0[o.name] = [o.rotation.clone(), o.position.clone()]; });
+const reset = () => { for (const [n, [r, p]] of Object.entries(R0)) { const o = rob.getObjectByName(n); if (o && o !== rob) { o.rotation.copy(r); if (n === 'pelvis') o.position.copy(p); } } };
+const P = (n, x, y = 0, z = 0) => rob.getObjectByName(n).rotation.set(x, y, z);
+const hand = () => { rob.getObjectByName('torso').rotation.x = .35; P('neck', .3); P('shoulderR', -1.05, 0, .1); P('elbowR', -.55); P('hipL', -.2); P('hipR', -.2); };
+const JN = ['kneeL', 'kneeR', 'hipL', 'hipR', 'ankleL', 'ankleR', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR'];
+const BENCHP = BENCH.clone().add(V(0, -.41, .2));
+// knee-brake placement: floating beside the right knee, toward the camera side (+x, +z)
+const KNEE0 = () => S(rob, 'kneeR');
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const rx = RS.x, rz = RS.z;
+const EYE0 = [[DOOR.x + .25, 1.6, DOOR.z + .7], [.1, 1.0, -.1]], EYE1 = [[DOOR.x, 1.58, DOOR.z + .3], [.08, .95, -.15]];
+const WIDE = [[3.6, 4.6, 4.8], [-.2, .3, -.6]];
+const STAND = [[rx - 1.7, 1.45, rz + 2.0], [rx, 1.0, rz]], STAND2 = [[rx - 1.25, 1.35, rz + 1.5], [rx, 1.05, rz]];
+const JOINT = [[rx - 1.35, .95, rz + 1.05], [rx, .6, rz]], ANK = [[rx - 1.0, .55, rz + .85], [rx, .25, rz]], PELV = [[rx - 1.15, 1.15, rz + .95], [rx, .9, rz]];
+const DROP = [[2.6, 1.25, .4], [.1, .45, -.2]], DROPW = [[3.2, 2.6, 3.2], [0, .4, -.2]];
+const GAUGE = [[gauge.position.x - .05, gauge.position.y - .1, gauge.position.z + 1.8], gauge.position.clone().add(V(.25, -.2, 0)).toArray()];
+const DOCKW = [[BENCH.x - 1.1, 1.5, BENCH.z + 2.6], [BENCH.x + .4, .75, BENCH.z + .1]], DOCKC = [[BENCH.x - .7, 1.3, BENCH.z + 1.9], [BENCH.x + .2, .7, BENCH.z + .1]];
+const TW = [[rx + 1.9, 1.55, rz + 2.5], [rx, 1.0, rz]];
+let KB = null, BRK = null, BRK2 = null, LOCK = [[rx + 1.4, 1.1, rz + 1.8], [rx, .65, rz]];
+const SOFT = [[rx - 1.5, 1.4, rz + 2.0], [rx, .95, rz]], SOFT2 = [[rx - 1.1, 1.2, rz + 1.6], [rx, .7, rz]];
+const st0 = (t) => t;   // noop helper
+st.frame(t => {
+  reset(); rob.position.copy(RS); rob.rotation.y = 0;
+  // ---------- robot pose per beat ----------
+  const dropK = sm(A[14] - .1, B[14] + .2, t);                                   // collapse in the 'צונחים' beat
+  const seat = t > A[16] - .05 && t < A[22] - .05;                               // battery beat at the bench
+  const lockDip = sm(A[29], A[29] + .35, t) * (t < A[31] - .05 ? 1 : 0);          // brake clamps → small dip, frozen
+  const softK = sm(A[34] - .1, B[34] + .1, t) * (t < A[35] - .05 ? 1 : 0);        // no brakes → slow soft fall
+  if (seat) { rob.position.copy(BENCHP); sitPose(rob, sm(A[20] - .1, B[20] + .2, t)); sway(rob, t, .4); }
+  else if (t > A[12] - .05 && t < A[16] - .05) { collapse(rob, .85 * dropK + .15 * sm(B[15] - .4, B[15], t)); }
+  else if (t >= A[31] - .05 && t < A[35] - .05) { collapse(rob, softK); }
+  else if (t >= A[22] - .05 && t < A[31] - .05) { hand(); if (lockDip > 0) collapse(rob, .12 * lockDip); else sway(rob, t, .6); }
+  else { hand(); sway(rob, t, t > A[9] && t < B[11] ? 2.2 : 1); }
+  rob.updateMatrixWorld(true);
+  const showBlk = !seat && (t < A[12] || (t > A[22] && t < A[29]) || t > A[35] - .05); blk.visible = showBlk; if (showBlk) blk.position.copy(S(rob, 'wristR')).add(V(0, -.13, 0));
+  // ---------- knee brake ----------
+  const kneeOn = t > A[23] - .2 && t < B[29] + .3;
+  kb.visible = kneeOn;
+  if (!KB) { const kn = KNEE0(); KB = kn.clone().add(V(.55, .35, .35)); kb.position.copy(KB); kb.rotation.y = -.35;
+    BRK = [[KB.x + .3, KB.y + .25, KB.z + 1.6], KB.toArray()]; BRK2 = [[KB.x + .2, KB.y + .15, KB.z + 1.25], KB.toArray()]; }
+  const power = t < A[29] - .05 ? 1 : 0;   // 'ברגע שהחשמל נעלם' → 'הקפיץ סוגר' clamps
+  BR.set(power, t);
+  // ---------- gauge ----------
+  gPct = t < A[17] ? 100 : t < B[18] ? 100 - 80 * sm(A[17], B[18], t) : 20; gAlarm = t > A[22] - .1 && t < B[22] + .4 ? 1 : 0; gauge.visible = t > A[16] - .3 && t < B[22] + .4;
+  if (gAlarm) gPct = 0;
+  // ---------- camera ----------
+  const KF = [
+    k(0, EYE0), k(1.6, EYE1), k(2.8, WIDE), k(A[3] + .4, TW), k(A[5] + .4, STAND), k(B[6], STAND2),
+    k(A[7] + .3, JOINT), k(B[8], JOINT), k(A[9] + .3, ANK), k(A[10] + .3, PELV), k(B[11], PELV),
+    k(A[12] + .3, DROP), k(B[14], DROP), k(A[15] + .2, DROPW), k(B[15] + .2, DROPW),
+    k(A[16] + .3, GAUGE), k(B[18], GAUGE), k(A[19] + .3, DOCKW), k(A[20] + .2, DOCKC), k(B[21], DOCKC),
+    k(A[22] + .3, TW), k(B[22], TW), k(A[23] + .4, BRK), k(B[27], BRK2), k(A[28] + .3, BRK2), k(B[29], BRK), k(A[30] + .2, LOCK), k(B[30], LOCK),
+    k(A[31] + .3, SOFT), k(B[33], SOFT2), k(A[34] + .2, DROPW), k(B[34], DROPW), k(A[35] + .4, WIDE), k(A[36] + .3, EYE1), k(A[37] + .2, EYE0), k(END, EYE0)];
+  const r = C3.path(t, KF);
+  // ---------- Biti orb: hook (flies in from the window) · twist · end card ----------
+  const HOOKP = V(rx - .75, 1.55, rz + .55), TWP = V(rx - .6, 1.5, rz + .7);
+  const dir = r.ct.clone().sub(r.cp).normalize(), endP = r.cp.clone().addScaledVector(dir, 2.1).add(V(0, .12, 0));
+  let op = null, mood = 'curious', pt = 0, talk = 0;
+  if (t < 3.4) { const a = sm(.3, 1.6, t), b = sm(2.7, 3.4, t); op = WIN.clone().lerp(HOOKP, a).lerp(WIN, b); pt = win(t, 1.4, 2.7, .2); }
+  else if (t > A[22] - .6 && t < B[23] + .6) { const a = sm(A[22] - .6, A[22] + .4, t), b = sm(B[23], B[23] + .6, t); op = WIN.clone().lerp(TWP, a).lerp(WIN, b); mood = t < A[23] ? 'surprise' : 'think'; }
+  else if (t > A[37] - .5) { const a = sm(A[37] - .5, A[37] + .3, t); op = WIN.clone().lerp(endP, a); mood = t < B[38] ? 'happy' : 'wink'; talk = 0; }
+  orb.visible = !!op;
+  if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(r.cp.x, orb.position.y, r.cp.z); }
+  PL.update(t, r.ct);
+  return {cp: r.cp, ct: r.ct, fov: r.fov, noFlash: true, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const box = (x, y, txt, al, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al < .02) return; c.save(); c.globalAlpha = al; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
+      const w = c.measureText(txt).width + 60, h = size * 1.6; st.rr(x - w / 2, y - h / 2, w, h, 18); c.fillStyle = bg; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(txt, x, y + size * .36); c.restore(); };
+    // hook: weight tag on the robot (after the hook title)
+    // 5-11: motors in every joint (deep blue = force), pulsing; dark after the power cut
+    const jk = win(t2, A[7] - .1, B[13] + .3, .3);
+    if (jk > .02) { const off = sm(A[12], B[13], t2); c.save(); c.globalAlpha = jk;
+      JN.forEach((n, i) => { const [x, y, z] = PJ(S(rob, n)); if (z < 1) { const p = .5 + .5 * Math.sin(t2 * 9 + i); c.beginPath(); c.arc(x, y, 11 + 4 * p * (1 - off), 0, 7);
+        c.fillStyle = off > .5 ? '#5a5f70' : '#4f6fe0'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff'; c.stroke(); } });
+      c.restore(); }
+    const kn = S(rob, 'kneeR'); { const [x, y, z] = PJ(kn); if (z < 1) st.callout(Math.max(250, x - 220), y - 260, 'מנוע', x, y, win(t2, A[7], B[8] + .2, .25), 46); }
+    // pelvis tilt sensor (light blue = signal) + counter
+    const sk = win(t2, A[9] - .1, B[11] + .3, .3);
+    if (sk > .02) { const [x, y, z] = PJ(S(rob, 'pelvis')); if (z < 1) { c.save(); c.globalAlpha = sk; c.beginPath(); c.arc(x, y, 16, 0, 7); c.fillStyle = '#8ea6ff'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; c.stroke();
+        const rr = 20 + 40 * ((t2 * 3) % 1); c.globalAlpha = sk * (1 - (t2 * 3) % 1); c.beginPath(); c.arc(x, y, rr, 0, 7); c.strokeStyle = '#8ea6ff'; c.lineWidth = 4; c.stroke(); c.restore(); }
+      box(540, 520, 'מאות תיקונים בשנייה', sk, {size: 58}); }
+    box(540, 520, 'אין חשמל', win(t2, A[12], B[13] + .3, .25), {size: 62, bg: '#f0502a', fg: '#fff'});
+    // battery beat
+    box(540, 1040, 'הולך להיטען', win(t2, A[19], B[19] + .4, .25), {size: 50, bg: '#8ea6ff'});
+    box(540, 1040, 'או מתיישב', win(t2, A[20], B[21] + .4, .25), {size: 50, bg: '#8ea6ff'});
+    // brake cutaway: dashed link knee → brake + labels
+    const bk = win(t2, A[23] + .1, B[29] + .2, .3);
+    if (bk > .02 && KB) { const [x0, y0, z0] = PJ(S(rob, 'kneeR')), [x1, y1, z1] = PJ(KB); if (z0 < 1 && z1 < 1) { c.save(); c.globalAlpha = bk * .9; c.strokeStyle = '#fff'; c.lineWidth = 4; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); c.restore(); }
+      const L = (n, lab, a, b, dx, dy) => { const o = kb.getObjectByName(n); if (!o) return; const [x, y, z] = PJ(o.getWorldPosition(new THREE.Vector3())); if (z < 1) st.callout(Math.min(840, Math.max(240, x + dx)), Math.max(470, y + dy), lab, x, y, win(t2, a, b, .25) * bk, 46); };
+      L('spring', 'קפיץ', A[26], B[30], 170, -230); L('coil', 'חשמל', A[27], B[28] + .3, -190, -150); L('disc', 'בלם', A[25], B[30], -170, 220);
+      box(540, 1040, gAlarm ? '' : (t2 < A[29] ? 'חשמל ← הבלם פתוח' : 'אין חשמל ← הבלם נעול'), win(t2, A[27], B[29] + .2, .25) * (t2 < A[28] || t2 > A[29] - .1 ? 1 : 0), {size: 46, bg: t2 < A[29] ? '#8ea6ff' : '#fff'}); }
+    box(540, 520, 'המפרק ננעל', win(t2, A[30], B[30] + .3, .25), {size: 58});
+    // no brakes: lighter + soft
+    box(540, 520, 'קל יותר', win(t2, A[32], B[32] + .3, .25), {size: 58});
+    box(540, 640, 'חומר רך', win(t2, A[33], B[34] + .3, .25), {size: 52, bg: '#8ea6ff'});
+  }};
+});
+st.ready();
+</script></body></html>
