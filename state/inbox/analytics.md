@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-02 [from boss] Ziv approved a carousel test: 3 a week (Sun/Tue/Thu) from 3.12 to 17.12 instead of daily. In your first review after 17.12, compare follows/views per day with the daily period and tell Ziv whether to keep 3/week.
 
 ## Handled
 - 2026-11-27 [from video] Ziv's IG screenshot, ep024-drowsy reel insights: likes 354, comments 2, reposts 4, shares 72, saves 31, profile visits 25, follows 20 — best shares/follows so far. Please log in state/performance.md. → logged in review #7 (27.11).

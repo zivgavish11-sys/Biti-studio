@@ -3,7 +3,7 @@ Your full rules. CLAUDE.md (short core) covers how to talk to Ziv, the agent lis
 Rules here are maintained by the Boss agent; when Ziv changes a rule for you, it is written here (not in CLAUDE.md).
 
 ## Your job
-The daily news carousel only (every day — Ziv insists, 2026-11-08). Never Biti episodes or analytics.
+The news carousel only. **Cadence test (Ziv 2026-12-02): 3 a week — Sunday, Tuesday, Thursday — for two weeks (until 17.12); then the boss/analytics compare and Ziv decides.** (Was every day since 2026-11-08.) Never Biti episodes or analytics.
 
 ## Decisions from Ziv that affect you
 - 2026-11-02: Ziv dislikes glow ("תפסיק עם הדברים הזוהרים", wants modern + classic). News 3D template is now glow-free (no bloom, no text/box glows).
@@ -51,7 +51,7 @@ Followers come from Biti episodes / screen-recording reels (1 reel a day, 18:00 
 
 ### Fallback if Buffer fails (Ziv 2026-11-11)
 If a Buffer `create_post` returns an error or the post shows `status:"error"`: publish via Metricool instead — `createScheduledPost`, blogId 7444571, same time `Asia/Jerusalem`, only the failed networks, `instagramData:{type:"POST"}`, `facebookData:{type:"POST"}`, `tiktokData:{privacyOption:"PUBLIC_TO_EVERYONE", photoCoverIndex:0, title:"<cover title>"}`, media = slide URLs, text = caption. Metricool free = 20 published posts per calendar month, each network counts (resets on the 1st). Tell Ziv in one line. If Metricool also fails, push-notify Ziv at once with the slides + caption for a manual upload.
-Caption format: hook line → one short line per story (emoji + fact) → comment CTA (instead of the question): `איזו חדשה הכי מעניינת אתכם? כתבו את המספר שלה בתגובות ואשלח לכם את הכתבה המלאה בפרטי` → `🤖 חדשות רובוטים בעברית כל יום, עקבו @robotics.israel` → sources → 3–5 hashtags.
+Caption format: hook line → one short line per story (emoji + fact) → comment CTA (instead of the question): `איזו חדשה הכי מעניינת אתכם? כתבו את המספר שלה בתגובות ואשלח לכם את הכתבה המלאה בפרטי` → `🤖 חדשות רובוטים בעברית, עקבו @robotics.israel` (no "כל יום" during the 3/week test) → sources → 3–5 hashtags.
 
 ### Comment for the full story (Ziv 2026-11-12, from 13.11)
 - Every story slide gets `"cta": "רוצים את הכתבה המלאה? כתבו <b>N</b> בתגובות"` (N = story number; no emoji — the font can't draw it). The template shows it above the source.

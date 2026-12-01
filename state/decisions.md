@@ -116,3 +116,7 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-11-27 (Ziv → analytics): swap ep028-price ↔ ep029-phantombrake (phantom brake on 29.11, price on 30.11), keeping one episode every day. Sent to inbox/video.
 - 2026-11-27 (Ziv → analytics): the series 'הבית בעוד 30 שנה' (home2056) is stopped; no closing/follow-up post. docs/agents/video.md + docs/series/home2056.md.
 - 2026-11-27 (Ziv → analytics): leave ep027 as is (its 'next episode we explain' line stays; no caption change).
+
+- 2026-12-02 (boss, Ziv approved 1): one-time hosting test — next reel hosted in Biti-media; if it works, Biti-media is the media host and Ziv makes Biti-studio private now; if not, privacy waits for 300 followers (milestone a moved 100 → 300). docs/agents/video.md + milestone.md.
+- 2026-12-02 (boss, Ziv approved 2): video + news clean their inbox Open sections (old lines → Handled) to save tokens.
+- 2026-12-02 (boss, Ziv approved 3): carousels 3 a week (Sun/Tue/Thu) as a two-week test until 17.12; analytics compares after. docs/agents/news.md + task cron.
