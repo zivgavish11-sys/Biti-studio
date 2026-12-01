@@ -50,6 +50,7 @@ Ziv saw people leave at the mid follow call. **No mid follow line / midFollow ca
 
 ### Batch workflow (Ziv 2026-12-02)
 Per reel: ideas (4, 2+2) → Ziv picks → hooks → script → Ziv OKs → fact-check → straight to the NEXT reel's ideas. After all scripts of the batch are approved: send the final TTS scripts ONE BY ONE — Ziv records, sends the mp3, then the next script. Build only after the last recording.
+**Fresh 4 every round (Ziv 2026-12-02):** every ideas round = 4 NEW ideas. An idea Ziv didn't pick = he didn't like it → never offer it again (log it as rejected in state/topics.md).
 
 ### Mid follow line + Biti on screen (Ziv 2026-11-25) — **from ep027**
 Right after the twist / surprise moment of every script, one short spoken line: "עוד הסברים כאלה? תעקבו" (in the TTS text), also shown on screen for ~1.5 s. **End = a comment question, not "תעקבו" (Ziv 2026-11-25, from ep028):** the spoken closing line is one short question that puts the viewer in the picture, answerable in one word (e.g. "הייתם נותנים לו לשמור על הילד? כן או לא"); the question is short too, ~3–6 words + the answer options. Same question on the end card and at the end of the caption. The end card keeps the follow button as a visual only (not spoken). The old spoken ending "עוד הסברים על רובוטים? תעקבו." is replaced from ep028. The explanation is never on Biti.
