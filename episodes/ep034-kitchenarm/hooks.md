@@ -1,0 +1,3 @@
+# ep034-kitchenarm — can a kitchen robot arm cut your finger? (Ziv picked 2.12, batch reel 3)
+Facts (Avnet/ABB YuMi article): no pressure skin; Hall sensors measure motor current change in each joint → protective stop within milliseconds; one finger touch stops it; pinned → arm goes compliant. ISO/TS 15066 force/pressure limits from a Univ. Mainz pain-onset study, 100 volunteers, 29 body areas. Light arms + soft padding. Twist: a knife cuts with little force → keep the blade away (guard / zones / cameras) — verify at fact-check.
+Hooks sent: 1 hand in the path "היד שלכם בדרך" (rec) · 2 "100 אנשים. עד שכאב." (mid twist) · 3 "בלי עור. ומרגיש." · 4 "סכין. אצבע. רובוט."
