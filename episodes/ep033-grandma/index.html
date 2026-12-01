@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP033-grandma — pro-v3 studio warm, NEW set: older couple's Israeli flat (media run 22 kit elderApt33 + fallCatcher), frame0 eye level in the bathroom. Camera v3 (test ep032–036).
+// Ziv 2026-12-02: no mid follow, no end question; last line "עוד הסברים כאלה? תעקבו." on the outro card. Generic robot (E-BAR-like), facts per MIT News 2025.
+// Phrases: 0-2 hook slip + caught | 3-6 falls 65+, nobody around | 7-9 MIT: not a human, a rail | 10-12 two U bars follow her | 13-16 lean / stand up / bend / tub
+//          17-21 she starts to fall → airbags | 22-27 TWIST ~100 kg base on purpose, a light one would tip | 28-30 prototype, remote | 31-35 separate AI project | 36-37 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win} from '/engine/lib/core.js';
+import {orbRig} from '/engine/props/fx-biti.js';
+import {camV3} from '/engine/lib/cam-v3.js';
+import {elderPose, lift, arms, airbags, roll} from '/engine/props/fx-ep033.js';
+const st = await studio({look: 'hero', episode: 33, fog: .001, outro: 'card', outroAt: 36,
+  hook: ['<span class="pill">נופלת.</span>', 'ונתפסת.'], hookEnd: 3.4,
+  keys: ['מחליקה', 'תופס', 'נפוצה', 'לידם.', 'מעקה.', 'מאחוריה,', 'להישען', 'ליפול?', 'אוויר,', 'המפתיע:', 'קילו.', 'בכוונה.', 'מתהפך,', 'טיפוס.', 'בשלט.', 'נפרד,', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const apt = await M('buildings/elderApt33'); apt.updateMatrixWorld(true);
+const her = await M('people/mannequin-elder'); const bot = await M('robots/fallCatcher');
+// the 'light robot' ghost that tips over (twist)
+const tipG = new THREE.Group(); scene.add(tipG); const ghost = bot.clone(true); tipG.add(ghost);
+ghost.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshStandardMaterial({color: 0xdfe5ff, roughness: .6, transparent: true, opacity: .28, depthWrite: false}); o.material.userData.real = true; } });
+const orb = await M('robots/bitiOrb');
+scene.updateMatrixWorld(true);
+const T = V(2.62, .065, -1.18);                          // tubSpot (media showcase)
+const HS = S(apt, 'hallStart'), HE = S(apt, 'hallEnd'), CH = S(apt, 'chairSpot'), PK = S(apt, 'pickSpot'), DOOR = S(apt, 'doorEye'); [HS, HE, CH, PK].forEach(p => p.y = 0);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [her], focus: V(0, 1, 0), exposure: .6, vig: .32});
+const lamp = new THREE.PointLight(0xffd6a0, 3, 6, 1.6); lamp.position.copy(S(apt, 'lampSpot')); scene.add(lamp);
+const bl = new THREE.PointLight(0xfff4e6, 5, 6, 1.4); bl.position.copy(S(apt, 'bathLight')); scene.add(bl);
+const C3 = camV3(st);
+const rig = orbRig(st, orb);
+const R0 = {}; her.traverse(o => { if (o.name) R0[o.name] = [o.rotation.clone(), o.position.clone()]; });
+const reset = () => { for (const [n, [r, p]] of Object.entries(R0)) { const o = her.getObjectByName(n); if (o && o !== her) { o.rotation.copy(r); o.position.copy(p); } } };
+const place = (p, ry, withBot = true) => { her.position.copy(p); her.rotation.y = ry; bot.visible = withBot; bot.position.copy(p).add(V(Math.sin(ry) * .05, 0, Math.cos(ry) * .05)); bot.rotation.y = ry; };
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const hx = (HS.x + HE.x) / 2;
+// shots
+const EYE0 = [[1.25, 1.5, -.05], [T.x, .9, T.z]], EYE1 = [[1.05, 1.52, -.25], [T.x, .95, T.z]];
+const WIDE = [[1.3, 7.0, 7.8], [.5, .3, -.9]];
+const HALL = [[hx + .25, 1.55, 2.4], [hx, 1.0, -.6]], HALL2 = [[hx - .2, 1.5, 2.0], [hx, .95, -.8]];
+const BOT = [[hx + .15, 1.3, 1.6], [hx, .7, -.9]], BOTC = [[hx - .1, 1.15, 1.1], [hx, .8, -.8]];
+const CHR = 0, PKS = [[hx + .1, 1.35, 1.5], [PK.x, .6, PK.z]];
+const TUBW = EYE1, TUBC = EYE0;
+const BASE = [[hx + .1, .5, .9], [hx, .3, -.6]], BASE2 = [[hx - .3, .55, .9], [hx, .3, -1.0]];
+const TIP = [[hx + .2, 1.3, 1.9], [hx, .6, -.7]];
+const PROTO = [[hx - .1, 1.7, 2.6], [hx, .9, -.8]];
+st.frame(t => {
+  reset(); her.visible = true; arms(bot, 0); airbags(bot, 0); lift(bot, 1); tipG.visible = false;
+  let walkD = 0;
+  if (t < A[3] - .1 || (t > A[17] - .1 && t < A[22] - .1)) {           // bathroom: slip → caught
+    const t0 = t < A[3] ? -.6 : A[17] - .2, ab = t < A[3] ? sm(A[1] - .05, A[1] + .25, t) : sm(A[20], A[20] + .3, t);
+    place(T, -Math.PI / 2); her.position.y = T.y; lift(bot, .9); bot.position.y = T.y;
+    elderPose(her, 'slip', Math.min(.8, .55 + .25 * sm(t0, t0 + 1.2, t))); if (ab > 0) elderPose(her, 'caught', ab, {add: true}); airbags(bot, ab);
+  } else if (t < A[7] - .1) {                                           // statistics / alone in the hallway (no robot)
+    place(V(hx, 0, -.4 - .6 * sm(A[5], B[6], t)), 0, false); elderPose(her, 'walk', 1, {t: t * 1.6});
+  } else if (t < A[13] - .1) {                                          // the robot: reveal, then it follows her
+    const go = sm(A[10], B[12], t); walkD = 1.0 * go; place(V(hx, 0, -.3 - walkD), 0); her.visible = t > A[10] - .2;
+    if (her.visible) elderPose(her, 'walk', 1, {t: t * 1.6}); roll(bot, walkD);
+  } else if (t < A[14]) { place(V(hx, 0, -.6), 0); elderPose(her, 'walk', .35, {t: 2}); }          // leaning on the bars
+  else if (t < A[15]) { const f = sm(A[14], B[14], t); place(V(hx, 0, -.6), 0); elderPose(her, 'bend', .55 * (1 - f)); lift(bot, .72 / 1.05 + (1 - .72 / 1.05) * f); }   // up from low (sit-to-stand on the bars)
+  else if (t < A[16]) { place(PK, 0); elderPose(her, 'bend', sm(A[15], A[15] + .6, t)); lift(bot, 1 - .4 * sm(A[15], A[15] + .6, t)); }
+  else { place(T.clone().setY(0).add(V(-.55, 0, 0)), -Math.PI / 2); elderPose(her, 'walk', .5, {t: t}); }
+  if (t > A[22] - .1) {                                                 // base twist + rest of the episode in the hallway
+    place(V(hx, 0, -.6), 0); elderPose(her, 'walk', 1, {t: t * 1.6}); roll(bot, t * .3);
+    if (t > A[23] - .3 && t < B[24] + .3) her.visible = false;
+    const tk = sm(A[26], B[26] + .2, t) * (1 - sm(B[27] + .2, A[28], t));
+    if (tk > 0) { tipG.visible = true; bot.visible = false; her.visible = tk < .05; tipG.position.set(hx, 0, -.6 + .32); tipG.rotation.x = 1.05 * tk; ghost.position.set(0, 0, -.32); }
+  }
+  // ---------- camera ----------
+  const KF = [
+    k(0, EYE0), k(1.6, EYE1), k(2.9, WIDE), k(A[4] + .5, WIDE), k(A[5] + .3, HALL2), k(B[6], HALL2),
+    k(A[7] + .4, BOT), k(B[9], BOTC), k(A[10] + .3, HALL), k(B[12], HALL),
+    k(A[13] + .2, BOTC), k(A[14] + .2, BOTC), k(A[15] + .2, PKS), k(A[16] + .2, TUBW), k(B[16], TUBW),
+    k(A[17] + .3, TUBC), k(B[21], TUBC), k(A[22] + .3, PROTO), k(A[23] + .3, BASE), k(B[24], BASE2), k(A[25] + .3, TIP), k(B[27], TIP),
+    k(A[28] + .3, PROTO), k(B[30], PROTO), k(A[31] + .3, HALL2), k(B[35], HALL), k(A[36], HALL), k(END, HALL)];
+  const r = C3.path(t, KF);
+  // ---------- Biti: hook · twist · end ----------
+  const dir = r.ct.clone().sub(r.cp).normalize(), endP = r.cp.clone().addScaledVector(dir, 2.1).add(V(0, .12, 0));
+  const RT = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(); const IN = V(.6, 1.7, -.3), HOOKP = r.cp.clone().addScaledVector(dir, 1.9).addScaledVector(RT, -.42).add(V(0, .02, 0)), TWP = V(hx - .4, 1.35, -.1);
+  let op = null, mood = 'curious', pt = 0;
+  if (t < 3.6) { op = IN.clone().lerp(HOOKP, sm(.4, 1.5, t)).lerp(IN, sm(2.9, 3.6, t)); pt = win(t, 1.4, 2.8, .2); }
+  else if (t > A[23] - .6 && t < B[24] + .7) { op = PROTO[0] ? V(...PROTO[0]).lerp(TWP, sm(A[23] - .6, A[23] + .4, t)).lerp(V(...PROTO[0]), sm(B[24], B[24] + .7, t)) : null; mood = 'surprise'; }
+  else if (t > A[36] - .5) { op = V(...HALL[0]).lerp(endP, sm(A[36] - .5, A[36] + .3, t)); mood = t < B[37] ? 'happy' : 'wink'; }
+  orb.visible = !!op;
+  if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(r.cp.x, orb.position.y, r.cp.z); }
+  PL.update(t, r.ct);
+  return {cp: r.cp, ct: r.ct, fov: r.fov, noFlash: true, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const box = (x, y, txt, al, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al < .02 || !txt) return; c.save(); c.globalAlpha = al; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
+      const w = c.measureText(txt).width + 60, h = size * 1.6; st.rr(x - w / 2, y - h / 2, w, h, 18); c.fillStyle = bg; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(txt, x, y + size * .36); c.restore(); };
+    box(540, 520, 'גיל 65+: הפציעה הנפוצה ביותר', win(t2, A[4] - .1, B[4] + .3, .3), {size: 46});
+    box(540, 520, 'מעבדה ב־MIT', win(t2, A[7], B[8] + .2, .25), {size: 54});
+    box(540, 520, 'מעקה על גלגלים', win(t2, A[9] - .1, B[9] + .4, .25), {size: 56, bg: '#8ea6ff'});
+    const vb = (lab, a, b) => box(540, 1040, lab, win(t2, a, b, .2), {size: 48, bg: '#8ea6ff'});
+    vb('להישען', A[13], B[13] + .1); vb('לקום', A[14], B[14] + .1); vb('להתכופף', A[15], B[15] + .1); vb('להיכנס לאמבטיה', A[16], B[16] + .3);
+    const bg = win(t2, A[20], B[21] + .3, .25); if (bg > .02) { for (const n of ['airbagL', 'airbagR']) { const o = bot.getObjectByName(n); if (!o) continue; const [x, y, z] = PJ(o.getWorldPosition(new THREE.Vector3())); if (z < 1) st.callout(Math.min(830, Math.max(250, x + (n === 'airbagL' ? -170 : 170))), Math.max(480, y - 230), 'כרית אוויר', x, y, bg, 44); } }
+    const bw = win(t2, A[23], B[24] + .4, .3); if (bw > .02) { const o = bot.getObjectByName('ballastSpot') || bot.getObjectByName('ballast') || bot; const [x, y, z] = PJ(o.getWorldPosition(new THREE.Vector3())); if (z < 1) st.callout(Math.min(820, Math.max(260, x + 150)), Math.max(480, y - 300), '≈100 קילו', x, y, bw, 54); }
+    box(540, 520, 'רובוט קל — מתהפך', win(t2, A[26], B[27] + .3, .25), {size: 52, bg: '#f0502a', fg: '#fff'});
+    box(540, 520, 'אב טיפוס', win(t2, A[29] - .1, B[29] + .3, .25), {size: 56});
+    box(540, 640, '🎮 מופעל בשלט', win(t2, A[30] - .1, B[30] + .3, .25), {size: 48, bg: '#8ea6ff'});
+    box(540, 520, 'פרויקט נפרד: בינה מלאכותית', win(t2, A[31], B[33] + .3, .25), {size: 48});
+    const rk = win(t2, A[34] - .1, B[35] + .4, .3);
+    if (rk > .02) { const v = .25 + .55 * sm(A[34], B[35], t2); c.save(); c.globalAlpha = rk; st.rr(250, 1010, 580, 40, 20); c.fillStyle = 'rgba(255,255,255,.9)'; c.fill(); st.rr(256, 1016, 568 * v, 28, 14); c.fillStyle = v > .6 ? '#f0502a' : '#8ea6ff'; c.fill(); c.restore();
+      box(540, 950, 'סכנת נפילה', rk, {size: 40}); }
+  }};
+});
+st.ready();
+</script></body></html>
