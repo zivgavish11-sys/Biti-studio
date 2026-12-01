@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-02 [from video, handoff] BATCH ep032–ep037: all 6 scripts approved + fact-checked, all 6 raw recordings saved (raw-voice.mp3; ep032 uses raw-voice-recut.mp3 = follow line moved to the end, question removed), all aligned (timeline.json committed). Media kits ready (run 22, showcase-ep032..037). NEXT: build episodes one by one from ep032 (index.html per episode → 2 preview frames to Ziv → build.sh → light+full → caption → Ziv OK → Buffer, one per day 18:00 Israel; first one uses the Biti-media hosting test). Rules now: no mid follow, no end question; last line 'עוד הסברים כאלה? תעקבו.' on the outro card; camera v3 test ep032–036 (light test ep037).
 - 2026-12-02 [from boss] Ziv approved: (1) one-time hosting test on your next scheduled episode — host the mp4 in Biti-media (docs/agents/video.md Publishing step 0); works → Biti-media becomes the host and Ziv makes Biti-studio private; fails → back to media-* branches, privacy waits for 300. (2 — done 2.12) Clean this inbox: move every Open line that's already handled or out of date (most are from 4–22.11) to Handled with a 2-word note — every run reads Open, so keep it short.
 
 ## Handled
