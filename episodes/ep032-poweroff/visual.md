@@ -1,4 +1,4 @@
-# ep032-poweroff — visual script (draft 2026-12-02, waiting for Ziv's OK)
+# ep032-poweroff — visual script (Ziv approved 2026-12-02; waiting for his recording)
 World: NEW set (not the home2056 living room of ep026–028) — an Israeli kids' playroom at dusk: rug, low shelf with toys, block tower, window. pro-v3 look, camera v3 (test ep032–036), frame0 eye level.
 Robot: pro/humanoidSoft (cream knit home humanoid) + pro/humanoidXray for the joint moments; joint brake cutaway = new from media (spring, friction disc, electromagnet coil).
 Child: people/mannequin-childKneel (grey silhouette), on the rug, building a tower.
