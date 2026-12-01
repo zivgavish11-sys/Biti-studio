@@ -1,29 +1,118 @@
 {
  "date_label": "חדשות היום · 1.12",
  "slides": [
-  {"type":"cover","title":"מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
-   "bullets":["רובוט דמוי אדם נבחן בהזנת חלקים בקו ייצור במפעל של Siemens","דיווח: Samsung תחשוף בינואר את הרובוט דמוי האדם הראשון שלה"],
-   "scene":{"robot":false,"look":"studio","color":"cyan","hero":[
-     {"name":"pro/humanoid","x":-0.55,"z":0,"ry":0.45,"az":0.05,"el":0.1,"pose":{"elbowR":-1.2,"elbowL":-1.2,"shoulderR":{"x":-0.3},"shoulderL":{"x":-0.3}}},
-     {"name":"prim/feederBot","raw":true,"x":0.55,"z":0,"ry":-0.5}]},
-   "topShade":0.35},
-  {"type":"story","stat":"6 דק׳","statSub":"חלון הזמן לכל סבב הזנה, לפי PIA","statColor":"cyan",
-   "title":"ניסוי במפעל<br>של <span class=\"pill\">Siemens</span>",
-   "text":"במפעל באמברג שבגרמניה, רובוט דמוי אדם של AGIBOT נבחן בנשיאת מיכל חלקים והזנתו לקו ייצור ממסרים. זה עדיין ניסוי.",
-   "cta":"רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
-   "source":"PIA Automation, Humanoid Robotics Technology · איור להמחשה",
-   "scene":{"robot":false,"look":"cool","color":"cyan","hero":[
-     {"name":"prim/feederBot","raw":true,"x":-0.42,"z":0,"ry":1.05,"az":0.05,"el":0.2,"frac":1.1},
-     {"name":"prim/relayFeeder","raw":true,"x":0.42,"z":0.1,"ry":-0.25}]},
-   "topShade":0.35},
-  {"type":"story","stat":"CES 2027","statSub":"בינואר בלאס וגאס, לפי הדיווח","statColor":"orange",
-   "title":"הרובוט הראשון<br>של <span class=\"pill\">Samsung</span>",
-   "text":"לפי Reuters, Samsung מתכוונת להציג בתערוכה את הרובוט דמוי האדם הראשון שלה. אב טיפוס כבר הודגם להנהלה.",
-   "cta":"רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
-   "source":"Reuters (דרך Newsweek Japan), The Next Web · איור להמחשה",
-   "scene":{"robot":false,"look":"studio","color":"orange","hero":
-     {"name":"body/gripper","ry":0.4,"az":0.2,"el":0.1}},
-   "topShade":0.35},
-  {"type":"follow","scene":{"robot":false,"look":"cool","color":"cyan","hero":{"name":"pro/quadruped","ry":0.7,"az":0.2}}}
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "רובוט דמוי אדם נבחן בהזנת חלקים בקו ייצור במפעל של Siemens",
+    "דיווח: Samsung תחשוף בינואר את הרובוט דמוי האדם הראשון שלה"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": -0.55,
+      "z": 0,
+      "ry": 0.45,
+      "az": 0.05,
+      "el": 0.1,
+      "pose": {
+       "elbowR": -1.2,
+       "elbowL": -1.2,
+       "shoulderR": {
+        "x": -0.3
+       },
+       "shoulderL": {
+        "x": -0.3
+       }
+      }
+     },
+     {
+      "name": "prim/feederBot",
+      "raw": true,
+      "x": 0.55,
+      "z": 0,
+      "ry": -0.5
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "6 דק׳",
+   "statSub": "חלון הזמן לכל סבב הזנה, לפי PIA",
+   "statColor": "cyan",
+   "title": "ניסוי במפעל<br>של <span class=\"pill\">Siemens</span>",
+   "text": "במפעל באמברג שבגרמניה, רובוט דמוי אדם של AGIBOT נבחן בנשיאת מיכל חלקים והזנתו לקו ייצור ממסרים. זה עדיין ניסוי.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "PIA Automation, Humanoid Robotics Technology · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "prim/feederBot",
+      "raw": true,
+      "x": -0.42,
+      "z": 0,
+      "ry": 1.05,
+      "az": 0.05,
+      "el": 0.2,
+      "frac": 1.1
+     },
+     {
+      "name": "prim/relayFeeder",
+      "raw": true,
+      "x": 0.42,
+      "z": 0.1,
+      "ry": -0.25
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "CES 2027",
+   "statSub": "בינואר בלאס וגאס, לפי הדיווח",
+   "statColor": "orange",
+   "title": "הרובוט הראשון<br>של <span class=\"pill\">Samsung</span>",
+   "text": "לפי Reuters, Samsung מתכוונת להציג בתערוכה את הרובוט דמוי האדם הראשון שלה, שמיועד לעבודה מדויקת במפעלים.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "Reuters (דרך Newsweek Japan), The Next Web · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "orange",
+    "hero": {
+     "name": "prim/handPinch",
+     "raw": true,
+     "ry": 0.35,
+     "az": 0.1,
+     "el": 0.1,
+     "frac": 1.2
+    }
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.7,
+     "az": 0.2
+    }
+   }
+  }
  ]
 }

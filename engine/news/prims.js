@@ -138,4 +138,19 @@ export function relayFeeder() {
   rb(g, .22, .13, .02, glass, -.12, .52, .285, .008);
   return g;
 }
-export const PRIMS = {'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** upright five-finger robot hand on a forearm, thumb and index precisely pinching a small part */
+export function handPinch() {
+  const g = new THREE.Group();
+  seg(g, [0, .02, 0], [0, .4, 0], .1, white); joint(g, [0, .52, 0], .065, .17); rb(g, .17, .06, .1, dark, 0, .45, 0, .02);
+  rb(g, .27, .27, .09, white, 0, .71, 0, .04); rb(g, .19, .18, .012, dark, 0, .71, .048, .006);
+  const finger = (pts, r) => { for (let i = 0; i < pts.length - 1; i++) { seg(g, pts[i], pts[i + 1], r * (1 - i * .08), i === pts.length - 2 ? dark : white); ball(g, pts[i], r * 1.12, alloy); } };
+  finger([[-.1, .85, 0], [-.115, 1.01, .02], [-.12, 1.11, .08], [-.1, 1.12, .17]], .027);
+  finger([[-.033, .86, 0], [-.036, 1.04, -.01], [-.04, 1.17, 0], [-.042, 1.27, .03]], .028);
+  finger([[.035, .86, 0], [.039, 1.04, -.01], [.043, 1.17, 0], [.045, 1.27, .03]], .028);
+  finger([[.1, .84, 0], [.114, .99, -.01], [.122, 1.09, .01], [.128, 1.17, .04]], .025);
+  finger([[-.12, .65, .03], [-.23, .8, .08], [-.23, .96, .15], [-.15, 1.06, .18]], .031);
+  const part = add(g, new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .022, 24), M(0xc9a45a, .3, 1)), -.12, 1.095, .185); part.rotation.x = Math.PI / 2;
+  const hole = add(g, new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .026, 16), dark), -.12, 1.095, .185); hole.rotation.x = Math.PI / 2;
+  return g;
+}
+export const PRIMS = {'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
