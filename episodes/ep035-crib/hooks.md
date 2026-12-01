@@ -1,3 +1,4 @@
 # ep035-crib — robotic crib that soothes the baby by itself (Ziv picked 2.12, batch reel 4). Generic in video (no brand), product = SNOO (Happiest Baby).
 Facts: built-in microphones listen for cries (happiestbaby.com); rocking + white noise increase automatically, gentle rock → faster jiggle, rain → louder womb sound; 4 levels; if fussing doesn't settle ~60 s it steps up to level 4; if still crying after a couple of minutes at level 4 → TIMES OUT: sound+motion stop + app notification to parents (support article "why does my SNOO timeout after level 4"); motion won't start until the sack is clipped to the bed's safety clips → baby stays on the back (FDA De Novo DEN210039, 2023: Class II infant supine sleep system; NOT shown to reduce SIDS); birth–6 months / until rolling.
 Twist: it gives up on purpose and wakes the parents (a baby still crying at max likely needs food/diaper/comfort).
+Hook picked: 4 (היא מקשיבה לבכי)
