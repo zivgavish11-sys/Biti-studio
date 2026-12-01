@@ -45,6 +45,9 @@ In step 3.4 send Ziv **2 preview frames** (frame 0 + one mid-episode frame), not
 Ziv may work on several reels at once (~40 s each): first agree topic + script for each reel, one reel at a time in the chat (fact-check each script); then Ziv sends all recordings together (save each raw mp3 at once); then build them all, send previews, and after his OK schedule each on its own day (18:00 Israel). Earliest due date first.
 Order per reel (Ziv 2026-11-15): hook (Ziv picks) → script (fact-checked, Ziv OKs) → **visual script** (shot by shot, Ziv OKs) → Ziv records. One reel at a time, step by step; repeat for the next reel. Build nothing until Ziv says the batch is done.
 
+### No end question (Ziv 2026-12-02 — "השאלות לצערי לא גררו תשובות"; overrides the end comment question below, from ep032)
+No spoken comment question and no endQuestion card. Script ends: payoff → "עוד הסברים כאלה? תעקבו." (end card + Follow button). ep032: cut the recorded question out of the voice.
+
 ### Follow line moves to the END (Ziv 2026-12-02 — overrides the mid follow below, from ep033; ep032 re-cut)
 Ziv saw people leave at the mid follow call. **No mid follow line / midFollow card any more.** Script ends: payoff → the comment question ("...? כן או לא.") → last spoken line "עוד הסברים כאלה? תעקבו." on the end card (Follow button fills on "תעקבו"). ep032 (recorded with the mid line): cut that clip out of the voice and splice it after the question at the end. CTA tag: mid_follow_s null, end 'question+follow'.
 
