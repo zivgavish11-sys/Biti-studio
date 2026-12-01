@@ -121,3 +121,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-02 (boss, Ziv approved 2): video + news clean their inbox Open sections (old lines → Handled) to save tokens.
 - 2026-12-02 (boss, Ziv approved 3): carousels 3 a week (Sun/Tue/Thu) as a two-week test until 17.12; analytics compares after. docs/agents/news.md + task cron.
 - 2026-12-02 (boss, Ziv approved 4, adjusted): reels ideas rounds = 4 ideas: 2 'your own thing acts on you' + 2 other. docs/agents/video.md §1.
+- 2026-12-02 (video, Ziv): follow call moves to the very end (after the comment question); no mid follow from ep033, ep032 re-cut. Batch workflow: ideas→hook→script per reel, then recordings one by one. docs/agents/video.md.
