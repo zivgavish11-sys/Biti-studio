@@ -86,3 +86,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-11-29 news/20261129 spec+caption+dms: 2 fixes — "1.8 מ׳ גובה כשפתוח" wrong (1.4 m tall, 1.8 m reach; slide 2+DM); DM "מחיר לא פורסם" wrong (21财经: tens of thousands of yuan); soft: fair dates → "opened 26.11", vacuum size → "<40 cm". Exoskeleton all OK → inbox/news. Goes out today 18:00 → push.
 - 2026-11-30 news/20261130 (spec+caption+dms): Walker S3 OK. Theatre: robots-did-mask-changing overclaim → softening sent to news inbox. Not yet scheduled in Buffer/Metricool → no notification.
 - 2026-12-01 news/20261201 spec+caption+dms: all OK; 1 minor DM-2 fix (unnamed sources unconfirmed; Samsung declined to comment) → inbox/news. DM-only; no push.
+- 2026-12-01 video ep032-poweroff script: core OK; 2 soft fixes (home robots "lighter+soft" → "some"; "fall won't hurt" → "less dangerous") + optional "most robots collapse" → inbox/video. Script stage, not scheduled → no push.
