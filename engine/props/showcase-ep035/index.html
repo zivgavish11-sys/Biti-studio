@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-02 run 22 — ep035 kit check: t 1 = frame0 eye level, 3 AM nursery (bassinet, night light, window) · t 2 = high 3/4: baby cries → waves to the mics, level 2, platform sways
+// t 3 = close: clips locked + speaker white-noise waves, level 4 · t 4 = timeout: level bar red, parents' phone lights up with the Hebrew alert (seen from the hallway)
+// Render: python3 tools/render.py frames engine/props/showcase-ep035 1,2,3,4   (QUERY=face=1 → baby face close-up)
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {nightLights, rock, levels, clipLock, cry, breathe, waves, phoneAlert} from '/engine/props/fx-ep035.js';
+const FACE = new URLSearchParams(location.search).get('face');
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene, cam: camera} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/nursery35'); room.updateMatrixWorld(true);
+const bass = await M('robots/smartBassinet35'); bass.position.copy(S(room, 'bassinetSpot')); bass.updateMatrixWorld(true);
+const baby = await M('people/mannequin-babySwaddle35'); bass.getObjectByName('platform').attach(baby); baby.position.set(0, .06, 0);
+const phone = await M('everyday/phoneNight35'); phone.position.copy(S(room, 'parentsPhoneSpot')); phone.rotation.y = -.3;
+scene.updateMatrixWorld(true);
+const cryW = waves(scene, S(baby, 'mouthSpot'), {dir: V(-1, .6, 0), n: 3, r0: .03, r1: .22, color: 0x8ea6ff});
+const noise = waves(scene, S(bass, 'speakerSpot'), {dir: V(0, 0, 1), n: 4, r0: .06, r1: .55, arc: 1.8, color: 0x4f6fe0, speed: .5});
+const al = phoneAlert(st, phone.getObjectByName('screen'));
+const PL = await proLook(st, {mode: 'night', robots: [], people: [], focus: S(bass, 'babySpot'), exposure: 1.1});
+const NL = nightLights(scene, room);
+st.frame(t => {
+  const sh = Math.min(4, Math.max(1, Math.floor(t + .001))), B = S(bass, 'babySpot');
+  const lv = [0, 1, 2, 4, 4][sh]; rock(bass, t * 3, sh === 4 ? 0 : lv); levels(bass, lv, {timeout: sh === 4 ? 1 : 0}); clipLock(bass, 1);
+  cry(baby, sh >= 2 ? 1 : 0, t * 3); breathe(baby, t * 3, {fast: sh >= 2 ? 1 : 0});
+  cryW.update(t * 3, sh === 2 || sh === 3 ? 1 : 0); noise.update(t * 3, sh === 3 ? 1 : 0);
+  al.alert = sh === 4 ? 1 : 0; al.update(t); NL.set(1, {parents: sh === 4 ? .3 : 0});
+  const P = S(phone, 'glowSpot');
+  const v = [null, [[B.x + 1.1, 1.55, B.z + 2.4], [B.x + .05, .85, B.z]], [[B.x + .75, 1.75, B.z + 1.0], [B.x - .05, .8, B.z]], [[B.x + .55, 1.05, B.z + .85], [B.x + .02, .72, B.z + .15]], [[P.x - .4, P.y + .45, P.z + .35], [P.x, P.y - .03, P.z]]][sh];
+  if (FACE) { const H = S(baby, 'mouthSpot'); v[0] = [H.x + .02, H.y + .3, H.z + .12]; v[1] = H.toArray(); }
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 42};
+});
+st.ready();
+</script></body></html>

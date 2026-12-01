@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-02 — ep036-gate kit check: t 1 = frame0 eye level from the street (gate half closed, kid in the opening, car waiting) · t 2 = high 3/4: photocell beam cut by the kid (red after the cut)
+// t 3 = safety edge pressed (close) · t 4 = hinge-side gap while OPENING, kid reaching through to the exit button (gap bar) · t 5 = sliding-gate variant
+// Render: python3 tools/render.py frames engine/props/showcase-ep036 1,2,3,4,5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {gateRig, beam, gapMeter, edgePress, kidPose, slideRig} from '/engine/props/fx-ep036.js';
+import {paintCar} from '/engine/props/fx-radar.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const ent = await M('buildings/gateEntrance'); ent.updateMatrixWorld(true);
+const sl = await M('outdoor/slidingGate'); sl.position.set(40, 0, 0); sl.updateMatrixWorld(true);
+const kid = await M('people/mannequin-schoolkid');
+const car = await M('car/sedanLite'); paintCar(car, 'blue'); car.position.copy(S(ent, 'carSpot')); car.rotation.y = Math.PI;
+const G = gateRig(ent), SR = slideRig(sl), E = edgePress(ent);
+const bm = beam(scene, S(ent, 'beamA'), S(ent, 'beamB'));
+const gm = gapMeter(scene, ent);
+const PL = await proLook(st, {mode: 'outdoor', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .5, env: .3, fill: .25, sunI: 2.4, sun: [-.5, .55, .6]});
+st.frame(t => {
+  const sh = Math.max(1, Math.min(5, Math.floor(t + .001)));
+  G.set([0, .35, .2, .09, .55, 0][sh]); E.set(sh === 3 ? 1 : 0);
+  if (sh === 1) { kid.position.set(1.15, 0, -.15); kid.rotation.y = .25; kidPose(kid, 'walk', .2); }
+  if (sh === 2) { kid.position.set(.3, 0, .45); kid.rotation.y = -Math.PI / 2; kidPose(kid, 'walk', .5); }
+  if (sh === 3) { kid.position.set(1.78, 0, -.3); kid.rotation.y = 0; kidPose(kid, 'freeze'); }
+  if (sh === 4) { kid.position.set(-2.05, 0, .55); kid.rotation.y = Math.PI + .2; kidPose(kid, 'reach'); }
+  if (sh === 5) { kid.position.set(40.5, 0, .2); kid.rotation.y = -Math.PI / 2; kidPose(kid, 'walk', .3); SR.set(.45); }
+  ent.updateMatrixWorld(true);
+  bm.set(sh === 1 || sh === 2 ? 1 : 0, {cut: sh === 2 ? V(.3, .5, .45) : null, t});
+  gm.update(sh === 4 ? 1 : 0);
+  const v = [null, [[-3.6, 1.6, 5.6], [.6, 1.0, -.9]], [[5.5, 5.5, 6.5], [0, .4, 0]], [[3.6, 1.55, -2.6], [1.9, .9, -.5]], [[-.5, 1.75, 1.6], [-2.0, 1.0, 0]], [[44, 1.7, 6.5], [39.5, 1.0, 0]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: 50};
+});
+st.ready();
+</script></body></html>

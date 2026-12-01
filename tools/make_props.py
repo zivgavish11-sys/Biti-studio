@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Export the in-house procedural prop kit (engine/props/kit.js) to GLB files.
-Usage: make_props.py [name-filter]   (kit.js + kit-pro.js + kit-tlv.js; filter "tlv/" = Tel-Aviv kit; filter "pro/" = the realistic news kit; "pool/" = backyard pool kit; "farm/" = orchard + picker drone; "windowBotPro"/"tlvWindowRoom" = ep025 window kit; "car/" = ep024 cabin car (+ road/nightHighway, people/mannequin-driver); space/deepProbe; "biti" = Biti directions; kitchenLiving/crumpledBag/mannequin-sit = ep026; suvRobotaxi/conciergeDesk = news; showroom/geofenceMap/restaurant = run 18; apartment31/homeHub/splitAC/mamadDoor/milkCarton/fridgeOpen/shabbatTable = ep031 run 19; dayHighway/radarSedan/sedanLite = ep029; familyCar/infantSeat/mannequin-baby/blanket/babyBag/parkingLot = ep030; fab/* (wafer, foup, processTool, cleanroomBay, mobileManipulator) + buildings/aptEntrance = run 21)   → engine/assets/models/<folder>/<name>.glb
+Usage: make_props.py [name-filter]   (kit.js + kit-pro.js + kit-tlv.js; filter "tlv/" = Tel-Aviv kit; filter "pro/" = the realistic news kit; "pool/" = backyard pool kit; "farm/" = orchard + picker drone; "windowBotPro"/"tlvWindowRoom" = ep025 window kit; "car/" = ep024 cabin car (+ road/nightHighway, people/mannequin-driver); space/deepProbe; "biti" = Biti directions; kitchenLiving/crumpledBag/mannequin-sit = ep026; suvRobotaxi/conciergeDesk = news; showroom/geofenceMap/restaurant = run 18; apartment31/homeHub/splitAC/mamadDoor/milkCarton/fridgeOpen/shabbatTable = ep031 run 19; dayHighway/radarSedan/sedanLite = ep029; familyCar/infantSeat/mannequin-baby/blanket/babyBag/parkingLot = ep030; fab/* (wafer, foup, processTool, cleanroomBay, mobileManipulator) + buildings/aptEntrance = run 21; kit-ep032..037.js (export KITX, imported dynamically) = batch run 22; PORT env = server port)   → engine/assets/models/<folder>/<name>.glb
 Also: make_props.py --preview OUT.jpg  → contact sheet of all props in the classic look (for review).
 """
 import sys, os, base64, threading, http.server, functools
 from playwright.sync_api import sync_playwright
 
+PORT = int(os.environ.get('PORT', '8771'))
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = """<!doctype html><meta charset=utf-8><body style="margin:0;background:#0b1020">
 <script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
@@ -29,7 +30,9 @@ import {KIT031} from '/engine/props/kit-ep031.js';
 import {KIT029} from '/engine/props/kit-ep029.js';
 import {KIT030} from '/engine/props/kit-ep030.js';
 import {KITFAB} from '/engine/props/kit-fab.js';
-const KIT = {...KIT0, ...KITPRO, ...KITTLV, ...KITPOOL, ...KITFARM, ...KITCABIN, ...KITWINDOW, ...KITNEWS, ...KITBITI, ...KITHOME26, ...KITCHORES, ...KIT028, ...KITSHOW, ...KIT031, ...KIT029, ...KIT030, ...KITFAB};
+const EXTRA = {};
+for (const f of ['kit-ep032.js','kit-ep033.js','kit-ep034.js','kit-ep035.js','kit-ep036.js','kit-ep037.js']) { try { const m = await import('/engine/props/' + f); Object.assign(EXTRA, m.KITX || {}); } catch (e) { console.log('skip ' + f + ': ' + e.message); } }
+const KIT = {...EXTRA, ...KIT0, ...KITPRO, ...KITTLV, ...KITPOOL, ...KITFARM, ...KITCABIN, ...KITWINDOW, ...KITNEWS, ...KITBITI, ...KITHOME26, ...KITCHORES, ...KIT028, ...KITSHOW, ...KIT031, ...KIT029, ...KIT030, ...KITFAB};
 window.exportAll = async (filter) => {
   const out = {};
   for (const [k, fn] of Object.entries(KIT)) {
@@ -53,12 +56,12 @@ class Q(http.server.SimpleHTTPRequestHandler):
 
 def main():
     flt = sys.argv[1] if len(sys.argv) > 1 else ""
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8771), functools.partial(Q, directory=REPO))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(Q, directory=REPO))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         pg = b.new_page(); pg.on("pageerror", lambda e: print("pageerror:", e)); pg.on("console", lambda m: print("console:", m.text))
-        pg.goto("http://127.0.0.1:8771/__props.html"); pg.wait_for_function("window.ready===true", timeout=60000)
+        pg.goto("http://127.0.0.1:%d/" % PORT + "__props.html"); pg.wait_for_function("window.ready===true", timeout=60000)
         res = pg.evaluate("f => exportAll(f)", flt)
         for k, v in res.items():
             path = os.path.join(REPO, "engine/assets/models", k + ".glb"); os.makedirs(os.path.dirname(path), exist_ok=True)

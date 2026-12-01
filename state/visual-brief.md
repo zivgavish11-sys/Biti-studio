@@ -95,3 +95,8 @@ Image sent: engine/props/showcase-farm (t 1, 5.5, 9, 11).
 1. News carousels: industry stories get their real place behind the hero (clean-room, factory, building entrance) — dark-graded and soft out of focus — instead of the empty dark studio sweep. Hero stays one realistic object; product/robot launches stay in the studio.
 2. One fixed "Israeli doorstep" for every delivery story (rover, drone, humanoid hand-off), in reels and carousels: buildings/aptEntrance (block on pilotis, glass lobby, intercom, mailboxes) = a recognisable local place.
 Image sent: sheet of showcase-run21 t 1,2 + showcase-run21b t 1,2.
+
+## Proposals sent 2026-12-02 (run 22, batch ep032–037 kits) — waiting for Ziv's OK
+1. Safety signature for the whole safety batch (ep032–037): the moment a safety system fires (brake clamps, airbags open, cobot stops, gate reverses, bassinet stops), only that part flips to red #f0502a for ~0.5 s and back — same beat in every episode = recognisable.
+2. Every new set gets its own time of day so the six worlds never look alike (playroom dusk · elder flat afternoon · kitchen morning · nursery 3 AM · gate noon · street late afternoon), light tuned per set.
+Image sent: sheet of showcase-ep032..037 frame 0s.

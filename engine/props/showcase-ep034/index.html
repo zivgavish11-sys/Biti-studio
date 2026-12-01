@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-02 run 22 — ep034 kit check: t 1 = frame0 eye level (arm chopping, hand reaching in) · t 2 = high 3/4: guard + safety camera trips (red), arm stops
+// t 3 = shoulder (j2) x-ray (ghost shell + jointXray34, coil phases, current meter jump) · t 4 = test rig (probe presses, heat pad, gauge 'כואב')
+// Render: python3 tools/render.py frames engine/props/showcase-ep034 1,2,3,4
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {armPose, armReach, armBlend, chop, rings, ghost, currentTrace, traceSet, forceGauge, padHeat, viewCone, guardFlash, coilPhase} from '/engine/props/fx-ep034.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene, cam: camera} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const k = await M('buildings/kitchen34'); k.updateMatrixWorld(true);
+const arm = await M('robots/kitchenCobot34'); arm.position.copy(S(k, 'armSpot'));
+const board = await M('everyday/cuttingBoard34'); board.position.copy(S(k, 'boardSpot'));
+const hand = await M('people/mannequin-forearm34');
+const guard = await M('everyday/cutGuard34'); guard.position.copy(S(k, 'boardSpot'));
+const cam = await M('everyday/safetyCam34'); cam.position.copy(S(k, 'camSpot')); cam.rotation.y = k.getObjectByName('camSpot').rotation.y;
+const xr = await M('robots/jointXray34');
+const meter = await M('everyday/currentMeter34');
+const rig = await M('lab/testRig34'); rig.position.set(7, 0, 0);
+scene.updateMatrixWorld(true);
+const cone = viewCone(scene, cam);
+const CUT = armReach(arm, S(board, 'cutSpot').add(V(0, .004, 0))), UP = armReach(arm, S(board, 'cutSpot').add(V(0, .13, 0)));
+console.warn('CUT', CUT.map(v => v.toFixed(3)).join(','), 'UP', UP.map(v => v.toFixed(3)).join(','), 'err', S(arm, 'bladeMid').distanceTo(S(board, 'cutSpot').add(V(0, .13, 0))).toFixed(4));
+const tr = currentTrace(st, meter.getObjectByName('screen'));
+const fg = forceGauge(st, rig.getObjectByName('screen'));
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(0, 1, -1.2), exposure: .62});
+st.frame(t => {
+  const sh = Math.min(4, Math.max(1, Math.floor(t + .001))), BS = S(k, 'boardSpot');
+  guard.visible = sh === 2; cone.set(sh === 2 ? 1 : 0, sh === 2 ? 1 : 0); guardFlash(guard, sh === 2 ? 1 : 0);
+  armBlend(arm, UP, CUT, sh === 1 ? .55 : sh === 2 ? .25 : .8); rings(arm, sh === 2 ? 0xf0502a : 0x8ea6ff);
+  ghost(arm, sh === 3 ? 1 : 0); arm.getObjectByName('cap2').visible = sh !== 3;   // the x-ray joint replaces the cap
+  hand.rotation.set(0, Math.PI, 0); hand.position.set(BS.x - .12, BS.y + .07, BS.z + (sh === 1 ? .62 : .5));
+  arm.updateMatrixWorld(true);
+  if (sh === 3) { const c3 = arm.getObjectByName('cap2'); c3.getWorldPosition(xr.position); xr.quaternion.copy(c3.getWorldQuaternion(new THREE.Quaternion())).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 2, 0))); xr.scale.setScalar(.85);
+    coilPhase(xr, t * 3, {strain: 1}); meter.position.copy(xr.position).add(V(.17, -.06, -.12)); meter.rotation.y = .6; traceSet(tr, t * 3, 1, 1); }
+  const pr = rig.getObjectByName('probe'); pr.position.y = .78 + .2 - (sh === 4 ? .083 : 0); padHeat(rig, sh === 4 ? 1 : 0); fg.N = sh === 4 ? 168 : 0; fg.pain = sh === 4 ? 1 : 0; fg.update(t);
+  const P = S(rig, 'pressSpot');
+  const v = [null, [[BS.x - .05, 1.6, BS.z + 1.55], [BS.x, 1.0, BS.z]], [[BS.x + .95, 1.85, BS.z + 1.05], [BS.x + .12, 1.05, BS.z - .05]], null, [[P.x + .25, P.y + .42, P.z + 1.05], [P.x + .2, P.y + .07, P.z - .05]]][sh]
+    || [xr.position.clone().add(V(.42, .14, .42)).toArray(), xr.position.clone().add(V(.1, -.02, .0)).toArray()];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 3 ? 40 : 45};
+});
+st.ready();
+</script></body></html>

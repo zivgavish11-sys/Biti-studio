@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-02 — ep037-rewalk kit check: t 1 = frame0 eye level on the sidewalk, the man walks toward us mid-step · t 2 = side close: torso lean past the threshold (tilt dot + gauge light blue, swing-leg motors deep blue)
+// t 3 = backpack x-ray (shell hidden: battery + computer) + wrist remote screen · t 4 = the empty wheelchair by the bench, him standing behind · t 5 = high wide street
+// Render: python3 tools/render.py frames engine/props/showcase-ep037 1,2,3,4,5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {exoWalk, leanArc} from '/engine/props/fx-ep037.js';
+import {paintCar} from '/engine/props/fx-radar.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const street = await M('street/rewalkStreet'); street.updateMatrixWorld(true);
+const man = await M('people/mannequin-exo'); man.rotation.y = Math.PI / 2;
+const wc = await M('everyday/wheelchair'); wc.position.copy(S(street, 'wheelchairSpot')); wc.rotation.y = .5;
+for (const [x, c] of [[-14, 'white'], [-8.5, 'silver'], [4, 'red'], [9.5, 'blue']]) { const car = await M('car/sedanLite'); paintCar(car, c); car.position.set(x, -.14, 3.1); car.rotation.y = Math.PI / 2; }
+const ex = exoWalk(man), arc = leanArc(scene, man);
+st.screen(man.getObjectByName('screen'), (c, t, W, H) => { c.fillStyle = '#101418'; c.fillRect(0, 0, W, H); c.fillStyle = '#8ea6ff'; c.font = `700 ${H * .3}px Rubik`; c.textAlign = 'center'; c.direction = 'rtl'; c.fillText('הליכה', W / 2, H * .45); c.fillStyle = '#dfe6ff'; c.font = `500 ${H * .17}px Rubik`; c.fillText('ישיבה · עמידה', W / 2, H * .78); });
+const PL = await proLook(st, {mode: 'outdoor', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .5, env: .3, fill: .25, sunI: 2.4, sun: [.45, .55, .65]});
+st.frame(t => {
+  const sh = Math.max(1, Math.min(5, Math.floor(t + .001)));
+  const s = ex.pose(sh === 4 ? 0 : [0, 1.2, 1.25, .5, 0, 3][sh], {mode: sh === 4 ? 'stand' : 'walk'});
+  man.position.set(-2 + s.dist, 0, 0); if (sh === 4) man.position.set(-7.2, 0, -.6);
+  man.getObjectByName('packShell').visible = sh !== 3;
+  man.updateMatrixWorld(true); arc.update(s.lean, sh === 2 ? 1 : 0);
+  const m = man.position;
+  const v = [null, [[2.4, 1.6, 1.0], [m.x, 1.0, m.z]], [[m.x + .2, 1.25, 2.4], [m.x, .95, 0]], [[m.x - 1.5, 1.7, -1.0], [m.x - .1, 1.15, 0]], [[-8.0, 1.3, 1.6], [-9, .55, -.9]], [[-9, 8, 13], [0, 1, 0]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: 50};
+});
+st.ready();
+</script></body></html>
