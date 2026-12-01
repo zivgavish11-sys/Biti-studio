@@ -114,4 +114,28 @@ export function operaMask() {
   add(g, new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({map: t, roughness: .35, clearcoat: .6, side: THREE.DoubleSide})), 0, 1.62, .15);
   return g;
 }
-export const PRIMS = {'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** wheeled industrial humanoid carrying a tote of small connector parts to a feeder hopper */
+export function feederBot() {
+  const g = new THREE.Group(); wheeledBase(g);
+  seg(g, [0, .22, -.05], [0, .66, -.07], .075, white); joint(g, [0, .69, -.07], .095, .22);
+  seg(g, [0, .72, -.07], [0, 1.0, -.02], .065, white); joint(g, [0, 1.03, -.02], .08, .2);
+  rb(g, .38, .38, .22, white, 0, 1.27, 0, .09); rb(g, .16, .012, .01, blue, 0, 1.32, .112, .003);
+  seg(g, [0, 1.44, 0], [0, 1.54, 0], .035, dark); head(g, 0, 1.63, .01);
+  for (const s of [-1, 1]) { const sh = [s * .25, 1.39, 0], el = [s * .33, 1.12, .1], wr = [s * .25, 1.03, .34];
+    joint(g, sh, .062, .09); seg(g, sh, el, .04, white); joint(g, el, .045, .095); seg(g, el, wr, .033, white); rb(g, .035, .09, .11, dark, s * .245, 1.03, .39, .012); }
+  rb(g, .45, .02, .3, dark, 0, .96, .44, .008);
+  for (const x of [-.22, .22]) rb(g, .015, .11, .3, blue, x, 1.02, .44, .006);
+  for (const z of [.295, .585]) rb(g, .45, .11, .015, blue, 0, 1.02, z, .006);
+  for (let i = 0; i < 38; i++) rb(g, .055, .022, .03, i % 3 ? alloy : white, -.17 + (i % 8) * .048, 1.0 + (i % 3) * .022, .34 + Math.floor(i / 8) * .045, .006).rotation.y = i * .7;
+  return g;
+}
+export function relayFeeder() {
+  const g = new THREE.Group();
+  rb(g, .6, .7, .55, dark, 0, .35, 0, .03); rb(g, .62, .04, .57, alloy, 0, .72, 0, .012);
+  const h = add(g, new THREE.Mesh(new THREE.CylinderGeometry(.27, .11, .28, 4, 1, true), M(0xa7acb4, .3, 1)), 0, .9, 0); h.rotation.y = Math.PI / 4; h.material.side = THREE.DoubleSide;
+  rb(g, .85, .05, .14, alloy, .5, .76, .1, .01);
+  for (let i = 0; i < 6; i++) { rb(g, .08, .07, .09, white, .2 + i * .13, .82, .1, .01); for (const k of [-.02, .02]) rb(g, .012, .03, .012, alloy, .2 + i * .13 + k, .87, .1, .002); }
+  rb(g, .22, .13, .02, glass, -.12, .52, .285, .008);
+  return g;
+}
+export const PRIMS = {'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
