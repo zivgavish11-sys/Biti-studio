@@ -92,3 +92,5 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-01 video ep035-crib script: core OK (mics, clip-lock, supine, level-4 timeout + app alert). 2 soft fixes: '~1 min' step-up unsourced → drop; 'four levels' vs site 'five response levels' → 'הרמה הכי גבוהה' → inbox/video. Script stage, airs 2.12 (>12 h) → no push.
 - 2026-12-01 video ep036-gate script: OK (HSE electricgates bulletin: beams, edges, force limit, vehicle-set beam, hinge gap narrowing on opening) → inbox/video. No push.
 - 2026-12-01 video ep037-rewalk script: core OK. 2 soft fixes: "כמעט שלושים שנה" (1996 vs 1997) → "כשלושים שנה"; FDA personal use requires trained companion → add "עם מלווה". Optional: backpack/wrist remote = original model. → inbox/video. Script stage, airs 2.12 (>12 h) → no push.
+
+- 2026-12-02 ep032-poweroff caption (deep-facts block): OK, no issues. Note to video inbox.
