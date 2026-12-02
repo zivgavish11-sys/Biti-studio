@@ -94,3 +94,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-01 video ep037-rewalk script: core OK. 2 soft fixes: "כמעט שלושים שנה" (1996 vs 1997) → "כשלושים שנה"; FDA personal use requires trained companion → add "עם מלווה". Optional: backpack/wrist remote = original model. → inbox/video. Script stage, airs 2.12 (>12 h) → no push.
 
 - 2026-12-02 ep032-poweroff caption (deep-facts block): OK, no issues. Note to video inbox.
+- 2026-12-02 ep032-poweroff caption RE-CHECK (rewrite ccb52b1): 3 soft fixes (dropped 'חלק מ' twice; 'עיקרון מזרועות' → 'נמצא גם בזרועות') + optional 'הולכים' → inbox/video. Before scheduling, airs today → push.
