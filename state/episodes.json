@@ -1,5 +1,5 @@
 {
- "next_episode": 35,
+ "next_episode": 36,
  "episodes": [
   {
    "n": 1,
@@ -441,6 +441,22 @@
    "look": "pro-v3",
    "camera": "v3",
    "posted": "scheduled 2026-12-05T18:00+02:00 via Buffer (IG 6b102808b0432699913c185e, FB 6b102808077725ee8b8a8960, TikTok 6b102809077725ee8b8a8a25). 49.3 s, QA pass. Media branch media-ep034-kitchenarm. Rebuilt in scheduled video run (other session's mp4 was local only).",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": []
+   }
+  },
+  {
+   "n": 35,
+   "slug": "ep035-crib",
+   "title": "עריסה רובוטית שמרגיעה את התינוק לבד?",
+   "date": "2026-12-06",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v3",
+   "posted": "scheduled 2026-12-06T18:00+02:00 via Buffer (IG 6b102ec21f21bead79cfbd53, FB 6b102ec327602d37d3fbd21a, TikTok 6b102ec4726a4d1ee3a884ea). 48.0 s, QA pass. Media branch media-ep035-crib. Rebuilt in scheduled video run (other session's mp4 was local only).",
    "cta": {
     "mid_follow_s": null,
     "end": "follow",
