@@ -96,3 +96,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-02 ep032-poweroff caption (deep-facts block): OK, no issues. Note to video inbox.
 - 2026-12-02 ep032-poweroff caption RE-CHECK (rewrite ccb52b1): 3 soft fixes (dropped 'חלק מ' twice; 'עיקרון מזרועות' → 'נמצא גם בזרועות') + optional 'הולכים' → inbox/video. Before scheduling, airs today → push.
 - 2026-12-02 video ep033-grandma caption deep-facts: OK (MIT News + MechE page agree). No notification.
+- 2026-12-02 video ep034-kitchenarm caption deep-facts: 3 soft fixes (standard limits only partly from Mainz study; "stops in ms" → detects in ms; padded → rounded) → inbox/video. Before scheduling → no push.
