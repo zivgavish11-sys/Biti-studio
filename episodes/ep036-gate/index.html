@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP036-gate — pro-v3 daylight, NEW set: Jerusalem-stone block entrance with an electric swing gate (media run 22 gateEntrance). Frame0 eye level. Camera v3 (test ep032–036).
+// Ziv 2026-12-02: hook 1 "השער נסגר. הילד שלכם באמצע."; no mid follow, no end question; last line "עוד הסברים כאלה? תעקבו." on the outro card.
+// Never show a child hurt: the kid freezes / reaches; the danger is shown with the gap meter + red tags only.
+// Phrases: 0-1 hook | 2-4 layers of protection | 5-10 eye: beam between two posts → stop | 11-15 rubber edge pressed → stop (+ reverse) | 16-19 the motor feels resistance
+//          20-22 TWIST the eye aimed at cars | 23-29 hinge-side gap changes, a child can be trapped even while it opens | 30-35 technician + wait till fully open & still | 36-37 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win} from '/engine/lib/core.js';
+import {orbRig} from '/engine/props/fx-biti.js';
+import {camV3} from '/engine/lib/cam-v3.js';
+import {gateRig, beam, gapMeter, edgePress, kidPose} from '/engine/props/fx-ep036.js';
+import {paintCar} from '/engine/props/fx-radar.js';
+const st = await studio({look: 'hero', episode: 36, fog: .001, outro: 'card', outroAt: 36,
+  hook: ['השער נסגר.', 'הילד <span class="pill">באמצע.</span>'], hookEnd: 3.2,
+  keys: ['נסגר.', 'באמצע.', 'עוצר', 'הגנה.', 'עין:', 'נראית.', 'חוצה', 'גומי', 'נלחצת,', 'אחורה.', 'המנוע', 'התנגדות,', 'יודעים:', 'מכוניות,', 'אנשים.', 'הצירים,', 'רווח', 'להילכד,', 'נפתח.', 'טכנאי.', 'ועומד.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const ent = await M('buildings/gateEntrance'); ent.updateMatrixWorld(true);
+const kid = await M('people/mannequin-schoolkid');
+const car = await M('car/sedanLite'); paintCar(car, 'blue'); const CS = S(ent, 'carSpot'); car.position.copy(CS); car.rotation.y = Math.PI;
+const orb = await M('robots/bitiOrb');
+const G = gateRig(ent), E = edgePress(ent);
+const bm = beam(scene, S(ent, 'beamA'), S(ent, 'beamB'));
+const gm = gapMeter(scene, ent);
+const PL = await proLook(st, {mode: 'outdoor', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .5, env: .3, fill: .25, sunI: 2.4, sun: [-.5, .55, .6]});
+const C3 = camV3(st);
+const rig = orbRig(st, orb);
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const EYE0 = [[-3.6, 1.6, 5.6], [.6, 1.0, -.9]], EYE1 = [[-3.2, 1.58, 5.0], [.6, 1.0, -.9]], WIDE = [[5.5, 5.5, 6.5], [0, .4, 0]];
+const BEAMV = [[2.4, 1.3, 4.2], [0, .5, .2]], EDGE = [[3.6, 1.55, -2.6], [1.9, .9, -.5]], EDGE2 = [[3.0, 1.4, -2.0], [1.9, .9, -.5]];
+const MOTOR = (() => { const m = S(ent, 'motorArm'); return [[m.x + 1.6, m.y + 1.3, m.z - 2.4], m.toArray()]; })();
+const CARV = [[CS.x + 3.5, 1.3, CS.z + 3.0], [CS.x, .6, CS.z - 1.5]];
+const HINGE = [[-.5, 1.75, 1.6], [-2.0, 1.0, 0]], HINGE2 = [[-.9, 1.5, 1.2], [-2.0, .95, 0]];
+st.frame(t => {
+  // ---------- gate state (k: 0 closed → 1 open) ----------
+  let g = 0, edge = 0, cut = null, beamVis = 0;
+  if (t < A[2]) g = .38 - .16 * sm(0, B[1], t);                                     // closing, kid in the middle
+  else if (t < A[5]) g = .22;
+  else if (t < A[11]) { g = .55 - .2 * sm(A[5], A[9] + .3, t); beamVis = 1; }       // closing → kid cuts the beam → stops
+  else if (t < A[16]) { g = .22 - .05 * sm(A[11], A[13], t) + .1 * sm(A[15], B[15], t); edge = win(t, A[13], B[14] + .3, .2); }
+  else if (t < A[20]) g = .3 - .06 * sm(A[16], A[18] + .3, t);
+  else if (t < A[23]) { g = .3; beamVis = 1; }
+  else if (t < A[30]) g = .1 + .45 * sm(A[26], B[29], t);                            // opening: the hinge gap narrows
+  else g = .2 + .8 * sm(A[34] - .6, A[34] + .4, t);
+  G.set(g); E.set(edge);
+  // ---------- kid ----------
+  kid.visible = true;
+  if (t < A[5]) { kid.position.set(.3, 0, .45 + .3 * sm(0, 2, t)); kid.rotation.y = -Math.PI / 2; kidPose(kid, t < B[1] ? 'walk' : 'freeze', t); }
+  else if (t < A[11]) { const w = sm(A[8], B[9], t); kid.position.set(-1.0 + 1.3 * w, 0, .45); kid.rotation.y = Math.PI / 2; kidPose(kid, w > 0 && w < 1 ? 'walk' : 'stand', t); if (t > A[9] + .3) cut = kid.position.clone().setY(.5); }
+  else if (t < A[16]) { kid.position.set(1.78, 0, -.3); kid.rotation.y = 0; kidPose(kid, 'freeze', t); }
+  else if (t < A[23]) kid.visible = false;
+  else if (t < A[30]) { kid.position.set(-2.05, 0, .55); kid.rotation.y = Math.PI + .2; kidPose(kid, t > A[27] ? 'reach' : 'stand', t); }
+  else { const w = sm(A[34] + .4, B[35] + .3, t); kid.position.set(-.3 + .9 * w, 0, 1.6 - 2.6 * w); kid.rotation.y = Math.PI; kidPose(kid, w > 0 && w < 1 ? 'walk' : 'stand', t); }
+  // car only in the 'aimed at cars' beat
+  car.visible = t > A[20] - .3 && t < A[23]; if (car.visible) { car.position.copy(CS).add(V(0, 0, 2.2 - 2.2 * sm(A[21], B[21], t))); if (t > A[21] + .6) cut = V(0, .5, car.position.z - 2.2); }
+  ent.updateMatrixWorld(true);
+  bm.set(beamVis, {cut, t});
+  gm.update(t > A[24] - .2 && t < A[30] ? 1 : 0);
+  // ---------- camera ----------
+  const KF = [k(0, EYE0), k(1.5, EYE1), k(2.8, WIDE), k(B[4], WIDE), k(A[5] + .3, BEAMV), k(B[10], BEAMV), k(A[11] + .3, EDGE), k(B[15], EDGE2),
+    k(A[16] + .3, MOTOR), k(B[19], MOTOR), k(A[20] + .3, CARV), k(B[22], CARV), k(A[23] + .3, WIDE), k(A[24] + .3, HINGE), k(B[29], HINGE2),
+    k(A[30] + .3, EYE1), k(B[35], EYE0), k(END, EYE0)];
+  const r = C3.path(t, KF);
+  // ---------- Biti ----------
+  const dir = r.ct.clone().sub(r.cp).normalize(), RT = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
+  const near = (d, s, u) => r.cp.clone().addScaledVector(dir, d).addScaledVector(RT, s).add(V(0, u, 0));
+  const IN = V(-4.5, 3.2, 2);
+  let op = null, mood = 'curious', pt = 0;
+  if (t < 3.2) { op = IN.clone().lerp(near(2.6, -.6, .2), sm(.3, 1.3, t)).lerp(IN, sm(2.6, 3.2, t)); pt = win(t, 1.2, 2.6, .2); }
+  else if (t > A[20] - .5 && t < B[22] + .5) { op = IN.clone().lerp(near(2.4, .6, .15), sm(A[20] - .5, A[20] + .3, t)).lerp(IN, sm(B[22], B[22] + .5, t)); mood = 'surprise'; }
+  else if (t > A[36] - .5) { op = IN.clone().lerp(near(2.6, 0, .15), sm(A[36] - .5, A[36] + .3, t)); mood = 'happy'; }
+  orb.visible = !!op;
+  if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(r.cp.x, orb.position.y, r.cp.z); }
+  PL.update(t, r.ct);
+  return {cp: r.cp, ct: r.ct, fov: r.fov, noFlash: true, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const box = (x, y, txt, al, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al < .02 || !txt) return; c.save(); c.globalAlpha = al; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
+      const w = c.measureText(txt).width + 60, h = size * 1.6; st.rr(x - w / 2, y - h / 2, w, h, 18); c.fillStyle = bg; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(txt, x, y + size * .36); c.restore(); };
+    box(540, 520, '3 שכבות הגנה', win(t2, A[4], B[4] + .3, .25), {size: 56});
+    box(540, 520, '1 · עין', win(t2, A[5], B[8] + .2, .25), {size: 56, bg: '#8ea6ff'});
+    box(540, 520, 'עצירה', win(t2, A[10], B[10] + .4, .2), {size: 58, bg: '#f0502a', fg: '#fff'});
+    box(540, 520, '2 · גומי בקצה', win(t2, A[11], B[12] + .2, .25), {size: 56, bg: '#8ea6ff'});
+    box(540, 520, 'עוצר וחוזר', win(t2, A[14], B[15] + .3, .2), {size: 56, bg: '#f0502a', fg: '#fff'});
+    box(540, 520, '3 · המנוע מרגיש', win(t2, A[16], B[19] + .2, .25), {size: 52, bg: '#8ea6ff'});
+    box(540, 520, 'מכוונת למכוניות', win(t2, A[21], B[22] + .3, .25), {size: 54, bg: '#f0502a', fg: '#fff'});
+    const gk = win(t2, A[24] - .1, B[29] + .3, .3); if (gk > .02 && gm.world) { const [x, y, z] = PJ(gm.world()); if (z < 1) st.callout(Math.min(820, Math.max(260, x + 170)), Math.max(480, y - 260), 'רווח בצד הצירים', x, y, gk, 44); }
+    box(540, 520, 'גם כשהשער נפתח', win(t2, A[28], B[29] + .4, .25), {size: 54, bg: '#f0502a', fg: '#fff'});
+    box(540, 520, '🔧 בדיקה אצל טכנאי', win(t2, A[31], B[32] + .3, .25), {size: 50});
+    box(540, 520, 'פתוח לגמרי · ועומד', win(t2, A[34], B[35] + .3, .25), {size: 52, bg: '#8ea6ff'});
+  }};
+});
+st.ready();
+</script></body></html>
