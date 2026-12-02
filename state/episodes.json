@@ -1,5 +1,5 @@
 {
- "next_episode": 37,
+ "next_episode": 38,
  "episodes": [
   {
    "n": 1,
@@ -479,6 +479,23 @@
     "question": null,
     "biti": []
    }
+  },
+  {
+   "n": 37,
+   "slug": "ep037-rewalk",
+   "title": "איך אדם משותק הולך ברחוב עם שלד רובוטי?",
+   "date": "2026-12-08",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "posted": "scheduled 2026-12-08T18:00+02:00 via Buffer (IG 6b103a03f2991563b5264d64, FB 6b103a03d6a04e456adbe1aa, TikTok 6b103a04f5d48b7418a127af). 56.1 s, QA pass. Media branch media-ep037-rewalk. Rebuilt in scheduled video run (other session's mp4 was local only).",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": []
+   },
+   "light": "practical"
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
