@@ -86,6 +86,7 @@ st.frame(t => {
   orb.visible = !!op;
   if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(r.cp.x, orb.position.y, r.cp.z); }
   PL.update(t, r.ct);
+  st.renderer.toneMappingExposure *= .32 + .68 * sm(1.6, 3.2, t); bl.intensity = 5 * (.3 + .7 * sm(1.6, 3.2, t));   // QA glare: darker opening
   return {cp: r.cp, ct: r.ct, fov: r.fov, noFlash: true, overlay: t2 => {
     const c = st.ctx, PJ = v => st.proj(v);
     const box = (x, y, txt, al, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al < .02 || !txt) return; c.save(); c.globalAlpha = al; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
