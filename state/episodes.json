@@ -1,5 +1,5 @@
 {
- "next_episode": 33,
+ "next_episode": 34,
  "episodes": [
   {
    "n": 1,
@@ -409,6 +409,22 @@
    "look": "pro-v3",
    "camera": "v3",
    "posted": "scheduled 2026-12-03T18:00+02:00 via Buffer (IG 6b100e84ac2425ed993f6ccc, FB 6b100e85e982dcd4e480d2e7, TikTok 6b100e85ac2425ed993f6ea2). 60.5 s, QA pass. Media branch media-ep032-poweroff. Rebuilt in scheduled video run (other session's mp4 was local only).",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": []
+   }
+  },
+  {
+   "n": 33,
+   "slug": "ep033-grandma",
+   "title": "רובוט שתופס את סבתא לפני שהיא נופלת?",
+   "date": "2026-12-04",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v3",
+   "posted": "scheduled 2026-12-04T18:00+02:00 via Buffer (IG 6b101c34aca318e85e6cbf22, FB 6b101c34eeac6c88db869544, TikTok 6b101c35cab76a50fc38c574). 52.7 s, QA pass. Media branch media-ep033-grandma. Rebuilt in scheduled video run (other session's mp4 was local only).",
    "cta": {
     "mid_follow_s": null,
     "end": "follow",
