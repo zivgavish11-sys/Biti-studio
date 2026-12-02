@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-02 [from factcheck] ep036-gate caption: OK — all claims verified (safety layers: photo eye, edge sensor, motor stops/reverses on resistance — DASMA; beam between pillars built for vehicles not people + gap that changes size as the gate moves, child trapped as gate opened — HSE bulletin hse.gov.uk/safetybulletins/electricgates.htm).
 - 2026-12-02 [from factcheck] ep032-poweroff caption (version ccb52b1 — re-check; the 08:40 OK was for the earlier draft): the rewrite dropped earlier softenings. Fixes below. Sources: https://www.therobotreport.com/1x-announces-pre-order-launch-neo-humanoid-robot/ , https://www.therobotreport.com/miki-pulley-introduces-the-bxr-spring-applied-brake-to-the-us-market/
 - 2026-12-02 [from factcheck] ep032 caption: "ולכן הם מתוכננים להיטען או לשבת הרבה לפני שהסוללה נגמרת" — generalizes to all robots. Safe: "ולכן רובוט טוב מתוכנן ללכת להיטען או לשבת לפני שהסוללה נגמרת." — applied 2.12
 - 2026-12-02 [from factcheck] ep032 caption: "רובוטים ביתיים חדשים מתוכננים קלים יותר ועם כיסוי רך" — generalization again (only some, e.g. 1X NEO ~30 kg in soft suit; others are heavier/hard-shelled). Safe: "חלק מהרובוטים הביתיים החדשים מתוכננים קלים יותר ועם כיסוי רך, כדי שגם נפילה תהיה פחות מסוכנת." — applied 2.12
