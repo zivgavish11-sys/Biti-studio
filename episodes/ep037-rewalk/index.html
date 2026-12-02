@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP037-rewalk — pro-v3 daylight, NEW set: Tel-Aviv street (media run 22 rewalkStreet, new tlv seeds) + generic lower-body exoskeleton (mannequin-exo) + empty wheelchair. Frame0 eye level.
+// Camera: v2 camPath (the v3 test is ep032–036). Ziv 2026-12-02: hook 1; no mid follow, no end question; last line "עוד הסברים כאלה? תעקבו." on the outro card.
+// Phrases: 0-2 hook | 3-8 exo strapped on: hip/knee motors, computer + battery, crutches | 9-12 legs don't feel/move → how does it know? | 13-20 TWIST tilt sensor: lean forward = step
+//          21-25 small remote: sit / stand / walk | 26-33 Israeli engineer, Yokneam, 2014 first US clearance for personal use with a trained companion | 34-38 the inventor | 39-40 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {orbRig} from '/engine/props/fx-biti.js';
+import {exoWalk, leanArc} from '/engine/props/fx-ep037.js';
+import {paintCar} from '/engine/props/fx-radar.js';
+const st = await studio({look: 'hero', episode: 37, fog: .001, outro: 'card', outroAt: 39,
+  hook: ['<span class="pill">משותק.</span>', 'והולך.'], hookEnd: 3.3,
+  keys: ['משותק', 'ברחוב.', 'רובוטי,', 'מנועים', 'וסוללה,', 'וקביים', 'מרגישות,', 'לצעוד?', 'החכם:', 'נוטה.', 'קדימה,', 'צעד.', 'שלט', 'ללכת.', 'ישראלי,', 'ביקנעם.', 'הראשון,', 'מלווה', 'מרגש:', 'איבד.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const street = await M('street/rewalkStreet'); street.updateMatrixWorld(true);
+const man = await M('people/mannequin-exo'); man.rotation.y = Math.PI / 2;   // faces +x = walk direction (as media showcase)
+const wc = await M('everyday/wheelchair'); const WC = S(street, 'wheelchairSpot'); wc.position.copy(WC); wc.rotation.y = .5;
+for (const [x, c] of [[-14, 'white'], [-8.5, 'silver'], [4, 'red'], [9.5, 'blue']]) { const car = await M('car/sedanLite'); paintCar(car, c); car.position.set(x, -.14, 3.1); car.rotation.y = Math.PI / 2; }
+const orb = await M('robots/bitiOrb');
+const ex = exoWalk(man), arc = leanArc(scene, man);
+let mode = 'הליכה';
+st.screen(man.getObjectByName('screen'), (c, t, W, H) => { c.fillStyle = '#101418'; c.fillRect(0, 0, W, H); c.fillStyle = '#8ea6ff'; c.font = `700 ${H * .34}px Rubik`; c.textAlign = 'center'; c.direction = 'rtl'; c.fillText(mode, W / 2, H * .6); });
+const PL = await proLook(st, {mode: 'outdoor', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .46, env: .28, fill: .22, sunI: 2.4, sun: [.45, .55, .65], vig: .3});
+const rig = orbRig(st, orb);
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const X0 = -5;
+st.frame(t => {
+  // ---------- walking state ----------
+  let tw = 0, md = 'walk', kk = 1;
+  if (t < A[9]) tw = t;                                   // walking from frame 0
+  else if (t < A[13]) { tw = A[9]; md = 'stand'; }
+  else if (t < A[21]) { tw = A[9] + Math.max(0, t - A[15]); md = t < A[15] ? 'stand' : 'walk'; }
+  else if (t < A[26]) { tw = A[9] + (A[21] - A[15]); md = 'stand'; }
+  else tw = A[9] + (A[21] - A[15]) + (t - A[26]);
+  mode = t > A[23] - .1 && t < A[24] ? 'ישיבה' : t > A[24] - .1 && t < A[25] ? 'עמידה' : 'הליכה';
+  const s = ex.pose(tw, {mode: md, k: kk});
+  man.position.set(X0 + s.dist, 0, 0); man.getObjectByName('packShell').visible = !(t > A[6] - .1 && t < B[6] + .3);
+  man.updateMatrixWorld(true); arc.update(s.lean, t > A[14] - .1 && t < B[20] ? 1 : 0);
+  const m = man.position.clone();
+  // ---------- camera (v2 camPath; follows the walker) ----------
+  const EYE = [[m.x + 3.0, 1.6, 1.3], [m.x, 1.0, 0]], SIDE = [[m.x + .5, 1.3, -1.5], [m.x, .95, 0]], BACK = [[m.x - 1.5, 1.7, -1.0], [m.x - .1, 1.15, 0]];
+  const LEGS = [[m.x + 1.2, .8, 1.4], [m.x, .6, 0]], REM = (() => { const r = S(man, 'remote'); return [[r.x + .7, r.y + .35, r.z + 1.1], [r.x, r.y - .1, r.z]]; })();
+  const WIDE = [[m.x + 1.5, 2.1, 5.5], [m.x, .9, 0]], CHAIR = [[WC.x + 2.6, 1.3, WC.z + 2.6], [WC.x + .5, .7, WC.z]];
+  const KF = [k(0, EYE), k(2.8, WIDE), k(A[3] + .3, SIDE), k(A[5] + .2, LEGS), k(A[6] + .2, BACK), k(A[7] + .2, SIDE), k(B[8], SIDE),
+    k(A[9] + .3, LEGS), k(B[12], LEGS), k(A[13] + .3, SIDE), k(B[20], SIDE), k(A[21] + .3, REM), k(B[25], REM),
+    k(A[26] + .3, WIDE), k(B[33], WIDE), k(A[34] + .3, CHAIR), k(B[38], CHAIR), k(A[39] + .2, EYE), k(END, EYE)];
+  const [cp, ct] = camPath(t, KF);
+  // ---------- Biti ----------
+  const dir = ct.clone().sub(cp).normalize(), RT = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize();
+  const near = (d, s2, u) => cp.clone().addScaledVector(dir, d).addScaledVector(RT, s2).add(V(0, u, 0));
+  const IN = V(m.x + 4, 3.5, -2);
+  let op = null, mood = 'curious', pt = 0;
+  if (t < 3.2) { op = IN.clone().lerp(near(2.4, -.55, .25), sm(.3, 1.3, t)).lerp(IN, sm(2.6, 3.2, t)); pt = win(t, 1.2, 2.6, .2); }
+  else if (t > A[13] - .5 && t < B[14] + .5) { op = IN.clone().lerp(near(2.2, .6, .2), sm(A[13] - .5, A[13] + .3, t)).lerp(IN, sm(B[14], B[14] + .5, t)); mood = 'surprise'; }
+  else if (t > A[39] - .5) { op = IN.clone().lerp(near(2.4, 0, .15), sm(A[39] - .5, A[39] + .3, t)); mood = 'happy'; }
+  orb.visible = !!op;
+  if (op) { orb.position.copy(op); rig.update(t, {mood, point: pt, look: [0, -.1]}); orb.position.x = op.x; orb.position.z = op.z; orb.position.y += op.y; orb.lookAt(cp.x, orb.position.y, cp.z); }
+  PL.update(t, ct);
+  return {cp, ct, fov: 52, noFlash: true, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const box = (x, y, txt, al, {size = 52, bg = '#fff', fg = '#0a0c1c'} = {}) => { if (al < .02 || !txt) return; c.save(); c.globalAlpha = al; c.font = `700 ${size}px Rubik`; c.direction = 'rtl';
+      const w = c.measureText(txt).width + 60, h = size * 1.6; st.rr(x - w / 2, y - h / 2, w, h, 18); c.fillStyle = bg; c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 22; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = fg; c.textAlign = 'center'; c.fillText(txt, x, y + size * .36); c.restore(); };
+    const co = (node, lab, a, b, dx, dy) => { const o = man.getObjectByName(node); if (!o) return; const [x, y, z] = PJ(o.getWorldPosition(new THREE.Vector3())); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, y + dy), lab, x, y, win(t2, a, b, .25), 44); };
+    co('motorHipR', 'מנוע', A[5], B[5] + .2, 180, -250); co('motorKneeR', 'מנוע', A[5] + .3, B[5] + .2, -180, -150);
+    co('computer', 'מחשב', A[6], B[6] + .3, 170, -220); co('battery', 'סוללה', A[6] + .2, B[6] + .3, -170, -160); co('crutchR', 'קב', A[7], B[8] + .2, 170, -200);
+    box(540, 520, 'הרגליים לא זזות', win(t2, A[9], B[10] + .3, .25), {size: 54});
+    co('tiltSensor', 'חיישן הטיה', A[14], B[17] + .2, 180, -260);
+    box(540, 520, 'נוטה קדימה ← צעד', win(t2, A[15], B[20] + .3, .25), {size: 52, bg: '#8ea6ff'});
+    box(540, 520, 'עמית גופר · יקנעם', win(t2, A[26], B[28] + .3, .25), {size: 52});
+    box(540, 520, '2014 · ראשון לשימוש אישי', win(t2, A[29], B[31] + .2, .25), {size: 48, bg: '#8ea6ff'});
+    box(540, 640, 'עם מלווה שהוכשר', win(t2, A[33] - .1, B[33] + .4, .25), {size: 48});
+    box(540, 520, 'הממציא: משותק כ־30 שנה', win(t2, A[35], B[36] + .5, .25), {size: 48});
+  }};
+});
+st.ready();
+</script></body></html>
