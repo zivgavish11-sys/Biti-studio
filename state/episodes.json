@@ -1,5 +1,5 @@
 {
- "next_episode": 36,
+ "next_episode": 37,
  "episodes": [
   {
    "n": 1,
@@ -457,6 +457,22 @@
    "look": "pro-v3",
    "camera": "v3",
    "posted": "scheduled 2026-12-06T18:00+02:00 via Buffer (IG 6b102ec21f21bead79cfbd53, FB 6b102ec327602d37d3fbd21a, TikTok 6b102ec4726a4d1ee3a884ea). 48.0 s, QA pass. Media branch media-ep035-crib. Rebuilt in scheduled video run (other session's mp4 was local only).",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": []
+   }
+  },
+  {
+   "n": 36,
+   "slug": "ep036-gate",
+   "title": "מה עוצר שער חשמלי כשילד עובר באמצע?",
+   "date": "2026-12-07",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v3",
+   "posted": "scheduled 2026-12-07T18:00+02:00 via Buffer (IG 6b10352d40b7269fdfa841e9, FB 6b10352e4162fbf51d08ea11, TikTok 6b10352e40b7269fdfa84243). 51.0 s, QA pass. Media branch media-ep036-gate. Rebuilt in scheduled video run (other session's mp4 was local only).",
    "cta": {
     "mid_follow_s": null,
     "end": "follow",
