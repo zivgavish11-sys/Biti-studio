@@ -1,0 +1,128 @@
+{
+ "date_label": "חדשות היום · 3.12",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "רובוט סורק מלאי במחסן: Dane השיקה דור שני, ו־Expeditors מדווחת על שיפור של פי 25",
+    "LG תציג בינואר גרסה דו־רגלית של CLOiD",
+    "Serve Robotics: מודל AI חדש לרובוטי משלוחים במדרכות"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "robots/deliveryBot",
+      "x": -0.5,
+      "z": 0,
+      "ry": 0.6,
+      "az": 0.05,
+      "el": 0.15
+     },
+     {
+      "name": "pro/amr",
+      "x": 0.55,
+      "z": 0,
+      "ry": -0.5
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "25x",
+   "statSub": "שיפור ביעילות התאמת המלאי, לפי Expeditors",
+   "statColor": "cyan",
+   "title": "רובוט <span class=\"pill\">סופר מלאי</span><br>במחסן",
+   "text": "Dane Technologies השיקה את AiR DC 2.0, רובוט שסורק מדפים בגובה עד 38 רגל ומריץ AI על מחשב Jetson Thor של NVIDIA. את הנתון מדווחת Expeditors, ללא פירוט שיטת מדידה.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "Dane Technologies (הודעה לעיתונות), AI Brief · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/amr",
+      "x": -0.4,
+      "z": 0,
+      "ry": 0.9,
+      "az": 0.05,
+      "el": 0.18,
+      "frac": 1.1
+     },
+     {
+      "name": "pro/palletLoad",
+      "x": 0.5,
+      "z": 0.1,
+      "ry": -0.3
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "ינואר 2027",
+   "statSub": "חשיפה ב־CES בלאס וגאס, לפי LG",
+   "statColor": "orange",
+   "title": "<span class=\"pill\">CLOiD</span> של LG<br>על שתי רגליים",
+   "text": "LG הודיעה שתציג ב־5.1.2027 גרסה דו־רגלית של רובוט הבית CLOiD. הגרסה מ־2026 נעה על גלגלים. נתונים טכניים עדיין לא פורסמו.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "Korea JoongAng Daily, Humanoids Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": {
+     "name": "pro/humanoidSoft",
+     "ry": 0.35,
+     "az": 0.1,
+     "el": 0.1,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "+50%",
+   "statSub": "מהירות בקהל צפוף, לפי החברה",
+   "statColor": "pink",
+   "title": "מודל AI חדש<br>ל<span class=\"pill\">רובוטי משלוחים</span>",
+   "text": "Serve Robotics, עם יותר מ־2,000 רובוטים בארה״ב ובאוסטרליה, השיקה מודל לניווט במדרכות. לדבריה, התערבויות אנושיות ירדו בשליש, אך שיטת המדידה לא פורסמה.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>3</b> בתגובות",
+   "source": "הודעת Serve Robotics, Forbes · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": {
+     "name": "robots/deliveryBot",
+     "ry": 0.6,
+     "az": 0.1,
+     "el": 0.15,
+     "frac": 1.1
+    }
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/serviceRobot",
+     "ry": 0.6,
+     "az": 0.2
+    }
+   }
+  }
+ ]
+}
