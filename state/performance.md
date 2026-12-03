@@ -170,3 +170,25 @@ TikTok 42 (11-22) → 50 (11-25). FB 13 → 22 (11-26). IG 13 (11-24, screenshot
 - CTA tag: ep023/024 are baseline (no mid CTA, no Biti); mid CTA starts ep027.
 
 Followers from Ziv (2026-11-27): IG 34 · FB 26 · TikTok 54 = **114** (previous review ≈62 with IG stale).
+
+## Review 2026-12-03 (#8, analytics)
+Sources: IG + FB + TikTok via Buffer post metrics (snapshot 12-02 17:34–20:05 UTC, so ep030 was only ~1.5 h old = fresh); followers via Metricool (TikTok, FB). Metricool IG followers = 0/empty again → IG count from Ziv's last number (34 on 11-27). IG follows/profile visits per episode are not in Buffer → need Ziv's IG screenshot.
+| Episode | Length | IG views (reach) | IG avg watch (%) | IG shares / saves / likes | TikTok views / avg % / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #25 windowbot | 41 s | 584 (511) | n/a (Buffer value 51 looks wrong) | 2/1/3 | 235 / 32% / 1 | 15 | final |
+| #26 hebrew | 39 s | 1231 (1049) | 13.3 s (34%) | 0/3/14 | 121 / 23% / 0 | 290 | "תגידו לרובוט תעיף את זה" |
+| #27 chores | 53 s | 542 (496) | 12.9 s (24%) | 1/4/6 | 129 / 19% / 0 | 310 | |
+| #29 phantombrake | 62 s | **1576** (1394) | **29.8 s (48%)** | 1/2/23 | 186 / 25% / 0 | **2419** | "הגשר הזה הוא קיר" — your car acts on you |
+| #28 price | 43 s | 1284 (1133) | 15.6 s (36%) | 0/1/17 | 259 / 35% / 0 | 608 | money hook |
+| #31 homehub (concept, 68 s) | 68 s | **141** (134) | 8.6 s (13%) | 0/1/1 | 155 / 12% / 0 | 273 | weakest of the period; product idea, not a thing the viewer owns |
+| #30 backseat | 59 s | 191 (132) @~1.5 h | 18.2 s (31%) | 0/0/1 | 134 / 25% / 1 @~1.5 h | 30 | FRESH, re-check next review |
+| carousels 11-26..12-01 | – | 6–25 views (reach 0–10) | – | 0/0–1 | 101–133 (was 216–429 in Nov); 12-01: 116 | 1–4 | 0 comments on the "write the number" CTA; 3/week test started 3.12 |
+### Followers
+TikTok 57 (11-28) → 59 (11-30); FB 27 → 29 (+2); IG unknown (34 on 11-27). Total ≈ 122 (IG stale) vs 114 on 11-27 → ≈ +1.3/day vs ~11/day needed.
+### Findings
+- IG baseline moved up: pro-v3 era (ep023–029) = 477–1576 views per reel (old ceiling ~120); only ep031 fell back to 141. ep024 (20K) stays the one outlier.
+- Best 3 this period = a thing you own acts on you (phantom braking 1576), money (price 1284), your own language (Hebrew 1231). Worst = ep031 concept/product-idea reel (141, 13% watched, 68 s, longest). Single data point; length and topic confounded.
+- Length is not the driver: 62 s ep029 had the best watch (48%).
+- TikTok fell: ep025–031 = 121–259 vs 357–2089 in ep017–ep024 (same length range) → TikTok is now the weakest platform per episode; no length/look explanation.
+- Carousels: TikTok 101–133 (down from 216–429), IG 6–25, FB 1–4; no CTA comments.
+- Camera-v3 test (ep032–036) and lighting test (ep037–040): none matured yet (ep032 posts 3.12 18:00). Carousel 3/week test: day 1 today. Nothing to compare yet.
