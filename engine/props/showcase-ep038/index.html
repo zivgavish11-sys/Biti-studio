@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-04 run 23 — ep038 ideas-round kit check (pro-v3 REAL look):
+// t 1 = service balcony wide, cat walks to the litter drum · t 2 = cat inside, light curtain broken (red), weight screen "cat inside — rotation blocked"
+// t 3 = drum turning (dump) after the wait, pinch-zone marks · t 4 = companion robot on the washer, x-ray: local chip vs Wi-Fi → cloud cut ("company closed")
+// t 5 = guide robot alone (handle + lidar + cameras) at eye level
+// Render: python3 tools/render.py frames engine/props/showcase-ep038 1,2,3,4,5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {drumTurn, led, lightCurtain, catPose, drawWeight, cloudLink, shellFade, ringState, drawFace, gripBuzz} from '/engine/props/fx-ep038.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene, cam: camera} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/serviceBalcony38'); room.updateMatrixWorld(true);
+const box = await M('robots/litterDrum38'); box.position.copy(S(room, 'litterSpot')); box.rotation.y = .35; box.updateMatrixWorld(true);
+const cat = await M('animals/cat38');
+const comp = await M('robots/companion38'); comp.position.copy(S(room, 'bowlSpot')).add(V(1.0, .85, .25)); comp.rotation.y = -.6;
+const guide = await M('robots/guideBot38'); guide.position.set(4.5, 0, 1.2); guide.rotation.y = -.5;
+scene.updateMatrixWorld(true);
+let WS = {kg: 0}, FS = {mode: 'happy'};
+const LC = lightCurtain(scene, box);
+const ws = st.screen([.42, .28], (c, t, W, H) => drawWeight(c, t, W, H, WS));
+ws.mesh.position.copy(S(box, 'screenSpot')); ws.mesh.rotation.y = .2; scene.add(ws.mesh);
+const face = st.screen(comp.getObjectByName('faceScreen'), (c, t, W, H) => drawFace(c, t, W, H, FS));
+const CL = cloudLink(scene, S(comp, 'wifiSpot'), {height: .55, side: -.35});
+const PL = await proLook(st, {mode: 'outdoor', preset: 'warm', robots: [], people: [], focus: S(box, 'drumAxis'), exposure: .42, haze: 0xc9d2dc, env: .4});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001))), E = S(box, 'entrySpot'), D = S(box, 'drumAxis');
+  // cat placement per shot
+  if (sh === 1) { cat.position.copy(E).add(V(-.25, 0, .45)); cat.rotation.y = Math.PI + .6; catPose(cat, t * 3, {walk: 1}); }
+  else if (sh === 2) { const cs = S(box, 'catSpot'); cat.position.copy(cs).add(V(0, -.19 + .02, -.02)); cat.rotation.y = box.rotation.y; catPose(cat, t, {sit: 1, look: .3}); }
+  else cat.position.set(-50, 0, 0);
+  drumTurn(box, sh === 3 ? .75 : 0); led(box, sh === 2 ? 'stop' : sh === 3 ? 'cycle' : 'ready');
+  LC.set(sh <= 2 ? 1 : 0, {broken: sh === 2 ? [0, 1, 2] : []});
+  WS = sh === 2 ? {kg: 4.2, catIn: 1} : sh === 3 ? {kg: .1, wait: 0} : {kg: 0}; ws.update(t); ws.mesh.visible = sh === 2 || sh === 3;
+  shellFade(comp, sh === 4 ? 1 : 0); ringState(comp, sh === 4 ? 'offline' : 'online'); FS = {mode: sh === 4 ? 'offline' : 'happy'}; face.update(t); CL.set(sh === 4 ? 1 : 0, {cut: sh === 4 ? 1 : 0});
+  gripBuzz(guide, t, 0);
+  const C = S(comp, 'chipSpot'), G = guide.position;
+  const v = [null,
+    [[D.x + .35, .95, D.z + 2.2], [D.x + .1, .3, D.z + .3]],
+    [[D.x + .55, .62, D.z + 1.15], [D.x, .32, D.z]],
+    [[D.x + .7, .75, D.z + 1.0], [D.x, .3, D.z]],
+    [[C.x - .5, C.y + .55, C.z + 1.15], [C.x - .2, C.y + .35, C.z]],
+    [[G.x + 1.2, 1.3, G.z + 1.9], [G.x, .55, G.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 40};
+});
+st.ready();
+</script></body></html>

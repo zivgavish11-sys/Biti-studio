@@ -100,3 +100,9 @@ Image sent: sheet of showcase-run21 t 1,2 + showcase-run21b t 1,2.
 1. Safety signature for the whole safety batch (ep032–037): the moment a safety system fires (brake clamps, airbags open, cobot stops, gate reverses, bassinet stops), only that part flips to red #f0502a for ~0.5 s and back — same beat in every episode = recognisable.
 2. Every new set gets its own time of day so the six worlds never look alike (playroom dusk · elder flat afternoon · kitchen morning · nursery 3 AM · gate noon · street late afternoon), light tuned per set.
 Image sent: sheet of showcase-ep032..037 frame 0s.
+
+## Proposals sent 2026-12-04 (run 23, ep038 ideas-round kit) — waiting for Ziv's OK
+1. Third fixed colour next to the two blues: red #f0502a = "stop / blocked / danger" (broken light-curtain beam, pinch zone, cut cloud link, timeout) — same meaning in every episode, so followers learn: light blue = sensing, deep blue = force, red = stop.
+2. One "from below" shot per home-safety episode: camera at the child's / pet's eye height (25–60 cm) when the robot reaches the danger moment — shows the risk from the side of the one at risk.
+3. Daylight interiors graded as late afternoon (low warm sun through the window, long shadows, darker walls) instead of white noon light — my daylight check frames came out milky; this keeps the deep colours Ziv approved on 22.11.
+Image sent: engine/props/showcase-ep038 fr_2 (cat inside the litter drum, beams red).
