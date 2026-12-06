@@ -1,0 +1,139 @@
+{
+ "date_label": "חדשות היום · 6.12",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "סין מציעה תקן אתיקה לרובוטים הומנואידיים: כפתור אחד לכיבוי מצב רגשי",
+    "חיל האוויר האמריקאי ישלב את Digit של Agility בבדיקות מטוסים",
+    "Boston Dynamics: רובוטי Stretch פרקו אוטונומית יותר מ־50 מיליון קופסאות"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": -0.5,
+      "z": 0,
+      "ry": 0.5,
+      "az": 0.1,
+      "el": 0.12
+     },
+     {
+      "name": "pro/industrialArm",
+      "x": 0.6,
+      "z": 0,
+      "ry": -0.5
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "9.12",
+   "statSub": "סוף ההערות הציבוריות על הטיוטה",
+   "statColor": "pink",
+   "title": "תקן אתיקה סיני<br>ל<span class=\"pill\">רובוטים הומנואידיים</span>",
+   "text": "משרד התעשייה והטכנולוגיה של סין פרסם לתגובות ציבור טיוטת תקן חובה: רובוט יציג שהוא רובוט בהפעלה, ״ליווי רגשי מופרז״ יוגבל ויהיה כפתור לכיבוי מצב רגשי. זו טיוטה, לא חוק בתוקף.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "Xinhua, Global Times · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "pink",
+    "hero": {
+     "name": "pro/humanoidSoft",
+     "ry": -0.4,
+     "az": 0.1,
+     "el": 0.1,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "18 חודשים",
+   "statSub": "משך שילוב Digit בבסיס, לפי הדיווח",
+   "statColor": "cyan",
+   "title": "<span class=\"pill\">Digit</span> יבדוק<br>מטוסי חיל אוויר",
+   "text": "Asylon זכתה בחוזה של חיל האוויר האמריקאי לשלב את Digit של Agility בבדיקות מטוסים בבסיס Robins בג׳ורג׳יה. החברות מכוונות לקצר בדיקות מימים או שבועות לשעות. אלה יעדים, לא תוצאות.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "Air & Space Forces Magazine, The Robot Report · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": -0.4,
+      "z": 0,
+      "ry": 0.4,
+      "az": 0.05,
+      "el": 0.12,
+      "frac": 1.1
+     },
+     {
+      "name": "pro/quadruped",
+      "x": 0.6,
+      "z": 0.1,
+      "ry": -0.5
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "50M",
+   "statSub": "קופסאות שנפרקו אוטונומית, לפי Boston Dynamics",
+   "statColor": "orange",
+   "title": "רובוט <span class=\"pill\">Stretch</span><br>מפרק משאיות",
+   "text": "Boston Dynamics מדווחת שרובוטי Stretch פרקו אוטונומית מעל 50 מיליון קופסאות אצל לקוחות כמו DHL ו־Maersk. לדבריה, הצי מפרק כ־800 אלף קופסאות בשבוע. המספרים מהחברה.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>3</b> בתגובות",
+   "source": "Boston Dynamics (Business Wire), Robotics & Automation News · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "orange",
+    "hero": [
+     {
+      "name": "pro/industrialArm",
+      "x": -0.4,
+      "z": 0,
+      "ry": 0.6,
+      "az": 0.05,
+      "el": 0.15,
+      "frac": 1.1
+     },
+     {
+      "name": "pro/palletLoad",
+      "x": 0.55,
+      "z": 0.1,
+      "ry": -0.3
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/serviceRobot",
+     "ry": -0.6,
+     "az": 0.2
+    }
+   },
+   "text": "כל מה שקרה בעולם הרובוטים, בעברית"
+  }
+ ]
+}
