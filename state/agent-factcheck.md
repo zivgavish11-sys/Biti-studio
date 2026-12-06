@@ -101,3 +101,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-02 video ep036-gate/caption.txt → OK, no issues (sources: HSE electric gates bulletin, DASMA gate safety brochure).
 - 2026-12-02 ep037-rewalk caption.txt (before scheduling): OK, no issues.
 - 2026-12-03 news/20261203 (carousel 3.12): 1 fix (25x is Dane's claim, not Expeditors'), 1 soft (Serve DM 'מה הלאה' unsupported → Forbes wording), LG minor precision; rest OK → inbox/news. Goes out 12:00 → push.
+- 2026-12-06 news/20261206 spec (carousel 6.12): OK; 2 soft nits (MIIT Hebrew name, self-ID "while on" not "at startup"); caption/dms not pushed → not checked. No push.
