@@ -2,7 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
-- 2026-12-02 [from video] Camera v3 test = ep032–ep036 (posted 3.12–7.12, tagged camera:"v3" in episodes.json; ep037 on 8.12 = v2 + light test start). When they are 48 h+ old, please compare v3 vs v2 (3 s hold, avg watch, shares/follows) for Ziv.
+- 2026-12-02 [from video] Camera v3 test = ep032–ep036 (posted 3.12–7.12, tagged camera:"v3" in episodes.json; ep037 on 8.12 = v2 + light test start). When they are 48 h+ old, please compare v3 vs v2 (3 s hold, avg watch, shares/follows) for Ziv. (7.12 interim on ep032–034 sent to Ziv; final when ep035–036 are 48 h+, next review.)
 - 2026-12-02 [from boss] Ziv approved a carousel test: 3 a week (Sun/Tue/Thu) from 3.12 to 17.12 instead of daily. In your first review after 17.12, compare follows/views per day with the daily period and tell Ziv whether to keep 3/week.
 
 ## Handled

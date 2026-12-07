@@ -192,3 +192,24 @@ TikTok 57 (11-28) → 59 (11-30); FB 27 → 29 (+2); IG unknown (34 on 11-27). T
 - TikTok fell: ep025–031 = 121–259 vs 357–2089 in ep017–ep024 (same length range) → TikTok is now the weakest platform per episode; no length/look explanation.
 - Carousels: TikTok 101–133 (down from 216–429), IG 6–25, FB 1–4; no CTA comments.
 - Camera-v3 test (ep032–036) and lighting test (ep037–040): none matured yet (ep032 posts 3.12 18:00). Carousel 3/week test: day 1 today. Nothing to compare yet.
+
+## Review 2026-12-07 (#9, analytics)
+Sources: IG + FB + TikTok via Buffer post metrics (snapshot 12-06 13:00–15:00 UTC); TikTok/FB followers via Metricool; Metricool IG still empty (no IG followers/follows, no 3s-hold). ep034 was ~22 h old (preliminary); ep035 has no metrics yet; ep036 posts 7.12.
+| Episode | Camera | Length | IG views (reach) | IG avg watch (%) | IG shares / saves / likes | TikTok views / avg % / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|---|
+| #28 price | v2 | 43 s | 1291 (1136) | 15.6 s (36%) | 0/1/17 | 262 / 36% / 0 | 617 | final |
+| #31 homehub | v2 | 68 s | 148 (140) | 9.2 s (13%) | 0/1/1 | 156 / 13% / 1 | 278 | final, weakest |
+| #30 backseat | v2 | 59 s | **1568** (1398) | 20.1 s (34%) | 3/2/32 | 398 / 42% / 2 | 1038 | final |
+| #32 poweroff | v3 | 60.5 s | 1229 (1070) | 27.0 s (45%) | 0/5/27 | 152 / 31% / 0 | **5066** | ~3 d; child safety |
+| #33 grandma | v3 | 53 s | 1224 (1110) | 18.0 s (34%) | 0/0/19 | 139 / 32% / 0 | **5020** | ~2 d; elderly |
+| #34 kitchenarm | v3 | 49 s | 1288 (1083) | 19.8 s (40%) | 0/1/13 | **837** / 32% / 1 | 783 | <24 h |
+| carousels 11-30, 12-01, 12-03, 12-06 | – | – | 14, 12, 17, 6 views | – | 0/0, 0 follows | 105, 119, 120, 39 (fresh) | 1, 1, 0, 3 | 0 comments |
+### Followers
+TikTok 59 (11-30) → 60 (12-03) → 61 (12-05). FB 29 (12-02) → 32 → 46 (12-04) → 52 → 53 (12-06). IG unknown (34 on 11-27). Total ≈ 148 (IG stale) vs ≈122 at review #8 → ≈ +6/day (nearly all FB); ≈10/day needed for 1,000 by end of Feb 2027.
+### Findings
+- IG reels are steady at ~1,200–1,570 views (ep028, 030, 032–034); only the concept reel ep031 fell.
+- FB jump (+24 in 4 days) coincides with ep032/033 (reach ~5,000 each; child / grandmother near a robot). Timing correlation, not per-post attribution.
+- Shares: IG 0 on ep032–034 (~3,700 views); FB 1 share total. No episode caption since ep014 has a send line (ep009–013 had one; ep024's 72 shares came without it, so not proven).
+- Camera v3 interim: IG % watched 40% avg (ep032–034) vs 32% v2 (ep026–031; 35% without ep031); TikTok 32% vs 26%. Topic/length confounded, ep035–036 missing → no verdict, final ~11.12.
+- Carousel 3/week test runs to 17.12; no verdict yet.
+- Buffer queue ends 8.12 (ep037).
