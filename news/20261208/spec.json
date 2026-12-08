@@ -1,0 +1,166 @@
+{
+ "date_label": "חדשות היום · 8.12",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש היום<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "Wing ו־DoorDash מתכננות להרחיב משלוחי רחפנים בארה״ב ל־10 אזורים עירוניים ב־2027",
+    "ביפן התחיל ניסוי: רובוט־חיית מחמד של Kawasaki בבית אבות",
+    "AMD קנתה את Robotec.ai, שמפתחת סימולציות לבדיקת רובוטים"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "prim/careDog",
+      "x": -0.35,
+      "z": 0.2,
+      "ry": 0.5,
+      "az": 0.1,
+      "el": 0.12
+     },
+     {
+      "name": "drone/winchDrone",
+      "x": 0.45,
+      "y": 1.05,
+      "z": -0.2,
+      "scale": 0.55
+     },
+     {
+      "name": "prim/tetherBag",
+      "x": 0.45,
+      "y": 0.05,
+      "z": -0.2,
+      "scale": 0.75
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "50",
+   "statSub": "קהילות בתוכנית ל־2027, לפי החברות",
+   "statColor": "cyan",
+   "title": "משלוחים<br>ב<span class=\"pill\">רחפנים</span>",
+   "text": "Wing (של Alphabet) ו־DoorDash הודיעו ב־7.12 על תוכנית להרחבה ל־10 אזורים עירוניים בארה״ב. לפי החברות, טיסה ממסעדה ללקוח נמשכת בממוצע פחות מ־4 דקות.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "TechCrunch, DroneLife · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "drone/winchDrone",
+      "x": 0,
+      "y": 1.25,
+      "z": 0,
+      "az": 0.35,
+      "el": 0.08,
+      "frac": 1.0
+     },
+     {
+      "name": "prim/tetherBag",
+      "x": 0,
+      "y": 0.02,
+      "z": 0
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "5 ימים",
+   "statSub": "אורך הניסוי הראשון בבית האבות",
+   "statColor": "orange",
+   "title": "<span class=\"pill\">חיית מחמד</span><br>רובוטית לקשישים",
+   "text": "Kawasaki התחילה ב־7.12 ניסוי של Home LEO בבית אבות בקובה: שיחה עם דיירים, ליווי ותיעוד פעילות. מכירה מתוכננת רק בשנת הכספים 2028.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "Kawasaki, AI Watch · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": [
+     {
+      "name": "prim/careDog",
+      "x": 0.35,
+      "z": 0.3,
+      "ry": -0.75,
+      "az": 0.15,
+      "el": 0.14,
+      "frac": 1.0
+     },
+     {
+      "name": "people/mannequin-sit",
+      "x": -0.5,
+      "z": -0.1,
+      "ry": 0.8
+     },
+     {
+      "name": "home/chairModernCushion",
+      "x": -0.58,
+      "z": -0.2,
+      "ry": 0.8,
+      "scale": 2.1
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "3 שכבות",
+   "statSub": "תאומים דיגיטליים, פיזיקה וחומרה אמיתית",
+   "statColor": "pink",
+   "title": "<span class=\"pill\">AMD</span> קנתה<br>חברת סימולציה",
+   "text": "Robotec.ai מוורשה בונה תוכנה לבדיקת רובוטים בעולם וירטואלי. לפי AMD, כך לקוחות יוכלו לבדוק איך התוכנה רצה על חומרה שונה לפני שמחליטים על תכנון. סכום העסקה לא פורסם.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>3</b> בתגובות",
+   "source": "AMD, Superpower Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": [
+     {
+      "name": "pro/industrialArm",
+      "x": -0.55,
+      "z": 0,
+      "ry": 0.9,
+      "az": 0.05,
+      "el": 0.14,
+      "frac": 1.0
+     },
+     {
+      "name": "pro/industrialArm",
+      "x": 0.75,
+      "z": 0,
+      "ry": 0.9,
+      "wire": "#6f9bff"
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/humanoid",
+     "ry": -0.45,
+     "az": 0.15,
+     "el": 0.08
+    }
+   },
+   "text": "כל מה שקרה בעולם הרובוטים, בעברית"
+  }
+ ]
+}

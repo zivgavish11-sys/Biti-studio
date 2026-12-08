@@ -153,4 +153,23 @@ export function handPinch() {
   const hole = add(g, new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .026, 16), dark), -.12, 1.095, .185); hole.rotation.x = Math.PI / 2;
   return g;
 }
-export const PRIMS = {'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** paper delivery bag hanging on a thin tether; top of the tether at y = len + .3 (put a drone there) */
+export function tetherBag() {
+  const g = new THREE.Group(); const paper = M(0xb08a5c, .85), len = .75;
+  rb(g, .34, .38, .22, paper, 0, .19, 0, .015); rb(g, .35, .05, .23, M(0x93714a, .85), 0, .385, 0, .008); rb(g, .13, .1, .005, white, 0, .2, .113, .004);
+  const h = add(g, new THREE.Mesh(new THREE.TorusGeometry(.07, .009, 8, 32, Math.PI), M(0x6e5436, .8)), 0, .41, 0);
+  seg(g, [0, .48, 0], [0, .48 + len, 0], .005, alloy, false); ball(g, [0, .48, 0], .022, dark);
+  return g;
+}
+/** generic pet-sized care robot (rounded shell, four short legs, ears, dark face visor), faces +z */
+export function careDog() {
+  const g = new THREE.Group(); const shell = M(0xe4ded4, .5, 0, .3), soft = M(0x8a7f74, .8);
+  rb(g, .3, .24, .5, shell, 0, .4, -.03, .11); rb(g, .305, .02, .4, soft, 0, .37, -.03, .008);
+  for (const x of [-.13, .13]) for (const z of [-.2, .15]) { joint(g, [x * 1.22, .36, z], .06, .05); seg(g, [x * 1.28, .34, z], [x * 1.28, .2, z - .05], .038, shell); ball(g, [x * 1.28, .19, z - .05], .036, dark); seg(g, [x * 1.28, .18, z - .05], [x * 1.28, .05, z + .01], .028, shell); ball(g, [x * 1.28, .035, z + .015], .036, rubber); }
+  seg(g, [0, .47, .18], [0, .6, .27], .055, soft);
+  rb(g, .27, .21, .22, shell, 0, .68, .3, .095); rb(g, .2, .09, .02, glass, 0, .685, .408, .03); for (const k of [-.045, .045]) ball(g, [k, .69, .422], .013, blue); ball(g, [0, .625, .413], .016, dark);
+  for (const k of [-1, 1]) { const e = rb(g, .06, .13, .09, soft, k * .155, .72, .27, .028); e.rotation.z = k * .22; }
+  seg(g, [0, .47, -.28], [0, .62, -.37], .022, soft);
+  return g;
+}
+export const PRIMS = {'prim/tetherBag': tetherBag, 'prim/careDog': careDog, 'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
