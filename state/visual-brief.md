@@ -106,3 +106,4 @@ Image sent: sheet of showcase-ep032..037 frame 0s.
 2. One "from below" shot per home-safety episode: camera at the child's / pet's eye height (25–60 cm) when the robot reaches the danger moment — shows the risk from the side of the one at risk.
 3. Daylight interiors graded as late afternoon (low warm sun through the window, long shadows, darker walls) instead of white noon light — my daylight check frames came out milky; this keeps the deep colours Ziv approved on 22.11.
 Image sent: engine/props/showcase-ep038 fr_2 (cat inside the litter drum, beams red).
+- 2026-12-10 (Ziv): human-scale silhouette next to big machines (aircraft, trucks) in carousels — "בינתיים לא". Don't re-offer soon.
