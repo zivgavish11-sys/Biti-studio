@@ -512,7 +512,7 @@
         "question": null,
         "biti": []
       },
-      "posted": "scheduled 2026-12-09T21:06+02:00 via Metricool (Buffer upload_asset needs reconnect with more permissions) — post 461336470, IG+FB+TikTok. Ziv asked to post right away. 66.3 s, QA pass. Media branch media-ep038-jailbreak. Send line test 1/4."
+      "posted": "published 2026-12-09 21:06 Israel via Metricool (post 461336470): FB reel 1556382049718782 + TikTok 7717383132290223367 PUBLISHED; Instagram ERROR \"Instagram was disconnected\" → mp4 + caption sent to Ziv for manual IG upload. Buffer: URL upload needs reconnect with more permissions; file PUT to uploads.buffer.com blocked by sandbox proxy. 66.3 s, QA pass. Send line test 1/4."
     }
   ],
   "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
