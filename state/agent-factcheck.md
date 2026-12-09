@@ -104,3 +104,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-06 news/20261206 spec (carousel 6.12): OK; 2 soft nits (MIIT Hebrew name, self-ID "while on" not "at startup"); caption/dms not pushed → not checked. No push.
 - 2026-12-08 news/20261208 spec+caption+dms (slide 4 '3 שכבות'): spec+caption OK. 2 soft DM fixes (#1 'weekly' + 'בלי זמן ההכנה' unsourced) → inbox/news. No push (DM-only nits).
 - 2026-12-09 ep038-jailbreak script (records tonight, post 10.12): 2 fixes (hook 'לסחוב פצצה' → 'להסכים להניח פצצה'; Dolphins 'נסעה לעבר הולכי רגל' → 'הסכימה לתכנן נסיעה דרך מעבר חציה'), rest OK → inbox/video. Push sent.
+- 2026-12-09 ep038-jailbreak caption (post 10.12 18:00): 1 fix (syntax-checker bullet: 'third AI checked the request' → 'another AI checked the robot's answer is an executable command'), rest OK → inbox/video. No push (>12h to post, not yet scheduled).
