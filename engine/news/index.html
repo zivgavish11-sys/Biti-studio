@@ -1658,6 +1658,7 @@ cam.position.set(...cp); cam.lookAt(new THREE.Vector3(...ct));
 cam.setViewOffset(W, H, 0, H * (sc.shift ?? 0.2), W, H);
 // ---------- pro look (Media pro 2026-11-20, opt-in): scene.look = 'studio' | 'cool' | 'warm'
 //   scene.hero = {name:'pro/humanoid', x, z, ry, frac, az, el, pose:{j2:-.4,...}}  → one realistic hero object, framed automatically (cam/target ignored)
+//   hero entry scenery:true → backdrop only (not framed; Ziv 2026-12-10). Put the robot first in the hero array — its az/el/frac drive the camera.
 //   scene.pro = true → also re-material every other prop on the slide (realistic PBR); scene.dof = 0 to switch depth of field off
 if (sc.look) {
   const LOOK = await import('./look.js');
@@ -1680,7 +1681,7 @@ if (sc.look) {
       if (h.wire) { // digital-twin copy: thin edge lines + faint fill (no glow)
         const lm = new THREE.LineBasicMaterial({color: h.wire, transparent: true, opacity: .85}), fm = new THREE.MeshBasicMaterial({color: h.wire, transparent: true, opacity: .06, depthWrite: false}); const ms = []; o.traverse(m => { if (m.isMesh) ms.push(m); });
         for (const m of ms) { m.material = fm; m.castShadow = m.receiveShadow = false; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), lm)); } }
-      heroObj.add(o); } }
+      if (h.scenery) scene.add(o); else heroObj.add(o); } }   // scenery:true = real backdrop (house, hangar…) — stays in the scene, camera frames only the robot
   if (sc.pro) scene.traverse(o => { if (o.isMesh && o.name !== 'cyclorama' && !(heroObj && heroObj.getObjectById(o.id))) LOOK.pro(o); });
   const L = LOOK.setup({renderer, scene, cam, composer, preset: sc.look === true ? 'studio' : sc.look, dof: sc.dof !== 0});
   let tgt = new THREE.Vector3(...ct);
