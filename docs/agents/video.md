@@ -12,6 +12,8 @@ Biti episodes only: 1) ideas, 2) script, 3) build, publishing of videos. Never t
 - 2026-11-02: Ziv dislikes glow ("תפסיק עם הדברים הזוהרים", wants modern + classic). News 3D template is now glow-free (no bloom, no text/box glows).
 - 2026-11-04 (Ziv): when you can't find a fitting image/model for a story, ask the media agent for help (line in `state/inbox/media.md`) — it finds what's needed on GitHub. Applies to the news and video agents.
 
+- **No Biti on screen (Ziv 2026-12-09, from ep038):** "אני לא רוצה יותר את ביטי על המסך, היא מפריעה" — no bitiOrb / orbRig in any shot (hook, middle, end card). Overrides every 'Biti on screen' rule below. Biti stays the voice only. CTA tag biti: [].
+
 ## Fact-check before Ziv records (Ziv 2026-11-08)
 **Order (Ziv 2026-11-20):** send Ziv the script text FIRST; only after he approves it, fire the fact-checker, apply its fixes, then send the final TTS text for recording.
 The fact-checker has no schedule — you call it. Right after you commit `episodes/epNNN-slug/script.txt` (before sending the TTS text to Ziv), fire it:
