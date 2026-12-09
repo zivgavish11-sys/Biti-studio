@@ -108,3 +108,6 @@
 - 9.12 Ziv: #3 (H1 crane) already done = ep018. #4 ברכיים כפופות = PICKED for the batch. He asked for many more ideas to lock several, then build.
 ## Big ideas list sent 9.12 (Ziv picks several):
 1 [שלך] דובי AI וגפרורים (PIRG 2025) · 2 [שלך] שואב ושיער של מי שישן על הרצפה (קוריאה 2015) · 3 [שלך] כלב רובוטי לבית — המפרקים צובטים אצבעות (Go2 manual) · 4 [שלך] השואב צילם אישה בשירותים והתמונה הגיעה לפייסבוק (iRobot dev units, MIT TR 2022) · 5 [שלך] רדאר בתקרה מזהה שסבתא נפלה, בלי מצלמה (Vayyar, ישראלי) · 6 [אחר] ElliQ — רובוט חבר לקשישים, חברה ישראלית, ניו יורק · 7 [אחר] Paro — חותם רובוטי לחולי דמנציה · 8 [אחר] רחפנים בכבל קוטפים תפוחים (Tevel, ישראלי)
+- 9.12 Ziv PICKED for batch ep039–: ברכיים כפופות · כלב רובוטי צובט אצבעות (Go2) · רדאר נפילות Vayyar · ElliQ · Paro. Rejected (not picked): דובי AI · שואב ושיער · השואב צילם בשירותים · Tevel. Pattern: he picks care/elderly/home-safety + deep science.
+## More ideas sent 9.12 (round 2):
+1 [שלך] מכשיר תרופות רובוטי שנועל ומתריע למשפחה (Hero) · 2 [שלך] כיסא גלגלים שנוהג לבד (WHILL, Haneda) · 3 [אחר] מכונת כביסה לבני אדם (Science Co, Expo Osaka 2025) · 4 [אחר] רובוט עיסוי — איך יודע כמה ללחוץ (Aescape) · 5 [אחר] רובוט שלוקח דם (Vitestro Aletta, FDA 2026) · 6 [אחר] רובוט רופא שיניים (Perceptive 2024) · 7 [אחר] רובוט שעוזר לילדים עם אוטיזם (QTrobot)
