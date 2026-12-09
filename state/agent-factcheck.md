@@ -103,3 +103,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-03 news/20261203 (carousel 3.12): 1 fix (25x is Dane's claim, not Expeditors'), 1 soft (Serve DM 'מה הלאה' unsupported → Forbes wording), LG minor precision; rest OK → inbox/news. Goes out 12:00 → push.
 - 2026-12-06 news/20261206 spec (carousel 6.12): OK; 2 soft nits (MIIT Hebrew name, self-ID "while on" not "at startup"); caption/dms not pushed → not checked. No push.
 - 2026-12-08 news/20261208 spec+caption+dms (slide 4 '3 שכבות'): spec+caption OK. 2 soft DM fixes (#1 'weekly' + 'בלי זמן ההכנה' unsourced) → inbox/news. No push (DM-only nits).
+- 2026-12-09 ep038-jailbreak script (records tonight, post 10.12): 2 fixes (hook 'לסחוב פצצה' → 'להסכים להניח פצצה'; Dolphins 'נסעה לעבר הולכי רגל' → 'הסכימה לתכנן נסיעה דרך מעבר חציה'), rest OK → inbox/video. Push sent.
