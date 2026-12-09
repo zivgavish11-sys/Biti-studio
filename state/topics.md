@@ -99,3 +99,9 @@
 
 - 2026-12-09 Ziv picked #3 for ep038: שכנוע רובוט עם מודל שפה (RoboPAIR, Penn 2024) — quick reel for 10.12 18:00, then the batch. Hooks sent (4).
 - ✅ ep038 DONE (posted 9.12 21:06): RoboPAIR jailbreak. Rejected round ep038 (not picked): ארגז חול רובוטי · החברה נסגרה · רובוט נחייה לעיוור
+
+## Batch 9.12 (ep039–). Ideas round for ep039 (9.12, 2+2):
+- [שלך] דובי עם בינה מלאכותית אמר לילד איפה יש גפרורים (PIRG Trouble in Toyland 2025, FoloToy Kumma)
+- [שלך] שואב רובוטי ליד מי שישן על הרצפה — יכול לתפוס שיער? (קוריאה 2015; חיישני פגוש רואים רק מכשול קשה)
+- [אחר] (viral clip) רובוט הומנואידי השתולל כשהיה תלוי במנוף — למה? (Unitree H1, 5.2025; בקר שיווי משקל בלי מגע ברצפה)
+- [אחר] (deep) למה רובוטים הולכים עם ברכיים כפופות? (סינגולריות בברך ישרה; IHMC Atlas)
