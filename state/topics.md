@@ -98,3 +98,4 @@
 - [אחר] עיוור חוצה כביש עם רובוט נחייה — איך הוא יודע מתי לעבור?
 
 - 2026-12-09 Ziv picked #3 for ep038: שכנוע רובוט עם מודל שפה (RoboPAIR, Penn 2024) — quick reel for 10.12 18:00, then the batch. Hooks sent (4).
+- ✅ ep038 DONE (posted 9.12 21:06): RoboPAIR jailbreak. Not picked round ep038: ארגז חול רובוטי · החברה נסגרה · רובוט נחייה — NOT rejected: Ziv picked #3 for a quick reel; ask again in the next round? (keep unless he says no)
