@@ -53,6 +53,9 @@ No spoken comment question and no endQuestion card. Script ends: payoff → "ע�
 ### Follow line moves to the END (Ziv 2026-12-02 — overrides the mid follow below, from ep033; ep032 re-cut)
 Ziv saw people leave at the mid follow call. **No mid follow line / midFollow card any more.** Script ends: payoff → the comment question ("...? כן או לא.") → last spoken line "עוד הסברים כאלה? תעקבו." on the end card (Follow button fills on "תעקבו"). ep032 (recorded with the mid line): cut that clip out of the voice and splice it after the question at the end. CTA tag: mid_follow_s null, end 'question+follow'.
 
+### Stage-by-stage batch (Ziv 2026-12-09 — overrides the per-reel order below)
+Work the whole batch one STAGE at a time: 1) close every reel's hook, one by one; right after each hook is closed write that reel's script and fire the fact-checker in the background (no waiting). 2) When all hooks are closed, send the fact-checked scripts ONE BY ONE for Ziv's OK. 3) Then the next stage (visual script → recordings → build) the same way.
+
 ### Batch workflow (Ziv 2026-12-02)
 Per reel: ideas (4, 2+2) → Ziv picks → hooks → script → Ziv OKs → fact-check → straight to the NEXT reel's ideas. After all scripts of the batch are approved: send the final TTS scripts ONE BY ONE — Ziv records, sends the mp3, then the next script. Build only after the last recording.
 **Robot–people interface (Ziv 2026-12-10, analytics #9):** not every round, so it never becomes the same topic each time — only occasionally one idea about robots near children / older parents, and then lean the explanation on the interface between the robotic environment and the people in it (what the robot senses, where it stops, how it hands control to a person). Not a fixed quota.
