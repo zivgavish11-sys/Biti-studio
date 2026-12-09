@@ -114,3 +114,4 @@
 - 9.12 Ziv PICKED round 2: מכונת כביסה לבני אדם (wants to show the real clip — told him: rebuild in 3D, original is copyrighted/repost down-ranked) · רובוט עיסוי Aescape · QTrobot אוטיזם. #1 Hero pill dispenser: he asked if it exists (yes) — pending. Not picked: WHILL · Vitestro · Perceptive.
 - 9.12 Batch (10): ברכיים כפופות · כלב צובט · רדאר Vayyar · ElliQ · Paro · מכונת כביסה לבני אדם · עיסוי Aescape · QTrobot · מכשיר תרופות Hero · רובוט דם Vitestro. Reel 1 = ep039 dogpinch.
 - 9.12 Hype ideas sent: 1X NEO deliveries started (headline ~2.12.2026 'remote expert support'; light ring when a human controls; $20k) · Sunday Memo (glove-trained, home beta late 2026) · Unitree R1 $5,900. Recommended NEO first. Sources: startupfortune.com (22.10.2026), robottoday.com (8.12.2026), robotsforthat.com/for/humanoid.
+- 9.12 Ziv: NEO = carousel only (10.12), no reel.
