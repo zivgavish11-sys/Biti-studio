@@ -1,4 +1,5 @@
 # ep040 knees — hooks (sent 9.12)
+✅ Ziv picked round-2 #5 ("נסו ללכת ככה דקה אחת") 9.12.
 Facts (IEEE Spectrum, Ackerman 12.2018, IHMC Atlas): many walking models assume constant body height → only reachable by a squatted posture; straight knee = singularity, tricky to handle; standing straight needs almost no knee force, bending needs significant force; bent knees give more balance control, straight legs → balance mostly from ankles. 2018 IHMC taught Atlas straight-leg walking with a new whole-body controller; human-like toe-off emerged.
 Source: https://spectrum.ieee.org/ihmc-teaches-atlas-to-walk-like-a-human
 1. side view, humanoid walking crouched next to a person walking straight · "למה הוא הולך ככה?" · "תסתכלו על הברכיים של רובוטים. הן כמעט אף פעם לא ישרות."
