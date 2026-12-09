@@ -112,3 +112,4 @@
 ## More ideas sent 9.12 (round 2):
 1 [שלך] מכשיר תרופות רובוטי שנועל ומתריע למשפחה (Hero) · 2 [שלך] כיסא גלגלים שנוהג לבד (WHILL, Haneda) · 3 [אחר] מכונת כביסה לבני אדם (Science Co, Expo Osaka 2025) · 4 [אחר] רובוט עיסוי — איך יודע כמה ללחוץ (Aescape) · 5 [אחר] רובוט שלוקח דם (Vitestro Aletta, FDA 2026) · 6 [אחר] רובוט רופא שיניים (Perceptive 2024) · 7 [אחר] רובוט שעוזר לילדים עם אוטיזם (QTrobot)
 - 9.12 Ziv PICKED round 2: מכונת כביסה לבני אדם (wants to show the real clip — told him: rebuild in 3D, original is copyrighted/repost down-ranked) · רובוט עיסוי Aescape · QTrobot אוטיזם. #1 Hero pill dispenser: he asked if it exists (yes) — pending. Not picked: WHILL · Vitestro · Perceptive.
+- 9.12 Batch (10): ברכיים כפופות · כלב צובט · רדאר Vayyar · ElliQ · Paro · מכונת כביסה לבני אדם · עיסוי Aescape · QTrobot · מכשיר תרופות Hero · רובוט דם Vitestro. Reel 1 = ep039 dogpinch.
