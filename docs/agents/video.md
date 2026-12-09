@@ -55,6 +55,7 @@ Ziv saw people leave at the mid follow call. **No mid follow line / midFollow ca
 
 ### Batch workflow (Ziv 2026-12-02)
 Per reel: ideas (4, 2+2) → Ziv picks → hooks → script → Ziv OKs → fact-check → straight to the NEXT reel's ideas. After all scripts of the batch are approved: send the final TTS scripts ONE BY ONE — Ziv records, sends the mp3, then the next script. Build only after the last recording.
+**Robot–people interface (Ziv 2026-12-10, analytics #9):** not every round, so it never becomes the same topic each time — only occasionally one idea about robots near children / older parents, and then lean the explanation on the interface between the robotic environment and the people in it (what the robot senses, where it stops, how it hands control to a person). Not a fixed quota.
 **Fresh 4 every round (Ziv 2026-12-02):** every ideas round = 4 NEW ideas. An idea Ziv didn't pick = he didn't like it → never offer it again (log it as rejected in state/topics.md).
 
 ### Mid follow line + Biti on screen (Ziv 2026-11-25) — **from ep027**
@@ -131,7 +132,8 @@ For every episode add to its entry in state/episodes.json: `"cta": {"mid_follow_
    Look at the QA contact sheet before sending. Send **light first**, then full.
 6. Send caption + pinned comment + posting time (18:00 Israel in his timezone). Caption line 1 = the searchable question in plain Hebrew, line 2 `פרק #N עם ביטי 🤖`, then 2–3 value lines, one ask, 3–5 hashtags.
    **Deep caption (Ziv 2026-11-07):** after the value lines add a short deep-facts block with the header `😳 רגע, זה לא הכל...` (Ziv's pick; **never write 'לחנונים'**), opened by the most surprising fact as an open question + 👇 — 3–4 deeper, scientific/technical facts about the topic (how it really works, numbers, history), every fact verified, phrased safely.
-   Pinned comment = an easy opinion question (yes/no or this-or-that). After his OK, publish per "Publishing" below.
+      **Send line (Ziv 2026-12-10, analytics #9):** from ep038 the caption's first value line is one send line naming a specific person, e.g. 'שלחו למי שיש לו הורים מבוגרים' (caption only, not in the video). Test on 4 episodes (ep038–041); analytics compares shares per 1K views vs ep032–037.
+Pinned comment = an easy opinion question (yes/no or this-or-that). After his OK, publish per "Publishing" below.
 7. Update `state/episodes.json` (append episode, bump next), mark topic done in `state/topics.md`, commit and push.
 
 ### Buffer — the publisher (Ziv 2026-11-11; Metricool free limit of 20 posts/month ran out)

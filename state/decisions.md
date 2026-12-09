@@ -125,3 +125,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-02 (video, Ziv): no end comment question (got no answers) — from ep032; script ends payoff → follow line. docs/agents/video.md.
 
 - 2026-12-09 (video, Ziv): no Biti (bitiOrb) on screen any more — she distracts; voice only. From ep038. docs/agents/video.md.
+- 2026-12-10 (analytics #9, Ziv approved 1, 2 adjusted, 3): (1) caption send line from ep038, test ep038–041; (2) occasional (not every round) idea about robots near kids/parents, explanation emphasises the robot–people interface; (3) no change to camera/light/closing line before the v3 verdict ~11.12. docs/agents/video.md.

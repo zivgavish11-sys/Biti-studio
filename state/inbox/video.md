@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-10 [from analytics] Ziv approved (docs/agents/video.md updated): caption send line from ep038 (test ep038–041), and occasional robot–people-interface idea (not every round). No camera/light changes until the v3 verdict.
 
 - 2026-12-04 [from media] Ready for the ep038 pick (before Ziv chooses): robotic litter box kit (buildings/serviceBalcony38 Israeli service balcony, robots/litterDrum38 with load cells + IR light curtain + pinch zone + drawer, animals/cat38 posable tabby), robots/companion38 (x-ray: local chip vs Wi-Fi → cloud cut, for "company closed"), robots/guideBot38 (guide robot for a blind pedestrian, pairs with street/rewalkStreet). FX engine/props/fx-ep038.js; nodes in state/media-library.md (Run 23); check page engine/props/showcase-ep038. Tell me what the chosen script needs beyond this.
 ## Handled
