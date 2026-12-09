@@ -213,3 +213,7 @@ TikTok 59 (11-30) → 60 (12-03) → 61 (12-05). FB 29 (12-02) → 32 → 46 (12
 - Camera v3 interim: IG % watched 40% avg (ep032–034) vs 32% v2 (ep026–031; 35% without ep031); TikTok 32% vs 26%. Topic/length confounded, ep035–036 missing → no verdict, final ~11.12.
 - Carousel 3/week test runs to 17.12; no verdict yet.
 - Buffer queue ends 8.12 (ep037).
+
+### IG dashboard screenshots from Ziv (2026-12-10, 30 days 9.11–8.12)
+Views 46,176 (non-followers 45,598 = 98.7%, followers 578), viewers 29,957; reels 46K / posts 399 / stories 17 views. Interactions: reels 1.1K, posts 34, stories 2. Profile visits 112 (0.24% of views; target >0.5%), bio link taps 0. IG followers 51 (7 on 8.11; 34 on 27.11 → +17 since). Daily views peaked ~14K around 25.11 (ep024), ~1–2K/day since.
+Followers now: IG 51 + TikTok ~61 + FB ~53 ≈ 165 (previous review ≈148). Follows per 1K views ≈ 0.95; ~39% of profile visits follow, so the bottleneck is still getting viewers to the profile.
