@@ -1,0 +1,6 @@
+# ep041 fallradar (Vayyar Care) — hooks (sent 9.12)
+Facts (vayyar.com/care/how): mmWave "4D imaging" radar, weaker than a Wi-Fi signal; wall/ceiling mount; no camera; works in pitch dark and dense steam (bathroom falls); one unit covers up to 16 m²; integrates with nurse-call systems; no batteries. Vayyar = Israeli company (verify HQ in script).
+1. steamy bathroom, older woman on the floor, small white box on the ceiling · "בלי מצלמה." · "הקופסה הזאת זיהתה שסבתא נפלה במקלחת. ואין בה מצלמה."
+2. dark bedroom, dot-cloud silhouette lying on the floor · "ככה הוא רואה אותה" · "ככה רואה אותה רדאר בתקרה. בלי פנים, בלי תמונה. רק נקודות."
+3. ceiling box next to a Wi-Fi router · "חלש יותר מהראוטר" · "בתקרה של סבתא יש רדאר. והוא משדר חלש יותר מהראוטר בסלון."
+4. · "המציאו בישראל" · "חברה ישראלית בנתה רדאר, שמזהה נפילה בחושך מוחלט ובתוך אדים."
