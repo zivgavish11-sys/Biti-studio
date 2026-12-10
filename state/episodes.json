@@ -1,5 +1,5 @@
 {
- "next_episode": 41,
+ "next_episode": 42,
  "episodes": [
   {
    "n": 1,
@@ -553,6 +553,26 @@
     "keyword": null
    },
    "posted": "scheduled Buffer 2026-12-11 18:00 Israel IG 6b1a25a3eaf8fcd7aca3160d / FB 6b1a25a4c0e3979f17c4cdd6 / TikTok 6b1a25a5daef79825d796048 (Ziv pre-approved 10.12). 60.3 s, QA pass. Send line test 3/4."
+  },
+  {
+   "n": 41,
+   "slug": "ep041-fallradar",
+   "title": "איך רדאר בתקרה יודע שסבתא נפלה?",
+   "date": "2026-12-12",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "practical",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": true,
+    "tag": true,
+    "keyword": "רדאר"
+   },
+   "posted": "scheduled Buffer 2026-12-12 18:00 Israel IG 6b1a7873ededef7c06f206cd / FB 6b1a7874f8bdb4a1b1c91d15 / TikTok 6b1a787565cd15da0356d004 (Ziv pre-approved 10.12). 52.2 s, QA pass (glare fixed, re-render 0–4 s). Send line test 4/4 + tag line (Ziv). DM: Walla link + note in hooks.md."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
