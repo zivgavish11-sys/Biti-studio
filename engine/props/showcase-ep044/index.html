@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 25 — ep044-humanwash kit check (pro-v3 REAL look, expo hall: cool daylight + 3 warm stage spots). OUR OWN pod design (Ziv 9.12).
+// t 1 = expo stage wide, pod open, sign 'אקספו 2025' · t 2 = person seated, canopy closed, water half-full, jets + bubbles · t 3 = pulse pads + pulse card + AI meter, calm image on the inner screen
+// t 4 = drying stage (air from the vents) + '~15 min, per the company' ring · t 5 = the invented 1970 retro bath on its plinth
+// Render: python3 tools/render.py frames engine/props/showcase-ep044 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {canopy, water, bubbles, jets, dryAir, drawPulse, drawMood, drawCalm, drawTimer, drawSign} from '/engine/props/fx-ep044.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const hall = await M('buildings/expoStage44'); hall.updateMatrixWorld(true);
+const pod = await M('robots/washPod44'); pod.position.copy(S(hall, 'podSpot')); pod.rotation.y = -.35;
+const retro = await M('everyday/retroBath44'); retro.position.copy(S(hall, 'retroSpot')); retro.rotation.y = .4;
+const man = await M('people/mannequin-sit'); scene.updateMatrixWorld(true); man.position.copy(S(pod, 'seatSpot')); man.rotation.y = pod.rotation.y;
+const crowd = []; for (let i = 0; i < 4; i++) { const p = await M('people/mannequin-walk'); p.position.copy(S(hall, 'crowdSpot' + i)); p.rotation.y = Math.PI + (i - 1.5) * .15; crowd.push(p); }
+scene.updateMatrixWorld(true);
+const WA = water(scene, pod), BU = bubbles(scene, pod), JE = jets(scene, pod), DA = dryAir(scene, pod);
+const sign = st.screen(hall.getObjectByName('signScreen'), (c, t, W, H) => drawSign(c, t, W, H));
+const inner = st.screen(pod.getObjectByName('innerScreen'), (c, t, W, H) => drawCalm(c, t, W, H));
+const scr = (wh, fn) => { const s = st.screen(wh, fn); scene.add(s.mesh); return s; };
+const pu = scr([.42, .24], (c, t, W, H) => drawPulse(c, t, W, H, {bpm: 76})), mo = scr([.42, .26], (c, t, W, H) => drawMood(c, t, W, H, {v: .25 + .5 * (.5 + .5 * Math.sin(t))})), ti = scr([.4, .4], (c, t, W, H) => drawTimer(c, t, W, H, {k: (t % 1)}));
+for (let i = 0; i < 3; i++) { const L = new THREE.SpotLight(0xffe6c8, 30, 14, .45, .5, 1.3); L.position.copy(S(hall, 'stageSpot' + i)); L.target.position.copy(pod.position); L.castShadow = i === 1; scene.add(L, L.target); }
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [], people: [man, ...crowd], focus: V(0, 1, 0), exposure: .62});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001)));
+  canopy(pod, sh === 1 || sh === 5 ? 1 : 0); man.visible = sh !== 1 && sh !== 5;
+  const top = S(pod, 'waterTop').y; WA.set(sh === 2 || sh === 3 ? 1 : 0, t); BU.set(sh === 2 ? 1 : 0, t, top - .02); JE.set(sh === 2 ? 1 : 0, t); DA.set(sh === 4 ? 1 : 0, t);
+  sign.update(t); inner.update(t);
+  const P = pod.position, E = S(pod, 'eyeSpot');
+  pu.update(t); mo.update(t); ti.update(t); pu.mesh.visible = mo.mesh.visible = sh === 3; ti.mesh.visible = sh === 4;
+  pu.mesh.position.copy(P).add(V(-.24, .5, 1.0)); mo.mesh.position.copy(P).add(V(.24, .5, 1.0)); ti.mesh.position.copy(P).add(V(.05, 1.95, .35)); [pu, mo, ti].forEach(s => s.mesh.rotation.y = -.2);
+  const R = retro.position;
+  const v = [null,
+    [[P.x + 2.8, 2.1, P.z + 4.6], [P.x, 1.6, P.z - .5]],
+    [[P.x + .9, 1.25, P.z + 1.7], [P.x, .75, P.z]],
+    [[P.x + .1, 1.2, P.z + 2.6], [P.x, .95, P.z]],
+    [[P.x + .6, 1.5, P.z + 2.6], [P.x + .05, 1.35, P.z]],
+    [[R.x + 1.9, 1.7, R.z + 3.3], [R.x, .9, R.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 42};
+});
+st.ready();
+</script></body></html>

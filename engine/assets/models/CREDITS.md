@@ -52,3 +52,4 @@
 - Run 25 (2026-12-10): buildings/nightBath41, robots/radarBox41 (kit-ep041.js) — in-house (Media pro), generic, original designs (the radar box is not a copy of any real product), no logos, CC0.
 - Run 25 (2026-12-10): buildings/nyApt42, robots/tableBuddy42 (kit-ep042.js) — in-house (Media pro), generic, original designs (the companion is not an ElliQ replica: oak puck base, pebble head, segmented band), no logos, CC0.
 - Run 25 (2026-12-10): buildings/careLounge43, robots/sealBot43, everyday/plushSeal43 (kit-ep043.js) — in-house (Media pro), generic, original designs (the seal is not a PARO replica), no logos, CC0.
+- Run 25 (2026-12-10): buildings/expoStage44, robots/washPod44, everyday/retroBath44 (kit-ep044.js) — in-house (Media pro), original designs (our own pod per Ziv, not the company's; the 1970 bath is invented), no logos, CC0.
