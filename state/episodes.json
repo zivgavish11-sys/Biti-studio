@@ -1,5 +1,5 @@
 {
- "next_episode": 44,
+ "next_episode": 45,
  "episodes": [
   {
    "n": 1,
@@ -613,6 +613,26 @@
     "keyword": null
    },
    "posted": "scheduled Buffer 2026-12-14 18:00 Israel IG 6b1a92bc722a9b915f200574 / FB 6b1a92bd3abaaa22bacba92c / TikTok 6b1a92bd722a9b915f2006f5 (Ziv pre-approved 10.12). 52.0 s, QA pass."
+  },
+  {
+   "n": 44,
+   "slug": "ep044-humanwash",
+   "title": "מכונת כביסה לבני אדם? ככה היא עובדת.",
+   "date": "2026-12-15",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "practical",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "מקלחת"
+   },
+   "posted": "scheduled Buffer 2026-12-15 18:00 Israel IG 6b1a9e84ad6453089ef763b0 / FB 6b1a9e844b3ea34360cb50ad / TikTok 6b1a9e8468b364e9a61e2bb9 (Ziv pre-approved 10.12). 53.2 s, QA pass. DM link: youtube CMjyuF4vwOM (Mainichi) — Ziv to glance first."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
