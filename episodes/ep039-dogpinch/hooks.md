@@ -1,6 +1,5 @@
 # ep039 dogpinch — hooks (sent 9.12)
 ✅ Ziv picked hook 1 (9.12). Visual: frame0 child hand reaching to the knee; camera ORBITS around the dog, then ZOOMS into the finger at the knee gap.
-✅ Ziv 10.12: script approved + recording received (61 s raw; saved locally as raw-voice.mp3 — push to repo was blocked this run).
 ✅ Ziv 10.12: script approved; recording received (raw-voice.mp3, 60.9 s). Build after batch closes.
 Facts: Boston Dynamics 'Safe Handling for Spot': "Loose legs and joints can still pinch fingers... even while off", keep hands away from knee/hip joints, fist on handles. RBQ manual: pinch points mainly around hip and leg joints; don't touch legs while moving. Unitree Go2 manual: not a toy, not for under 14, keep away from children, ≥2 m from crowds.
 Sources: support.bostondynamics.com/articles/Knowledge/Safe-Handling-for-Spot-49917 · rainbowrobotics.github.io/RBQ/manual/Safety/mechanical-safety.html · manualslib Unitree Go2 p2
