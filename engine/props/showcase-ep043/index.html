@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 25 — ep043-paro kit check (pro-v3 REAL look, warm daylight through the window band + pendant):
+// t 1 = care-home day room wide, residents around the table, the robotic seal on the table · t 2 = a hand strokes its back: eyes open, tail wags, sound rings
+// t 3 = x-ray: fur fades, the touched back sensors light up (12 sensors + mics + motors) · t 4 = robot vs the identical plush side by side + study bars
+// t 5 = 'מכשיר רפואי' card + 'בלי אוכל, בלי לכלוך, בלי נשיכות'
+// Render: python3 tools/render.py frames engine/props/showcase-ep043 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {elderPose} from '/engine/props/fx-ep033.js';
+import {handPose} from '/engine/props/fx-ep039.js';
+import {sealPose, furFade, touchLight, stroke, soundRings, drawStudy, drawDevice, drawNoNo} from '/engine/props/fx-ep043.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const Q = (o, n) => o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion());
+const room = await M('buildings/careLounge43'); room.updateMatrixWorld(true);
+const seal = await M('robots/sealBot43'); seal.position.copy(S(room, 'tableTop')); seal.rotation.y = .6;
+const plush = await M('everyday/plushSeal43');
+const people = [];
+for (const [i, n] of [[0, 'people/mannequin-elder'], [2, 'people/mannequin-elder'], [4, 'people/mannequin-elder']]) { const p = await M(n); p.position.copy(S(room, 'seat' + i)); p.position.y = 0; p.quaternion.copy(Q(room, 'seat' + i)); people.push(p); }
+const staff = await M('people/mannequin-walk'); staff.position.copy(S(room, 'staffSpot')); staff.rotation.y = -.9; people.push(staff);
+const arm = await M('people/kidArm39'); arm.scale.setScalar(1.45); people.push(arm);
+scene.updateMatrixWorld(true);
+const SR = soundRings(scene);
+const scr = (wh, fn) => { const s = st.screen(wh, fn); scene.add(s.mesh); return s; };
+const sd = scr([.5, .4], (c, t, W, H) => drawStudy(c, t, W, H, {k: 1, part: 'engage'})), dv = scr([.5, .2], (c, t, W, H) => drawDevice(c, t, W, H, {k: 1})), nn = scr([.5, .24], (c, t, W, H) => drawNoNo(c, t, W, H, {k: 3}));
+const sun = new THREE.SpotLight(0xffe2b8, 45, 14, .55, .6, 1.2); sun.position.copy(S(room, 'sunSpot')); sun.target.position.copy(S(room, 'tableTop')); sun.castShadow = true; scene.add(sun, sun.target);
+const pend = new THREE.PointLight(0xffd6a0, 1.4, 5, 1.6); pend.position.copy(S(room, 'pendantSpot')); scene.add(pend);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people, focus: V(0, .6, 0), exposure: .62});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001)));
+  people.slice(0, 3).forEach(p => elderPose(p, 'sit', 1, {seat: .46}));
+  const T = S(room, 'tableTop');
+  if (sh === 4) { seal.position.copy(T).add(V(.14, 0, .05)); plush.position.copy(T).add(V(-.2, 0, -.05)); plush.rotation.y = .6; } else { seal.position.copy(T); plush.position.set(0, -10, 0); }
+  seal.updateMatrixWorld(true);
+  sealPose(seal, t, {wag: sh === 2 || sh === 4 ? 1 : 0, eyes: sh === 1 ? .2 : 1, look: sh === 2 ? .25 * Math.sin(t) : 0, nod: sh === 2 ? .12 : 0, flap: sh === 2 ? .6 : 0});
+  sealPose(plush, t, {eyes: 1});
+  furFade(seal, sh === 3 ? 1 : 0);
+  let zone = null; if (sh === 2 || sh === 3) { handPose(arm, 'open'); zone = stroke(arm, seal, (t % 1)); } else arm.position.set(0, -10, 0);
+  touchLight(seal, sh === 3 && zone ? [zone] : [], 1);
+  const mouth = S(seal, 'chinSpot'); SR.set(mouth.add(V(0, .06, 0)), seal.rotation.y, t, sh === 2 ? 1 : 0);
+  const B = S(seal, 'backSpot');
+  sd.update(t); sd.mesh.visible = sh === 4; sd.mesh.position.copy(T).add(V(-.05, .55, -.25)); sd.mesh.rotation.y = .35;
+  dv.update(t); nn.update(t); dv.mesh.visible = nn.mesh.visible = sh === 5; dv.mesh.position.copy(T).add(V(0, .78, -.15)); nn.mesh.position.copy(T).add(V(0, .52, -.15)); dv.mesh.rotation.y = nn.mesh.rotation.y = .35;
+  const v = [null,
+    [[T.x + 2.0, 1.7, T.z + 3.0], [T.x, .6, T.z]],
+    [[B.x + .55, B.y + .35, B.z + .9], [B.x, B.y, B.z + .05]],
+    [[B.x + .5, B.y + .35, B.z + .8], [B.x, B.y - .05, B.z]],
+    [[T.x + .3, T.y + .5, T.z + 1.35], [T.x - .02, T.y + .36, T.z]],
+    [[T.x + .3, T.y + .55, T.z + 1.45], [T.x, T.y + .45, T.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 48 : 40};
+});
+st.ready();
+</script></body></html>

@@ -51,3 +51,4 @@
 - Run 25 (2026-12-10): buildings/gaitLab40, robots/bigBiped40, lab/legRig40 (kit-ep040.js) — in-house (Media pro), generic, original designs (the big biped is not an Atlas look-alike), no logos, CC0.
 - Run 25 (2026-12-10): buildings/nightBath41, robots/radarBox41 (kit-ep041.js) — in-house (Media pro), generic, original designs (the radar box is not a copy of any real product), no logos, CC0.
 - Run 25 (2026-12-10): buildings/nyApt42, robots/tableBuddy42 (kit-ep042.js) — in-house (Media pro), generic, original designs (the companion is not an ElliQ replica: oak puck base, pebble head, segmented band), no logos, CC0.
+- Run 25 (2026-12-10): buildings/careLounge43, robots/sealBot43, everyday/plushSeal43 (kit-ep043.js) — in-house (Media pro), generic, original designs (the seal is not a PARO replica), no logos, CC0.
