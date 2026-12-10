@@ -49,3 +49,4 @@
 - Run 24 (2026-12-08): pro/{careDog, truckUnloader, trailerBoxes, aircraftSection}, outdoor/suburbYard (kit-news24.js) — in-house (Media pro), generic original designs (careDog is not a LEO/aibo look-alike; truckUnloader is not a Stretch replica; aircraft has no markings), no logos, CC0.
 - Run 25 (2026-12-10): buildings/lounge39, robots/homeDog39, people/kidArm39, everyday/manual39 (kit-ep039.js + kitlib.js) — in-house (Media pro), generic, original designs (the dog is not a Go2/Spot look-alike: flat-top shell, round cheeks, top lidar puck, no handles), no logos, CC0.
 - Run 25 (2026-12-10): buildings/gaitLab40, robots/bigBiped40, lab/legRig40 (kit-ep040.js) — in-house (Media pro), generic, original designs (the big biped is not an Atlas look-alike), no logos, CC0.
+- Run 25 (2026-12-10): buildings/nightBath41, robots/radarBox41 (kit-ep041.js) — in-house (Media pro), generic, original designs (the radar box is not a copy of any real product), no logos, CC0.
