@@ -1681,10 +1681,12 @@ if (sc.look) {
       if (h.wire) { // digital-twin copy: thin edge lines + faint fill (no glow)
         const lm = new THREE.LineBasicMaterial({color: h.wire, transparent: true, opacity: .85}), fm = new THREE.MeshBasicMaterial({color: h.wire, transparent: true, opacity: .06, depthWrite: false}); const ms = []; o.traverse(m => { if (m.isMesh) ms.push(m); });
         for (const m of ms) { m.material = fm; m.castShadow = m.receiveShadow = false; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), lm)); } }
+      if (h.frameNode) frameObj = o.getObjectByName(h.frameNode) || frameObj;   // close-up: camera frames only this part of the model
       if (h.scenery) scene.add(o); else heroObj.add(o); } }   // scenery:true = real backdrop (house, hangar…) — stays in the scene, camera frames only the robot
   if (sc.pro) scene.traverse(o => { if (o.isMesh && o.name !== 'cyclorama' && !(heroObj && heroObj.getObjectById(o.id))) LOOK.pro(o); });
   const L = LOOK.setup({renderer, scene, cam, composer, preset: sc.look === true ? 'studio' : sc.look, dof: sc.dof !== 0});
   let tgt = new THREE.Vector3(...ct);
+  scene.updateMatrixWorld(true);
   if (heroObj && !sc.cam) { const h0 = Array.isArray(sc.hero) ? sc.hero[0] : sc.hero; const top = S.stat ? $('stat').getBoundingClientRect().bottom + 24 : 150, bottom = Math.min(980, $('bottom').getBoundingClientRect().top - 24);
     tgt = LOOK.heroCam(cam, frameObj || heroObj, {frac: h0.frac ?? .9, az: h0.az ?? .55, el: h0.el ?? .16, top, bottom}).target; }
   L.focus(tgt); L.render();

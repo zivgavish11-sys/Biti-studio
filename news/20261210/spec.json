@@ -17,15 +17,11 @@
      {
       "name": "pro/humanoidSoft",
       "raw": true,
-      "ry": -0.35,
-      "az": 0.1,
-      "el": 0.08
-     },
-     {
-      "name": "home2056/livingRoom",
-      "raw": true,
-      "scenery": true,
-      "z": -1.4
+      "ry": -0.4,
+      "az": 0.12,
+      "el": 0.05,
+      "frameNode": "torso",
+      "frac": 0.95
      }
     ]
    },
@@ -49,7 +45,8 @@
       "raw": true,
       "ry": 0.45,
       "az": 0.1,
-      "el": 0.08
+      "el": 0.08,
+      "frac": 1.18
      }
     ]
    },
@@ -58,7 +55,7 @@
   {
    "type": "story",
    "stat": "3",
-   "statSub": "משימות בסיס מההתחלה, לפי 1X",
+   "statSub": "דוגמאות למשימות בסיס, לפי 1X",
    "statColor": "orange",
    "title": "מה הוא <span class=\"pill\">אמור</span><br>לדעת",
    "text": "לפתוח דלת לאורחים, להביא חפצים ולכבות אורות. אפשר גם לתת לו מטלות כמו קיפול כביסה וסידור מדפים.",
@@ -71,16 +68,30 @@
      {
       "name": "pro/humanoidSoft",
       "raw": true,
-      "ry": -0.5,
-      "az": 0.15,
-      "el": 0.1
+      "ry": -0.35,
+      "az": 0.1,
+      "el": 0.18,
+      "frac": 1.15,
+      "pose": {
+       "shoulderL": -0.5,
+       "shoulderR": -0.5,
+       "elbowL": -1.0,
+       "elbowR": -1.0
+      }
      },
      {
-      "name": "buildings/frontDoor",
+      "name": "home/laundryBasket",
       "raw": true,
-      "scenery": true,
-      "x": 0.9,
-      "z": -0.7
+      "x": 0.62,
+      "z": 0.3,
+      "scale": 1.5
+     },
+     {
+      "name": "home/foldedStack",
+      "raw": true,
+      "x": -0.55,
+      "z": 0.35,
+      "scale": 2.0
      }
     ]
    },
@@ -107,6 +118,7 @@
       "ry": -0.35,
       "az": 0.05,
       "el": 0.1,
+      "frac": 1.15,
       "pose": {
        "elbowR": -1.1,
        "elbowL": -1.1
@@ -128,7 +140,7 @@
    "statSub": "מצלמות בראש שלו",
    "statColor": "purple",
    "title": "ומה עם<br>ה<span class=\"pill\">פרטיות</span>?",
-   "text": "לפי 1X, נציג מתחבר רק באישור שלכם, אפשר לחסום חדרים ולטשטש אנשים. בינתיים לארה״ב: המשלוחים אמורים להתחיל ב־2026.",
+   "text": "לפי 1X, נציג מתחבר רק בזמנים שאתם מאשרים, אפשר לחסום חדרים ולטשטש אנשים. בינתיים לארה״ב, ואין עדיין דיווח עצמאי על לקוח שקיבל אותו.",
    "cta": "רוצים את כל הפרטים? כתבו <b>NEO</b> בתגובות",
    "source": "1X, Humanoids Daily · איור להמחשה",
    "scene": {
@@ -139,10 +151,11 @@
      {
       "name": "pro/humanoidSoft",
       "raw": true,
-      "ry": 0.2,
-      "az": 0.1,
-      "el": 0.05,
-      "frac": 1.0
+      "ry": 0.25,
+      "az": 0.05,
+      "el": 0.02,
+      "frameNode": "neck",
+      "frac": 0.8
      }
     ]
    },
