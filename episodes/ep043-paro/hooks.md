@@ -1,5 +1,6 @@
 # ep043 Paro — hooks (sent 9.12)
 ✅ Ziv 9.12: hook 1 (screen "בובה או מכשיר רפואי?", line "הבובה הזאת רשומה בארצות הברית כמכשיר רפואי.") + 2nd line "אני מניחה שאתם שואלים את עצמכם, למה?". RCT: Moyle 2017 (bond.edu.au abstract): 415 people 60+ with dementia, 28 facilities Queensland, PARO vs look-alike plush vs usual care, 15 min ×3/wk ×10 wk; PARO > plush only for engagement (verbal/visual); both reduced neutral affect vs usual care; PARO improved pleasure vs usual care; agitation: video yes vs usual care, CMAI-SF no difference.
+✅ Ziv 10.12: recording received (raw-voice.mp3) — script approved, no keyword CTA. Tag line proposal "תייגו מישהו שהיה קונה כזאת לסבתא" open for caption stage.
 Facts (Wikipedia Paro): Takanori Shibata, AIST Japan, from 1993; sold since 2004 (Intelligent System Co.); 12 tactile sensors under the fur + touch whiskers + 3 microphones; moves tail when petted, opens/closes eyes, moves limbs; baby harp seal sounds, learns names; US Class 2 medical device fall 2009; dev cost US$15M; harp seal (Canada ice field), animal-assisted therapy without feeding. RCT: Moyle 2017 (PubMed 28780395) — verify results before script.
 1. old hands stroking a white seal, it opens its eyes · "בובה או מכשיר רפואי?" · "הבובה הזאת רשומה בארצות הברית כמכשיר רפואי."
 2. · "סבא שלכם עם דמנציה?" · "אם סבא או סבתא שלכם חיים עם דמנציה, אל תעבירו את הסרטון הזה."
