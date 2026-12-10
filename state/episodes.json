@@ -1,5 +1,5 @@
 {
- "next_episode": 45,
+ "next_episode": 46,
  "episodes": [
   {
    "n": 1,
@@ -633,6 +633,26 @@
     "keyword": "מקלחת"
    },
    "posted": "scheduled Buffer 2026-12-15 18:00 Israel IG 6b1a9e84ad6453089ef763b0 / FB 6b1a9e844b3ea34360cb50ad / TikTok 6b1a9e8468b364e9a61e2bb9 (Ziv pre-approved 10.12). 53.2 s, QA pass. DM link: youtube CMjyuF4vwOM (Mainichi) — Ziv to glance first."
+  },
+  {
+   "n": 45,
+   "slug": "ep045-massage",
+   "title": "רובוט יכול לעשות עיסוי?",
+   "date": "2026-12-16",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "practical",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": null
+   },
+   "posted": "scheduled Buffer 2026-12-16 18:00 Israel IG 6b1aa8d110743a008f028763 / FB 6b1aa8d159c3064330a43580 / TikTok 6b1aa8d259c3064330a43581 (Ziv pre-approved 10.12). 51.2 s, QA pass. Voice = line-1 clip + main take."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
