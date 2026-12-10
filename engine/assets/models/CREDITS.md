@@ -54,3 +54,4 @@
 - Run 25 (2026-12-10): buildings/careLounge43, robots/sealBot43, everyday/plushSeal43 (kit-ep043.js) — in-house (Media pro), generic, original designs (the seal is not a PARO replica), no logos, CC0.
 - Run 25 (2026-12-10): buildings/expoStage44, robots/washPod44, everyday/retroBath44 (kit-ep044.js) — in-house (Media pro), original designs (our own pod per Ziv, not the company's; the 1970 bath is invented), no logos, CC0.
 - Run 25 (2026-12-10): buildings/spaRoom45, robots/massageArm45 (kit-ep045.js) — in-house (Media pro), original designs (not a copy of any massage-robot product), no logos, CC0.
+- Run 26 (2026-12-10): buildings/therapyRoom46, buildings/homeNook46, robots/screenBuddy46 (kit-ep046.js) — in-house (Media pro), original designs (the table robot is not a QTrobot replica: egg body, chest band, cam bar), no logos, CC0.

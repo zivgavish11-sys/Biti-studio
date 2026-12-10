@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 26 — ep046-qtrobot kit check (pro-v3 REAL look; daylight window = cool, pendant = warm):
+// t 1 = therapy room 3/4: child on the kid chair, robot on the table, therapist beside · t 2 = robot face close (smile) + child's gaze line · t 3 = 'הרבה מידע בבת אחת' cues card by the therapist vs the robot's calm ring
+// t 4 = robot waves, 'אותו תרגיל · אותו טון' card · t 5 = triangle therapist–robot–child · t 6 = study card (arrows only) · t 7 = home front room at dusk, child on the rug, parent on the sofa, 'עשרה חודשים'
+// Render: python3 tools/render.py frames engine/props/showcase-ep046 1.5,2.5,3.5,4.5,5.5,6.5,7.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {childSit, handFlap, childLook, botPose, dash, triangle, steadyRing, drawFace, drawCues, drawRepeat, drawStudy, drawHome} from '/engine/props/fx-ep046.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const RY = (o, n) => { const q = o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion()); return new THREE.Euler().setFromQuaternion(q, 'YXZ').y; };
+const room = await M('buildings/therapyRoom46'); room.updateMatrixWorld(true);
+const home = await M('buildings/homeNook46'); home.position.set(8, 0, 0); home.updateMatrixWorld(true);
+const bot = await M('robots/screenBuddy46'); bot.position.copy(S(room, 'robotSpot'));
+const bot2 = await M('robots/screenBuddy46'); bot2.position.copy(S(home, 'robotSpot'));
+const kid = await M('people/mannequin-child'); childSit(kid, S(room, 'childSpot'), Math.PI);
+const ther = await M('people/mannequin-sit'); ther.position.copy(S(room, 'therapistSpot')); ther.rotation.y = RY(room, 'therapistSpot');
+const kid2 = await M('people/mannequin-childKneel'); kid2.position.copy(S(home, 'childSpot')); kid2.rotation.y = Math.PI;
+const par = await M('people/mannequin-sit'); par.position.copy(S(home, 'parentSpot'));
+scene.updateMatrixWorld(true);
+const F = {emo: 'smile', talk: 0}, face = st.screen(bot.getObjectByName('face'), (c, t, W, H) => drawFace(c, t, W, H, F), {light: .35});
+const face2 = st.screen(bot2.getObjectByName('face'), (c, t, W, H) => drawFace(c, t, W, H, {emo: 'smile'}), {light: .35});
+const EM = ['smile', 'sad', 'wow', 'neutral', 'smile', 'sad']; EM.forEach((e, i) => st.screen(room.getObjectByName('card' + i), (c, t, W, H) => drawFace(c, t, W, H, {emo: e, light: true, blink: false})));
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const CU = {k: 0}, cues = cardOn(.62, .45, (c, t, W, H) => drawCues(c, t, W, H, CU));
+const RP = {n: 1}, rep = cardOn(.5, .5, (c, t, W, H) => drawRepeat(c, t, W, H, RP));
+const SD = {k: 0}, stud = cardOn(.6, .39, (c, t, W, H) => drawStudy(c, t, W, H, SD));
+const HM = {k: 0}, hm = cardOn(.6, .3, (c, t, W, H) => drawHome(c, t, W, H, HM));
+const gaze = dash(scene), tri = triangle(scene), ring = steadyRing(scene);
+const pend = new THREE.PointLight(0xffd7a8, 2.2, 4, 1.6); pend.position.copy(S(room, 'pendantSpot')); pend.castShadow = true; pend.shadow.bias = -.0005; pend.shadow.normalBias = .03; scene.add(pend);
+const win = new THREE.SpotLight(0xd8e6ff, 18, 8, .7, .8, 1.2); win.position.copy(S(room, 'windowSpot')).add(V(0, .6, -1.2)); win.target.position.copy(S(room, 'robotSpot')); win.castShadow = true; win.shadow.bias = -.0004; win.shadow.normalBias = .03; win.shadow.mapSize.set(2048, 2048); scene.add(win, win.target);
+const lamp = new THREE.PointLight(0xffc98a, 2.4, 5, 1.5); lamp.position.copy(S(home, 'lampSpot')); lamp.castShadow = true; lamp.shadow.bias = -.0005; lamp.shadow.normalBias = .03; scene.add(lamp);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [kid, ther, kid2, par], focus: V(0, .8, 0), exposure: .62});
+st.frame(t => {
+  const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  childSit(kid, S(room, 'childSpot'), Math.PI); handFlap(kid, t, sh === 6 ? lerp(.9, .25, f) : 0);
+  const FC = S(bot, 'faceSpot'), KH = S(kid, 'head').add(V(0, .12, 0)), TH = S(ther, 'head').add(V(0, .1, 0));
+  childLook(kid, FC, sh === 2 || sh === 5 ? 1 : .5);
+  F.emo = sh === 4 ? 'smile' : sh === 3 ? 'neutral' : 'smile'; F.talk = sh === 4 ? 1 : 0; face.update(t); face2.update(t);
+  botPose(bot, {t, wave: sh === 4 ? 1 : 0, yaw: sh === 5 ? -.5 : 0, nod: sh === 2 ? 1 : 0, talk: sh === 4 ? 1 : 0}); botPose(bot2, {t, armsUp: sh === 7 ? .6 + .2 * Math.sin(t * 4) : 0});
+  gaze.set(KH, FC, sh === 2 ? ease(f * 2) : 0);
+  CU.k = sh === 3 ? ease(f * 1.4) : 0; cues.update(t); cues.mesh.visible = sh === 3; cues.mesh.position.set(-.8, 1.55, .3); cues.mesh.lookAt(V(1.0, 1.55, 2.9));
+  ring.set(FC, sh === 3 ? 1 : 0, t, V(1.0, 1.55, 2.9));
+  RP.n = sh === 4 ? 1 + f * 5.5 : 1; rep.update(t); rep.mesh.visible = sh === 4; rep.mesh.position.copy(FC).add(V(.42, -.05, .1)); rep.mesh.lookAt(V(.65, 1.0, 1.6));
+  tri.set(TH, FC, KH, sh === 5 ? ease(f * 1.3) : 0);
+  SD.k = sh === 6 ? ease(f * 1.2) : 0; stud.update(t); stud.mesh.visible = sh === 6; stud.mesh.position.set(.15, 1.4, .6); stud.mesh.lookAt(V(.9, 1.3, 2.4));
+  HM.k = sh === 7 ? ease(f) : 0; hm.update(t); hm.mesh.visible = sh === 7; const H2 = S(bot2, 'faceSpot'); hm.mesh.position.copy(H2).add(V(-.45, .2, .2)); hm.mesh.lookAt(V(9, 1.3, 2.3));
+  const v = [null,
+    [[1.7, 1.55, 2.3], [-.15, .65, .1]],
+    [[.45 + .05 * f, .95, 1.25], [0, .82, .1]],
+    [[1.0, 1.55, 2.9], [-.35, 1.05, .2]],
+    [[.65, 1.0, 1.6], [.2, .9, -.05]],
+    [[.4, 2.4, 2.1], [-.35, .55, .3]],
+    [[.9, 1.3, 2.4], [0, .95, .3]],
+    [[8 + 1.0, 1.3, 2.3], [8.2, .7, .1]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 || sh === 7 ? 50 : 42};
+});
+function lerp(a, b, k) { return a + (b - a) * k; }
+function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+st.ready();
+</script></body></html>
