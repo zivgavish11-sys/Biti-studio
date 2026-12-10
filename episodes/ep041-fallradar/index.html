@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP041-fallradar — radar that detects falls without a camera (Vayyar Care, Yehud). pro-v3 studio warm night, NEW set: buildings/nightBath41 (media kit run 25).
+// Ziv: screen hook "ככה תצילו את סבתא שלכם"; spoken first line series format; keyword CTA 'רדאר' spoken last (end card button = the keyword, no follow line).
+// No Biti on screen. Light: vanity strip + plug-in night light = visible sources (lighting test closed at ep040; kept for the night mood).
+// Phrases: 0-4 hook | 5 how | 6-9 falls when nobody's around | 10-12 small box, radar inside | 13-16 weak radio waves hit + return
+//          17-20 point cloud: where + how high | 21-24 TWIST no image, only dots | 25-27 shower, steam + dark | 28-30 dots drop → fall → alert | 31-32 Israeli, Yehud | 33-34 keyword
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {waveFan} from '/engine/props/fx-radar.js';
+import {fall, bodyCloud, steam, drawTrack, drawAlert, drawPower, drawPrivacy, shellFade} from '/engine/props/fx-ep041.js';
+const st = await studio({look: 'hero', episode: 41, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['ככה תצילו', 'את <span class="pill">סבתא</span> שלכם'], hookEnd: 3.6,
+  keys: ['60,', 'נפלה,', 'מצלמה.', 'בסביבה.', 'בחושך.', 'רדאר.', 'חלשים', 'וחוזרים.', 'נקודות.', 'גובה.', 'החכם:', 'תמונה.', 'במקלחת.', 'לרצפה,', 'התראה', 'ישראלית,', 'רדאר,'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, cam, A, B, END} = st;
+document.getElementById('fbtn').textContent = 'כתבו "רדאר"';
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const Q = (o, n) => o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion());
+const bath = await M('buildings/nightBath41'); bath.updateMatrixWorld(true);
+const box = await M('robots/radarBox41'); box.position.copy(S(bath, 'wallMount')); box.quaternion.copy(Q(bath, 'wallMount'));
+const her = await M('people/mannequin-elder'); const HER0 = S(bath, 'fallSpot').add(V(0, 0, .85)); her.position.copy(HER0);
+const phone = await M('pro/smartphone'); phone.position.copy(S(bath, 'doorSpot')).add(V(0, 1.2, .3)); phone.rotation.set(-.15, -.9, 0);
+scene.updateMatrixWorld(true);
+const WF = waveFan(scene, S(box, 'radarSpot'), {mode: 'cone', dir: V(.05, -.45, 1).normalize(), hAngle: 1.3, vAngle: 1.0, range: 2.6});
+const CL = bodyCloud(scene, her, {n: 900, r: .009});
+const sh0 = bath.getObjectByName('shower').getWorldPosition(new THREE.Vector3());
+const ST = steam(scene, {min: V(sh0.x - .5, .3, sh0.z - .45), max: V(sh0.x + .6, 2.3, sh0.z + .5)});
+const GT = {u: 0}, gt = st.screen([.5, .3], (c, t, W, H) => drawTrack(c, t, W, H, GT), {light: .5}); scene.add(gt.mesh);
+const PW = {k: 0}, pw = st.screen([.3, .26], (c, t, W, H) => drawPower(c, t, W, H, PW), {light: .5}); scene.add(pw.mesh);
+const PV = {k: 0}, pv = st.screen([.5, .3], (c, t, W, H) => drawPrivacy(c, t, W, H, PV), {light: .5}); scene.add(pv.mesh);
+for (const m of [gt.mesh, pw.mesh, pv.mesh]) { m.material.depthTest = false; m.material.transparent = true; m.renderOrder = 10; }
+const AL = {k: 0}, al = st.screen(phone.getObjectByName('screen'), (c, t, W, H) => drawAlert(c, t, W, H, AL));
+const vl = new THREE.PointLight(0xffd29a, 1.6, 4, 1.6); vl.position.copy(S(bath, 'vanityLight')); scene.add(vl);
+const nl = new THREE.PointLight(0xffe2b0, .6, 2.5, 1.8); nl.position.copy(S(bath, 'nightLightSpot')); scene.add(nl);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [her], focus: V(0, 1, 0), exposure: .55});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  // she has fallen in the hook; back on her feet for the explainer; falls again on beat 28
+  const fk = t < B[4] ? .3 : sm(A[28] - .1, A[28] + .9, t);   // hook: the slip moment (radar dots on her)
+  fall(her, fk, {t}); her.updateMatrixWorld(true);
+  const onlyDots = sm(A[21] + .2, A[22] + .2, t) * (1 - sm(A[31] - .3, A[31] + .2, t));
+  her.visible = onlyDots < .5 && fk < .32;   // lying body is never shown (pose clips) — only the radar's dots
+  WF.update(t, win(t, .0, B[4], .3) + win(t, A[13] - .2, B[20] + .3, .35) + win(t, A[25], B[27] + .3, .3));
+  shellFade(box, win(t, A[12] - .2, B[12] + .3, .3) + win(t, A[31], B[32] + .2, .3) * .0);
+  const cloud = Math.max(t < B[4] ? .55 : 0, sm(A[18] - .3, A[18] + .5, t) * (1 - sm(A[31] - .2, A[31] + .3, t)));
+  CL.set(cloud, {t, jitter: .006});
+  ST.update(t, .3 + .7 * win(t, A[25] - .2, B[27] + .4, .4), cam);
+  const F = S(bath, 'fallSpot'), Bx = S(box, 'radarSpot'), P = S(phone, 'screen');
+  GT.u = sm(A[28], B[29], t) * .9; gt.update(t); gt.mesh.visible = t > A[28] - .2 && t < B[30] + .2; gt.mesh.position.copy(F).add(V(.55, 1.25, .2)); gt.mesh.rotation.y = -.35;
+  PW.k = sm(A[14] - .2, A[14] + .5, t); pw.update(t); pw.mesh.visible = t > A[13] && t < B[14] + .4; pw.mesh.position.copy(Bx).add(V(.3, -.05, .12)); pw.mesh.rotation.y = -.3;
+  PV.k = sm(A[22] - .1, A[24], t); pv.update(t); pv.mesh.visible = t > A[22] - .2 && t < B[25]; pv.mesh.position.copy(F).add(V(.7, 1.55, .5)); pv.mesh.rotation.y = -.4;
+  AL.k = sm(A[30], A[30] + .5, t); al.update(t);
+  // ---- camera ----
+  const EYE = [[1.25, 1.5, 2.8], [-.1, .95, .5]];
+  const HIGH = [[1.3, 2.1, 2.9], [F.x + .1, .5, F.z + .4]];
+  const WIDE = [[1.3, 1.55, 2.9], [-.3, 1.0, .1]];
+  const BOX = [[Bx.x + .12, Bx.y - .04, Bx.z + .45], [Bx.x, Bx.y, Bx.z]];
+  const BOXW = [[Bx.x + .9, Bx.y - .45, Bx.z + 1.9], [Bx.x + .15, Bx.y - .3, Bx.z]];
+  const CLD = [[1.2, 1.5, 2.9], [-.05, .9, 1.0]];
+  const FALL = [[1.25, 1.7, 2.4], [F.x + .15, .4, F.z + .3]];
+  const PH = [[P.x - .05, P.y + .03, P.z + .42], [P.x, P.y, P.z]];
+  const KF = [k(0, EYE), k(2.6, HIGH), k(A[5] + .2, WIDE), k(B[9], WIDE), k(A[10] + .3, BOXW), k(A[12] + .1, BOX), k(A[13] + .4, BOXW), k(A[15] + .2, CLD),
+    k(B[20], CLD), k(A[21] + .2, WIDE), k(A[22] + .4, CLD), k(B[27], WIDE), k(A[28] + .2, FALL), k(B[29] + .2, FALL), k(A[30] + .3, PH), k(B[30] + .1, PH),
+    k(A[31] + .3, BOXW), k(A[33] + .2, HIGH), k(END, EYE)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: (t > A[12] - .3 && t < A[13]) || (t > A[30] && t < B[30] + .2) ? 38 : 48, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(Bx, 'רדאר', A[11], B[12] + .2, -170, 220);
+    tag(S(her, 'head'), 'גובה', A[20] - .1, B[20] + .3, 160, -200);
+    tag(Bx, 'פותח בישראל', A[31], B[32] + .3, -150, 260);
+  }};
+});
+st.ready();
+</script></body></html>

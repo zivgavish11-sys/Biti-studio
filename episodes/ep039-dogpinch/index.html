@@ -1,0 +1,101 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP039-dogpinch — robot dog knee pinches a child's finger. pro-v3 studio warm, NEW set: buildings/lounge39 (media kit run 25).
+// Ziv 9.12: hook 1, frame 0 = child's finger at the knee, camera orbits the dog then zooms to the finger. No Biti on screen.
+// Light test 'practical' (3/4): arc floor lamp + rattan pendant are the visible sources, night city outside.
+// Phrases: 0-2 hook | 3-6 hip+knee joints, gap | 7-9 motors work every moment | 10-13 walk/sit/stand → knee closes like scissors
+//          14-16 strong motors vs small finger | 17-22 TWIST: off, legs loose, move it → knee can close | 23-25 manual: hands away, fist
+//          26-28 'not a toy, 14+' | 29-32 lesson: kids don't touch legs, switch off before lifting | 33-34 outro card
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {dogPose, pinchMarks, xray, motorSpin, led, handPose, scissor, forceArrow, drawManual} from '/engine/props/fx-ep039.js';
+const st = await studio({look: 'hero', episode: 39, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['האצבע של הילד.', 'הברך של <span class="pill">הרובוט.</span>'], hookEnd: 3.0,
+  keys: ['ילד.', 'בברך.', 'רווח,', 'המנועים', 'מספריים.', 'כוח.', 'כבוי,', 'רפויות.', 'להיסגר.', 'קפוצה.', 'צעצוע.', 'ברגליים.', 'מכבים.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+// ---------- world ----------
+const room = await M('buildings/lounge39'); room.updateMatrixWorld(true);
+const dog = await M('robots/homeDog39'); const DOG0 = S(room, 'dogSpot'); dog.position.copy(DOG0); dog.rotation.y = .5;
+const kid = await M('people/mannequin-childKneel'); const KID0 = S(room, 'childSpot'); kid.position.copy(KID0); kid.rotation.y = Math.PI / 2 + .3;
+const arm = await M('people/kidArm39');
+const adultArm = await M('people/kidArm39'); adultArm.scale.setScalar(1.45);
+const man = await M('everyday/manual39'); const ctab = room.getObjectByName('coffeeTable');
+man.position.copy(ctab.getWorldPosition(new THREE.Vector3())).add(V(.05, .422, .1)); man.rotation.y = .3;
+scene.updateMatrixWorld(true);
+let step = 0;
+man.getObjectByName('pageR').userData.aspect = .148 / .205;   // portrait page (core picks the longest side otherwise → clipped)
+const page = st.screen(man.getObjectByName('pageR'), (c, t, W, H) => drawManual(c, t, W, H, {step}));
+const SC = scissor(scene), FA = forceArrow(scene), FB = forceArrow(scene, {color: 0xf0502a});
+const lamp = new THREE.PointLight(0xffc98a, 4, 7, 1.5); lamp.position.copy(S(room, 'lampSpot')); scene.add(lamp);
+const pend = new THREE.PointLight(0xffd6a0, 2.2, 5, 1.6); pend.position.copy(S(room, 'pendantSpot')); scene.add(pend);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [kid, arm, adultArm], focus: DOG0.clone(), exposure: .62});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const place = (a, P, off) => { a.position.copy(P).add(off); a.lookAt(P.clone().add(V(0, -.005, 0))); a.updateMatrixWorld(true); const tip = S(a, 'tipIndex'); a.position.add(P.clone().sub(tip)); };
+st.frame(t => {
+  // ---- dog pose per beat ----
+  const offK = sm(A[18] - .2, A[18] + .6, t) * (1 - sm(END - 1, END, t) * 0);          // powered off from the twist
+  const sitK = win(t, A[11] - .1, B[12] + .2, .35);                                      // sits on "יושב או קם"
+  const walkK = win(t, A[10] - .2, A[11], .25) + win(t, A[29], B[30], .3) * (1 - offK);
+  const pinchK = t < B[1] + .2 ? .25 + .6 * sm(.4, B[1], t) :                           // hook: knee closes on the finger
+    win(t, A[5], B[6] + .2, .3) * (.5 + .5 * Math.sin((t - A[5]) * 3.2)) * .8 +         // the gap opens / closes
+    win(t, A[12] - .1, B[13] + .2, .25) * sm(A[12], B[13], t) +                           // closes like scissors
+    win(t, A[15] - .2, B[16] + .4, .3) * sm(A[15], B[16], t) * .9 +                       // vs a small finger
+    win(t, A[21], B[22] + .4, .3) * sm(A[22] - .2, B[22], t) * .8;                        // off: moved → can close
+  const lift = win(t, A[21], B[22] + .4, .3) * .05 * Math.sin(Math.min(1, (t - A[21]) / 1.2) * Math.PI);
+  dogPose(dog, t, offK > .5 ? {stand: 0, off: 1, pinch: pinchK > .02 ? {leg: 'FL', k: pinchK} : null} :
+    {stand: 1 - sitK + .001, sit: sitK, walk: walkK * .8, pinch: pinchK > .02 ? {leg: 'FL', k: pinchK} : null});
+  dog.position.set(DOG0.x, DOG0.y + lift, DOG0.z);
+  dog.updateMatrixWorld(true);
+  const xr = win(t, A[7] - .2, B[9] + .3, .35) + win(t, A[14] - .2, B[14] + .2, .3);
+  xray(dog, Math.min(1, xr)); motorSpin(dog, t, (1 - offK) * Math.min(1, xr + .2)); led(dog, offK > .5 ? 'off' : 'on');
+  pinchMarks(dog, (t > A[20] && t < B[25]) || (t > A[5] && t < B[6]));
+  const dang = t < B[1] + .3 || (t > A[15] - .2 && t < B[16] + .4) || t > A[21];
+  SC.set(dog, 'FL', Math.max(win(t, .2, B[1] + .4, .2), win(t, A[5], B[6] + .3, .25), win(t, A[12] - .1, B[16] + .4, .25), win(t, A[21], B[22] + .4, .25)), {danger: dang ? 1 : 0});
+  FA.set(S(dog, 'backSpot').add(V(0, .3, 0)), V(0, -1, 0), .3, win(t, A[14], B[14] + .3, .3));
+  // ---- hands: child's finger in the gap (hook, finger beat); adult fist (manual) ----
+  const fingerOn = t < B[1] + .5 || (t > A[15] - .2 && t < B[16] + .3);
+  if (fingerOn) { handPose(arm, 'point'); const P = S(dog, 'pinchFL'); const pull = t > B[1] + .2 && t < A[15] ? 1 : 0; place(arm, P, V(-.24, .03, .08)); arm.position.add(V(-.05 * pull, 0, 0)); }
+  else arm.position.set(0, -10, 0);
+  // child steps back in the lesson
+  const back = sm(A[30] - .2, B[30], t); kid.position.set(KID0.x - .55 * back, KID0.y, KID0.z + .25 * back);
+  // adult hand on the booklet (fist) during the manual beats
+  if (t > A[25] - .2 && t < B[25] + .3) { handPose(adultArm, 'fist'); const p = man.position; adultArm.position.copy(p).add(V(.32, .1, .16)); adultArm.rotation.set(0, -2.2, 0); }
+  else if (t > A[31] - .2 && t < B[32] + .3) { handPose(adultArm, 'fist'); const P = S(dog, 'backSpot'); adultArm.position.copy(P).add(V(.25, .14, .15)); adultArm.rotation.set(0, -2.4, 0); }
+  else adultArm.position.set(0, -10, 0);
+  step = t < A[24] ? 0 : t < A[25] ? 1 + sm(A[24], A[24] + .6, t) : t < A[27] ? 2 + .0 : 2 + sm(A[27], A[27] + .6, t);
+  page.update(t);
+  // dim the room a touch on the twist (power off moment) — visual shift
+  const dim = sm(A[17] - .1, A[18] + .3, t) * (1 - sm(A[23] - .3, A[23] + .3, t));
+  lamp.intensity = 4 * (1 - .45 * dim); pend.intensity = 2.2 * (1 - .45 * dim);
+  // ---- camera ----
+  const D = dog.position, KN = S(dog, 'pinchFL'), Bk = man.position, Kd = kid.position;
+  const FING = [[KN.x - .62, KN.y + .3, KN.z + .82], [KN.x - .05, KN.y, KN.z]];
+  const ORB = [[D.x + 1.3, .62, D.z + 1.5], [D.x - .1, .3, D.z]];
+  const WIDE = [[D.x + 2.0, 1.6, D.z + 3.0], [D.x - .35, .45, D.z - .1]];
+  const LEG = [[D.x + .95, .55, D.z + 1.35], [D.x + .05, .25, D.z]];
+  const XR = [[D.x + 1.05, .95, D.z + 1.35], [D.x, .33, D.z]];
+  const SIDE = [[D.x - .55, .62, D.z + 1.7], [D.x + .05, .25, D.z]];
+  const OFF = [[D.x - 1.0, .7, D.z + 1.35], [D.x, .2, D.z]];
+  const PG = S(man, 'pageR'); const BOOK = [[PG.x + .1, PG.y + .4, PG.z + .3], [PG.x, PG.y, PG.z - .01]];
+  const LES = [[D.x + 1.9, 1.35, D.z + 2.6], [(D.x + Kd.x) / 2, .35, (D.z + Kd.z) / 2]];
+  const KF = [k(0, FING), k(1.4, ORB), k(2.7, WIDE), k(A[3] + .3, LEG), k(B[6], SIDE), k(A[7] + .3, XR), k(B[9], XR),
+    k(A[10] + .2, WIDE), k(A[12] + .2, SIDE), k(A[14] + .2, XR), k(A[15] + .2, FING), k(B[16], FING),
+    k(A[17] + .2, WIDE), k(A[19] + .3, OFF), k(A[21] + .2, SIDE), k(B[22], FING), k(A[23] + .3, BOOK), k(B[28], BOOK),
+    k(A[29] + .3, LES), k(A[31] + .2, WIDE), k(A[33] + .2, LES), k(END, FING)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(S(dog, 'thighFL').add(V(0, .05, 0)), 'מפרק ירך', A[3], B[3] + .3, 170, -260);
+    tag(S(dog, 'kneeFL'), 'מפרק ברך', A[4], B[6] + .2, -170, -200);
+    tag(S(dog, 'backSpot'), 'מנועים', A[8], B[9] + .2, 160, -240);
+    tag(S(dog, 'led'), 'כבוי', A[18], B[20] + .2, -150, -240);
+  }};
+});
+st.ready();
+</script></body></html>

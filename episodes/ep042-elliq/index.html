@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP042-elliq — companion robot for lonely older adults (NY state program, Israeli company). pro-v3 studio warm, NEW set: buildings/nyApt42 (media kit run 25).
+// Ziv 9.12: screen hook "סבתא שלכם בודדת?", series first line. No Biti on screen. Generic tabletop companion (not a replica).
+// Phrases: 0-1 hook | 2-4 NY gave a robot to 800+, Israeli company | 5-8 looks like a small desk lamp, moving head, separate screen | 9 how
+//          10-15 most assistants wait; this one starts: turns head, asks | 16-18 remembers | 19-26 TWIST 30+/day, mood/body/people, loneliness down | 27-29 not a replacement | 30-31 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {elderPose} from '/engine/props/fx-ep033.js';
+import {speak, look, drawBubble, drawMemory, drawCrowd, drawCount, drawLonely, drawTablet} from '/engine/props/fx-ep042.js';
+const st = await studio({look: 'hero', episode: 42, fog: .001, outro: 'card', outroAt: 30,
+  hook: ['סבתא שלכם', '<span class="pill">בודדת?</span>'], hookEnd: 3.8,
+  keys: ['בודדים,', 'מאות', 'ישראלית.', 'מנורת', 'לבדידות?', 'מחכים', 'לבד.', 'ישנת?', 'זוכר.', 'המפתיע:', 'שלושים', 'הבדידות.', 'הנכדים.', 'לא.', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const apt = await M('buildings/nyApt42'); apt.updateMatrixWorld(true);
+const bot = await M('robots/tableBuddy42'); bot.position.copy(S(apt, 'deviceSpot')); bot.rotation.y = .5;
+const her = await M('people/mannequin-elder'); her.position.copy(S(apt, 'chairSpot')); her.position.y = 0; her.rotation.y = .25;
+scene.updateMatrixWorld(true);
+const scr = (wh, fn) => { const s = st.screen(wh, fn, {light: .5}); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+let bText = 'איך ישנת?';
+const BU = {k: 0}, bu = scr([.42, .2], (c, t, W, H) => drawBubble(c, t, W, H, {text: bText, k: BU.k, side: 'right'}));
+const ME = {n: 0}, me = scr([.42, .34], (c, t, W, H) => drawMemory(c, t, W, H, ME));
+const CR = {k: 0}, cr = scr([.6, .5], (c, t, W, H) => drawCrowd(c, t, W, H, CR));
+const CO = {k: 0}, co = scr([.34, .34], (c, t, W, H) => drawCount(c, t, W, H, CO));
+const LO = {k: 0}, lo = scr([.34, .34], (c, t, W, H) => drawLonely(c, t, W, H, LO));
+let tabMode = 'home';
+const tab = st.screen(bot.getObjectByName('tabletScreen'), (c, t, W, H) => drawTablet(c, t, W, H, {mode: tabMode}));
+const sun = new THREE.SpotLight(0xffe0b0, 40, 12, .5, .6, 1.2); sun.position.copy(S(apt, 'sunSpot')); sun.target.position.copy(S(apt, 'chairSpot')); scene.add(sun, sun.target); sun.castShadow = true;
+const lamp = new THREE.PointLight(0xffc98a, 1.5, 5, 1.6); lamp.position.copy(S(apt, 'lampSpot')); scene.add(lamp);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [her], focus: V(0, 1, 0), exposure: .6});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  elderPose(her, 'sit', 1, {seat: .46});
+  const face = S(her, 'head');
+  // device idle (head down, waiting) in the 'most assistants wait' beat, then it turns to her by itself
+  const turn = t < A[10] ? win(t, .2, B[1] + .3, .4) : sm(A[11], A[12] + .4, t);
+  const talk = Math.max(win(t, A[12], B[15] + .2, .2), win(t, A[27] + .5, B[29], .3) * .4);
+  const listen = win(t, A[16], B[18] + .2, .25);
+  look(bot, face, turn, {t, nod: listen}); speak(bot, t, talk + listen * .6, {mode: listen > .3 ? 'listen' : 'talk'});
+  const H = S(bot, 'headSpot'), T = S(bot, 'tabletScreen');
+  bText = t < A[15] ? 'איך ישנת?' : 'בא לך תרגיל נשימה?';
+  BU.k = win(t, A[13] + .1, B[15] + .3, .2); bu.update(t); bu.mesh.visible = BU.k > .02; bu.mesh.position.copy(H).add(V(-.12, .2, .05)); bu.mesh.rotation.y = .35;
+  ME.n = t < A[16] ? 0 : Math.min(3, Math.floor((t - A[16]) / .9) + 1); me.update(t); me.mesh.visible = t > A[16] - .1 && t < B[18] + .4; me.mesh.position.copy(H).add(V(-.05, .3, .02)); me.mesh.rotation.y = .35;
+  CR.k = sm(A[2], A[3] + .4, t); cr.update(t); cr.mesh.visible = t > A[2] - .1 && t < B[4] + .2; cr.mesh.position.copy(H).add(V(-.2, .42, 0)); cr.mesh.rotation.y = .35;
+  CO.k = sm(A[21], A[21] + 1.2, t); co.update(t); co.mesh.visible = t > A[20] && t < B[25] + .3; co.mesh.position.copy(H).add(V(.05, .3, .05)); co.mesh.rotation.y = .35;
+  LO.k = sm(A[26], B[26], t); lo.update(t); lo.mesh.visible = t > A[26] - .2 && t < B[26] + .5; lo.mesh.position.copy(T).add(V(-.24, .16, -.05)); lo.mesh.rotation.y = .35;
+  tabMode = t > A[15] - .2 && t < B[18] ? 'breath' : t > A[27] ? 'photos' : 'home'; tab.update(t);
+  // ---- camera ----
+  const EYE = [[H.x + .3, 1.35, H.z + 3.0], [H.x + .4, .9, H.z - .1]];
+  const WIDE = [[H.x + 1.8, 1.6, H.z + 3.2], [H.x + .35, .85, H.z - .1]];
+  const DEV = [[H.x - .3, H.y + .15, H.z + 1.25], [H.x - .12, H.y + .12, H.z]];
+  const DEVW = [[H.x + .55, H.y + .2, H.z + 1.5], [H.x + .1, H.y - .05, H.z]];
+  const MEM = [[H.x - .15, H.y + .3, H.z + 1.1], [H.x - .05, H.y + .25, H.z]];
+  const CRW = [[H.x + .05, H.y + .38, H.z + 1.6], [H.x - .1, H.y + .38, H.z]];
+  const NUM = [[H.x + .25, H.y + .3, H.z + 1.25], [H.x + .05, H.y + .28, H.z]];
+  const TAB = [[T.x - .15, T.y + .14, T.z + .95], [T.x - .13, T.y + .1, T.z]];
+  const HER = [[face.x + .9, 1.25, face.z + 1.6], [(face.x + H.x) / 2, .95, (face.z + H.z) / 2]];
+  const KF = [k(0, EYE), k(2.6, WIDE), k(A[2] + .3, CRW), k(B[4], CRW), k(A[5] + .3, DEVW), k(A[7], DEV), k(B[8], DEVW), k(A[9] + .3, WIDE),
+    k(A[10] + .3, DEVW), k(A[12] + .1, HER), k(A[13] + .3, DEV), k(B[15], DEV), k(A[16] + .3, MEM), k(B[18], MEM),
+    k(A[19] + .2, WIDE), k(A[20] + .4, NUM), k(B[25], NUM), k(A[26] + .3, TAB), k(B[26] + .2, TAB), k(A[27] + .3, HER), k(B[29], WIDE), k(END, EYE)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(H, 'ראש שזז', A[7], B[7] + .3, 170, -220);
+    tag(T, 'מסך נפרד', A[8], B[8] + .3, -170, -200);
+    tag(H, 'חברה ישראלית', A[4], B[4] + .2, 150, 220);
+  }};
+});
+st.ready();
+</script></body></html>
