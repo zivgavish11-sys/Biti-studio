@@ -134,3 +134,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-10 (boss): Instagram reconnected in Metricool by Ziv; data check at next weekly run.
 
 - 2026-12-10 (Ziv, video chat): ep041 caption gets a tag line in addition to the send line (tag rule otherwise from ep042). Analytics: ep041 mixes send+tag.
+- 2026-12-10 (boss, Ziv): approved keyword CTA is spoken at the end of the video + in the caption; tag line caption-only. docs/agents/video.md.
