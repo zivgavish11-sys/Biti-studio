@@ -73,7 +73,7 @@ st.frame(t => {
   lamp.intensity = 4 * (1 - .45 * dim); pend.intensity = 2.2 * (1 - .45 * dim);
   // ---- camera ----
   const D = dog.position, KN = S(dog, 'pinchFL'), Bk = man.position, Kd = kid.position;
-  const FING = [[KN.x - .62, KN.y + .3, KN.z + .82], [KN.x - .05, KN.y, KN.z]];
+  const FING = [[KN.x - .62, KN.y + .12, KN.z + .82], [KN.x - .05, KN.y + .07, KN.z]];
   const ORB = [[D.x + 1.3, .62, D.z + 1.5], [D.x - .1, .3, D.z]];
   const WIDE = [[D.x + 2.0, 1.6, D.z + 3.0], [D.x - .35, .45, D.z - .1]];
   const LEG = [[D.x + .95, .55, D.z + 1.35], [D.x + .05, .25, D.z]];
@@ -82,12 +82,13 @@ st.frame(t => {
   const OFF = [[D.x - 1.0, .7, D.z + 1.35], [D.x, .2, D.z]];
   const PG = S(man, 'pageR'); const BOOK = [[PG.x + .1, PG.y + .4, PG.z + .3], [PG.x, PG.y, PG.z - .01]];
   const LES = [[D.x + 1.9, 1.35, D.z + 2.6], [(D.x + Kd.x) / 2, .35, (D.z + Kd.z) / 2]];
-  const KF = [k(0, FING), k(1.4, ORB), k(2.7, WIDE), k(A[3] + .3, LEG), k(B[6], SIDE), k(A[7] + .3, XR), k(B[9], XR),
+  const KF = [k(0, FING), k(1.9, ORB), k(2.9, WIDE), k(A[3] + .3, LEG), k(B[6], SIDE), k(A[7] + .3, XR), k(B[9], XR),
     k(A[10] + .2, WIDE), k(A[12] + .2, SIDE), k(A[14] + .2, XR), k(A[15] + .2, FING), k(B[16], FING),
     k(A[17] + .2, WIDE), k(A[19] + .3, OFF), k(A[21] + .2, SIDE), k(B[22], FING), k(A[23] + .3, BOOK), k(B[28], BOOK),
     k(A[29] + .3, LES), k(A[31] + .2, WIDE), k(A[33] + .2, LES), k(END, FING)];
   const [cp, ct] = camPath(t, KF);
   PL.update(t, ct);
+  st.renderer.toneMappingExposure *= 1 - .65 * (1 - sm(1.3, 2.9, t));   // QA glare @0–1 s: the bright rug fills the hook close-up
   return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
     const PJ = v => st.proj(v);
     const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
