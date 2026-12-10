@@ -1,0 +1,170 @@
+{
+ "date_label": "מכירים רובוט · NEO",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "הכירו את<br><span class=\"pill\">NEO</span>",
+   "bullets": [
+    "רובוט דמוי אדם לבית, של חברת 1X",
+    "מה הוא אמור לדעת לעשות",
+    "ומתי אדם מפעיל אותו מרחוק"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "ry": -0.35,
+      "az": 0.1,
+      "el": 0.08
+     },
+     {
+      "name": "home2056/livingRoom",
+      "raw": true,
+      "scenery": true,
+      "z": -1.4
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "$499",
+   "statSub": "לחודש, או $20,000 לקנייה",
+   "statColor": "cyan",
+   "title": "רובוט ל<span class=\"pill\">עבודות בית</span>",
+   "text": "גובה כ־1.68 מ׳ ומשקל כ־30 ק״ג. גוף רך בחליפת בד, ואפשר לדבר איתו. לפי 1X, סוללה לכ־4 שעות, והוא מתחבר לטעינה בעצמו.",
+   "source": "1X · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "ry": 0.45,
+      "az": 0.1,
+      "el": 0.08
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "3",
+   "statSub": "משימות בסיס מההתחלה, לפי 1X",
+   "statColor": "orange",
+   "title": "מה הוא <span class=\"pill\">אמור</span><br>לדעת",
+   "text": "לפתוח דלת לאורחים, להביא חפצים ולכבות אורות. אפשר גם לתת לו מטלות כמו קיפול כביסה וסידור מדפים.",
+   "source": "הודעת 1X, אוקטובר 2025 · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "ry": -0.5,
+      "az": 0.15,
+      "el": 0.1
+     },
+     {
+      "name": "buildings/frontDoor",
+      "raw": true,
+      "scenery": true,
+      "x": 0.9,
+      "z": -0.7
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "VR",
+   "statSub": "כך אדם הפעיל אותו בבדיקת עיתונאית",
+   "statColor": "pink",
+   "title": "הקאץ׳: לפעמים<br>יש <span class=\"pill\">אדם</span> בפנים",
+   "text": "במשימה שהוא לא מכיר, נציג של 1X יכול להפעיל אותו מרחוק, בזמן שתיאמתם. בבדיקה של Wall Street Journal ב־2025 הוא נשלט כך.",
+   "cta": "רוצים את כל הפרטים? כתבו <b>NEO</b> בתגובות",
+   "source": "1X, WSJ (דרך Daring Fireball) · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "x": 0.45,
+      "ry": -0.35,
+      "az": 0.05,
+      "el": 0.1,
+      "pose": {
+       "elbowR": -1.1,
+       "elbowL": -1.1
+      }
+     },
+     {
+      "name": "people/mannequin-teleop",
+      "x": -0.65,
+      "z": -0.2,
+      "ry": 0.7
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "2",
+   "statSub": "מצלמות בראש שלו",
+   "statColor": "purple",
+   "title": "ומה עם<br>ה<span class=\"pill\">פרטיות</span>?",
+   "text": "לפי 1X, נציג מתחבר רק באישור שלכם, אפשר לחסום חדרים ולטשטש אנשים. בינתיים לארה״ב: המשלוחים אמורים להתחיל ב־2026.",
+   "cta": "רוצים את כל הפרטים? כתבו <b>NEO</b> בתגובות",
+   "source": "1X, Humanoids Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "purple",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "ry": 0.2,
+      "az": 0.1,
+      "el": 0.05,
+      "frac": 1.0
+     }
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {
+      "name": "pro/humanoidSoft",
+      "raw": true,
+      "ry": -0.45,
+      "az": 0.15,
+      "el": 0.08
+     }
+    ]
+   },
+   "text": "הרובוטים שבדרך אלינו הביתה, בעברית"
+  }
+ ]
+}
