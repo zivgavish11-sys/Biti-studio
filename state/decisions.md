@@ -129,3 +129,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-09 (video, Ziv): stage-by-stage batch — all hooks first (script + fact-check in background after each), then scripts one by one for approval, then next stage. docs/agents/video.md.
 - 2026-12-10 (media, Ziv approved proposal 1 after a before/after on the 8.12 drone slide): news hero entries take `scenery: true` = real backdrop that is not framed, camera stays on the robot. engine/news/index.html + docs/agents/news.md.
 - 2026-12-10 (boss, Ziv approved weekly proposal 2): Ziv reconnects Instagram in Metricool (IG stats empty since 9.11) via the connections page; boss confirms with getBrandSettings after he says done. Proposals 1, 3, 4 not approved.
+- 2026-12-10 (boss, Ziv): keyword CTA ('כתבו <מילה> ונשלח לכם...') only on reels where the reels agent thinks it fits; it proposes, Ziv decides per reel; delivery tool agreed on the first one. docs/agents/video.md + inbox/video.
