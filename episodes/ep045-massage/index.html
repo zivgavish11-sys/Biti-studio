@@ -65,6 +65,7 @@ st.frame(t => {
     k(A[28] + .3, PH), k(B[30], PH), k(A[31] + .3, MODEL), k(B[33], SCAN), k(A[34] + .2, WIDE), k(END, EYE)];
   const [cp, ct] = camPath(t, KF);
   PL.update(t, ct);
+  st.renderer.toneMappingExposure *= 1 - .6 * (1 - sm(1.2, 2.6, t));   // QA glare @0–1 s
   return {cp, ct, fov: 46, noFlash: true, overlay: t2 => {
     const PJ = v => st.proj(v);
     const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
