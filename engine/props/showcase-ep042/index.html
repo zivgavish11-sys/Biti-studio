@@ -1,0 +1,48 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 25 — ep042-elliq kit check (pro-v3 REAL look, morning sun through the sash windows + reading lamp):
+// t 1 = NY apartment wide, grandma in the armchair, the companion on the side table · t 2 = companion turns its head to her, band talks, bubble 'איך ישנת?'
+// t 3 = memory notes above the device · t 4 = '800+' crowd card + '30+ a day' clock · t 5 = tablet breathing exercise + loneliness bars
+// Render: python3 tools/render.py frames engine/props/showcase-ep042 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {elderPose} from '/engine/props/fx-ep033.js';
+import {speak, look, drawBubble, drawMemory, drawCrowd, drawCount, drawLonely, drawTablet} from '/engine/props/fx-ep042.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const apt = await M('buildings/nyApt42'); apt.updateMatrixWorld(true);
+const bot = await M('robots/tableBuddy42'); bot.position.copy(S(apt, 'deviceSpot')); bot.rotation.y = .5;
+const her = await M('people/mannequin-elder'); her.position.copy(S(apt, 'chairSpot')); her.position.y = 0; her.rotation.y = .25;
+scene.updateMatrixWorld(true);
+const scr = (wh, fn) => { const s = st.screen(wh, fn); scene.add(s.mesh); return s; };
+const BU = {k: 0}, bu = scr([.42, .2], (c, t, W, H) => drawBubble(c, t, W, H, {text: 'איך ישנת?', k: BU.k, side: 'right'}));
+const ME = {n: 0}, me = scr([.42, .34], (c, t, W, H) => drawMemory(c, t, W, H, ME));
+const cr = scr([.6, .5], (c, t, W, H) => drawCrowd(c, t, W, H, {k: 1})), co = scr([.34, .34], (c, t, W, H) => drawCount(c, t, W, H, {k: 1})), lo = scr([.34, .34], (c, t, W, H) => drawLonely(c, t, W, H, {k: 1}));
+const tab = st.screen(bot.getObjectByName('tabletScreen'), (c, t, W, H) => drawTablet(c, t, W, H, {mode: 'breath'}));
+const sun = new THREE.SpotLight(0xffe0b0, 40, 12, .5, .6, 1.2); sun.position.copy(S(apt, 'sunSpot')); sun.target.position.copy(S(apt, 'chairSpot')); scene.add(sun, sun.target); sun.castShadow = true;
+const lamp = new THREE.PointLight(0xffc98a, 1.5, 5, 1.6); lamp.position.copy(S(apt, 'lampSpot')); scene.add(lamp);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [her], focus: V(0, 1, 0), exposure: .6});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001)));
+  elderPose(her, 'sit', 1, {seat: .46});
+  const face = S(her, 'head');
+  look(bot, face, sh >= 2 ? 1 : 0, {t, nod: sh === 3 ? 1 : 0}); speak(bot, t, sh === 2 || sh === 5 ? 1 : sh === 3 ? .6 : 0, {mode: sh === 3 ? 'listen' : 'talk'});
+  const H = S(bot, 'headSpot');
+  BU.k = sh === 2 ? 1 : 0; bu.update(t); bu.mesh.visible = sh === 2; bu.mesh.position.copy(H).add(V(-.12, .2, .05)); bu.mesh.rotation.y = .35;
+  ME.n = sh === 3 ? 3 : 0; me.update(t); me.mesh.visible = sh === 3; me.mesh.position.copy(H).add(V(-.05, .3, .02)); me.mesh.rotation.y = .35;
+  [cr, co].forEach(s => { s.update(t); s.mesh.visible = sh === 4; }); cr.mesh.position.copy(H).add(V(-.25, .45, 0)); co.mesh.position.copy(H).add(V(.28, .2, .05)); cr.mesh.rotation.y = co.mesh.rotation.y = .35;
+  const T = S(bot, 'tabletScreen');
+  lo.update(t); lo.mesh.visible = sh === 5; lo.mesh.position.copy(T).add(V(-.24, .14, -.05)); lo.mesh.rotation.y = .35; tab.update(t);
+  const v = [null,
+    [[H.x + 1.6, 1.45, H.z + 2.9], [H.x + .3, .85, H.z - .1]],
+    [[H.x - .3, H.y + .15, H.z + 1.25], [H.x - .12, H.y + .12, H.z]],
+    [[H.x - .15, H.y + .3, H.z + 1.0], [H.x - .05, H.y + .25, H.z]],
+    [[H.x + .1, H.y + .4, H.z + 1.9], [H.x + .02, H.y + .32, H.z]],
+    [[T.x - .15, T.y + .14, T.z + .95], [T.x - .13, T.y + .1, T.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 48 : 40};
+});
+st.ready();
+</script></body></html>
