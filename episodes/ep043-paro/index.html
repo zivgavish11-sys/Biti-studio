@@ -1,0 +1,83 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP043-paro — the robotic seal registered as a medical device (Moyle 2017 RCT, 415 people). pro-v3 studio warm, NEW set: buildings/careLounge43 (media kit).
+// Ziv 9.12: hook 1 (screen "בובה או מכשיר רפואי?"). No Biti on screen. Generic robotic baby seal (not a replica).
+// Phrases: 0-2 hook | 3-5 name, Japan, since the 90s | 6-7 12 touch sensors + mics | 8-11 stroke → tail, eyes, pup sounds | 12-13 learns its name
+//          14-18 calm like animal therapy, no food/mess/bites | 19-23 TWIST study vs identical plush | 24-27 both helped; only robot → talk + look | 28-31 conclusion | 32-33 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {elderPose} from '/engine/props/fx-ep033.js';
+import {handPose} from '/engine/props/fx-ep039.js';
+import {sealPose, furFade, touchLight, stroke, soundRings, drawStudy, drawDevice, drawNoNo} from '/engine/props/fx-ep043.js';
+const st = await studio({look: 'hero', episode: 43, fog: .001, outro: 'card', outroAt: 32,
+  hook: ['בובה', 'או <span class="pill">מכשיר רפואי?</span>'], hookEnd: 3.4,
+  keys: ['רפואי.', 'למה?', 'רובוטית', 'מגע,', 'הזנב,', 'שלה.', 'להרגיע,', 'נשיכות.', 'המפתיע:', 'דמנציה,', 'רגילה,', 'עזרו,', 'הרובוטית,', 'שמגיב,', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const Q = (o, n) => o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion());
+const room = await M('buildings/careLounge43'); room.updateMatrixWorld(true);
+const seal = await M('robots/sealBot43'); seal.rotation.y = .6;
+const plush = await M('everyday/plushSeal43'); plush.rotation.y = .6;
+const people = [];
+for (const i of [0, 2, 4]) { const p = await M('people/mannequin-elder'); p.position.copy(S(room, 'seat' + i)); p.position.y = 0; p.quaternion.copy(Q(room, 'seat' + i)); people.push(p); }
+const staff = await M('people/mannequin-walk'); staff.position.copy(S(room, 'staffSpot')); staff.rotation.y = -.9; people.push(staff);
+const arm = await M('people/kidArm39'); arm.scale.setScalar(1.45); people.push(arm);
+scene.updateMatrixWorld(true);
+const SR = soundRings(scene);
+const scr = (wh, fn) => { const s = st.screen(wh, fn, {light: .5}); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const SD = {k: 0, part: 'mood'}, sd = scr([.5, .4], (c, t, W, H) => drawStudy(c, t, W, H, SD));
+const DV = {k: 0}, dv = scr([.5, .2], (c, t, W, H) => drawDevice(c, t, W, H, DV));
+const NN = {k: 0}, nn = scr([.5, .24], (c, t, W, H) => drawNoNo(c, t, W, H, NN));
+const sun = new THREE.SpotLight(0xffe2b8, 45, 14, .55, .6, 1.2); sun.position.copy(S(room, 'sunSpot')); sun.target.position.copy(S(room, 'tableTop')); sun.castShadow = true; scene.add(sun, sun.target);
+const pend = new THREE.PointLight(0xffd6a0, 1.4, 5, 1.6); pend.position.copy(S(room, 'pendantSpot')); scene.add(pend);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people, focus: V(0, .6, 0), exposure: .62});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  people.slice(0, 3).forEach(p => elderPose(p, 'sit', 1, {seat: .46}));
+  const T = S(room, 'tableTop');
+  const two = win(t, A[20] - .3, B[27] + .3, .4);
+  seal.position.copy(T).add(V(-.32 * two, 0, -.12 * two)); plush.position.copy(T).add(V(.3, 0, .1)); plush.rotation.y = -.2; plush.visible = two > .02;
+  seal.updateMatrixWorld(true);
+  const strokeK = win(t, A[8] - .2, B[11] + .2, .25) + win(t, A[28], B[31] + .2, .3) + win(t, .3, B[2], .3);
+  const name = win(t, A[12], B[13] + .2, .3);
+  const P0 = S(people[0], 'head');
+  const lookAng = name > .02 ? Math.atan2(P0.x - seal.position.x, P0.z - seal.position.z) - seal.rotation.y : 0;
+  sealPose(seal, t, {wag: Math.min(1, strokeK + win(t, A[26], B[27], .3)), eyes: t < .6 ? .1 : 1, look: name * Math.max(-.6, Math.min(.6, lookAng)) + (1 - name) * .2 * Math.sin(t * .8), nod: strokeK * .12, flap: strokeK * .6});
+  sealPose(plush, t, {eyes: 1});
+  const xr = win(t, A[6] - .2, B[7] + .3, .35); furFade(seal, xr);
+  let zone = null; if (strokeK > .02 || xr > .5) { handPose(arm, 'open'); zone = stroke(arm, seal, (t * .8) % 1); } else arm.position.set(0, -10, 0);
+  touchLight(seal, xr > .3 && zone ? [zone] : [], 1);
+  const mouth = S(seal, 'chinSpot'); SR.set(mouth.add(V(0, .06, 0)), seal.rotation.y, t, win(t, A[11] - .1, B[11] + .3, .25) + win(t, A[30], B[31], .3));
+  const Bk = S(seal, 'backSpot');
+  SD.part = t < A[26] ? 'mood' : 'engage'; SD.k = t < A[26] ? sm(A[24], B[25], t) : sm(A[26], B[27], t);
+  sd.update(t); sd.mesh.visible = t > A[23] && t < B[27] + .3; sd.mesh.position.copy(T).add(V(-.05, .78, -.3)); sd.mesh.rotation.y = .35;
+  DV.k = sm(3.3, 3.8, t) * (1 - sm(B[2] + .5, B[2] + .9, t)); dv.update(t); dv.mesh.visible = DV.k > .02; dv.mesh.position.copy(T).add(V(0, .42, -.2)); dv.mesh.rotation.y = .35;
+  NN.k = t < A[16] ? 0 : t < A[17] ? 1 : t < A[18] ? 2 : 3; nn.update(t); nn.mesh.visible = t > A[16] - .1 && t < B[18] + .5; nn.mesh.position.copy(T).add(V(0, .52, -.15)); nn.mesh.rotation.y = .35;
+  // ---- camera ----
+  const HOOK = [[T.x + .5, T.y + .45, T.z + 1.25], [T.x, T.y + .3, T.z]];
+  const WIDE = [[T.x + 2.0, 1.7, T.z + 3.0], [T.x, .6, T.z]];
+  const LOW = [[T.x + 1.4, 1.05, T.z + 2.0], [T.x, .55, T.z]];
+  const CLOSE = [[Bk.x + .55, Bk.y + .35, Bk.z + .9], [Bk.x, Bk.y, Bk.z + .05]];
+  const XR = [[Bk.x + .5, Bk.y + .35, Bk.z + .8], [Bk.x, Bk.y - .05, Bk.z]];
+  const NAME = [[P0.x + .3, 1.1, P0.z + 1.4], [(P0.x + T.x) / 2, .7, (P0.z + T.z) / 2]];
+  const CARD = [[T.x + .3, T.y + .7, T.z + 1.6], [T.x, T.y + .58, T.z]];
+  const TWO = [[T.x + .5, T.y + .75, T.z + 1.9], [T.x - .03, T.y + .25, T.z]];
+  const KF = [k(0, HOOK), k(2.4, LOW), k(A[3] + .2, CLOSE), k(B[5], WIDE), k(A[6] + .3, XR), k(B[7], XR), k(A[8] + .2, CLOSE), k(B[11], CLOSE),
+    k(A[12] + .2, NAME), k(B[13], NAME), k(A[14] + .2, WIDE), k(A[16] + .1, CARD), k(B[18], CARD), k(A[19] + .2, WIDE), k(A[20] + .4, TWO), k(B[23], TWO),
+    k(A[24] + .2, CARD), k(B[27], CARD), k(A[28] + .3, LOW), k(B[31], CLOSE), k(A[32] + .2, WIDE), k(END, HOOK)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(Bk, '12 חיישני מגע', A[6], B[6] + .3, 170, -240);
+    tag(S(seal, 'headTop'), 'מיקרופונים', A[7], B[7] + .3, -170, -220);
+    tag(S(seal, 'headTop'), 'רובוט', A[22], B[23] + .3, 160, -260);
+    tag(S(plush, 'headTop'), 'בובה', A[22], B[23] + .3, -160, -260);
+  }};
+});
+st.ready();
+</script></body></html>
