@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 25 — ep045-massage kit check (pro-v3 REAL look, spa: warm cove + sconces, dark corners):
+// t 1 = spa room wide, person face-down, two arms on the back · t 2 = depth cameras scan: dot cloud on the body · t 3 = wireframe 3D model of the back
+// t 4 = close-up: forearm tool pressing, force ring deep blue, pressure marks + force gauge card · t 5 = phone app 'עוצמה' slider + 'measures to the last minute'
+// Render: python3 tools/render.py frames engine/props/showcase-ep045 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {bodyCloud} from '/engine/props/fx-ep041.js';
+import {prone, backPath, reach, tool, ringPulse, pressureMarks, wireModel, drawForce, drawSteady, drawApp} from '/engine/props/fx-ep045.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const Q = (o, n) => o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion());
+const room = await M('buildings/spaRoom45'); room.updateMatrixWorld(true);
+const aL = await M('robots/massageArm45'); aL.position.copy(S(room, 'armSpotL')); aL.quaternion.copy(Q(room, 'armSpotL'));
+const aR = await M('robots/massageArm45'); aR.position.copy(S(room, 'armSpotR')); aR.quaternion.copy(Q(room, 'armSpotR'));
+const man = await M('people/mannequin-walk'); prone(man, S(room, 'bedSpot'));
+const phone = await M('pro/smartphone'); phone.position.copy(S(room, 'phoneSpot')); phone.rotation.set(-.3, .5, 0);
+scene.updateMatrixWorld(true);
+const CL = bodyCloud(scene, man, {n: 900, r: .008}), WM = wireModel(scene, man), PM = pressureMarks(scene);
+const FS = {v: .6}, fs = st.screen([.4, .2], (c, t, W, H) => drawForce(c, t, W, H, FS)); scene.add(fs.mesh);
+const sd = st.screen([.42, .2], (c, t, W, H) => drawSteady(c, t, W, H, {u: 1})); scene.add(sd.mesh);
+const AP = {level: .7}, ap = st.screen(phone.getObjectByName('screen'), (c, t, W, H) => drawApp(c, t, W, H, AP));
+for (let i = 0; i < 2; i++) { const L = new THREE.PointLight(0xffc98a, 1.6, 4, 1.6); L.position.copy(S(room, 'sconceSpot' + i)); scene.add(L); }
+const cove = new THREE.PointLight(0xffe0b8, 2.0, 5, 1.5); cove.position.copy(S(room, 'coveSpot')); scene.add(cove);
+const top = new THREE.SpotLight(0xfff0dc, 12, 5, .6, .7, 1.4); top.position.copy(S(room, 'bedSpot')).add(V(0, 2.1, 0)); top.target.position.copy(S(room, 'bedSpot')); top.castShadow = true; scene.add(top, top.target);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [man], focus: V(0, 1, 0), exposure: .55});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001)));
+  prone(man, S(room, 'bedSpot'));
+  const u = .25 + .5 * (.5 + .5 * Math.sin(t * 1.6));
+  const pL = backPath(man, u, {side: -.45}), pR = backPath(man, 1 - u, {side: .45});
+  const on = sh === 1 || sh === 4; reach(aL, pL.clone().add(V(0, on ? -.01 : .25, 0)), {k: sh === 2 || sh === 3 ? .2 : 1}); reach(aR, pR.clone().add(V(0, on ? -.01 : .25, 0)), {k: sh === 2 || sh === 3 ? .2 : 1});
+  tool(aL, sh === 4 ? 'forearm' : 'palm'); tool(aR, 'palm'); FS.v = sh === 4 ? .55 + .1 * Math.sin(t * 5) : .3; ringPulse(aL, on ? FS.v : 0); ringPulse(aR, on ? .5 : 0);
+  if (sh === 4) PM.add(pL, FS.v); PM.fade(.004);
+  CL.set(sh === 2 ? 1 : 0, {t, jitter: .002}); WM.set(sh === 3 ? 1 : 0);
+  fs.update(t); fs.mesh.visible = sh === 4; fs.mesh.position.copy(pL).add(V(.05, .4, .3)); fs.mesh.rotation.set(-.2, 0, 0);
+  sd.update(t); sd.mesh.visible = sh === 5; AP.level = sh === 5 ? lerp(.75, .4, (t % 1)) : .7; ap.update(t);
+  const B = S(room, 'bedSpot'), P = S(phone, 'screen'); sd.mesh.position.copy(P).add(V(-.12, .36, -.15)); sd.mesh.rotation.y = .5;
+  const v = [null,
+    [[B.x + .9, 2.0, B.z + 2.9], [B.x, .85, B.z]],
+    [[B.x + .8, 1.9, B.z + 1.9], [B.x, .8, B.z]],
+    [[B.x + .7, 1.7, B.z + 1.8], [B.x, .8, B.z]],
+    [[pL.x - 1.0, pL.y + .6, pL.z + .85], [pL.x, pL.y + .22, pL.z + .1]],
+    [[P.x + .3, P.y + .3, P.z + 1.15], [P.x - .05, P.y + .2, P.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 42};
+});
+function lerp(a, b, k) { return a + (b - a) * k; }
+st.ready();
+</script></body></html>
