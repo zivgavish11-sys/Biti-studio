@@ -131,3 +131,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-10 (boss, Ziv approved weekly proposal 2): Ziv reconnects Instagram in Metricool (IG stats empty since 9.11) via the connections page; boss confirms with getBrandSettings after he says done. Proposals 1, 3, 4 not approved.
 - 2026-12-10 (boss, Ziv): keyword CTA ('כתבו <מילה> ונשלח לכם...') only on reels where the reels agent thinks it fits; it proposes, Ziv decides per reel; delivery tool agreed on the first one. docs/agents/video.md + inbox/video.
 - 2026-12-10 (boss, Ziv): tag line ('תייגו מישהו ש...') only on reels where it fits, reels agent proposes; from ep042 so it doesn't mix with the send-line test ep038–041. docs/agents/video.md + inbox/video.
+- 2026-12-10 (boss): Instagram reconnected in Metricool by Ziv; data check at next weekly run.
