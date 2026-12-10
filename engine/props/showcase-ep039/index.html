@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 25 — ep039-dogpinch kit check (pro-v3 REAL look, practical light: arc lamp + pendant, night outside):
+// t 1 = living room wide, dog standing on the rug, child kneeling beside it · t 2 = knee close-up: child's finger in the gap, scissor closes (red)
+// t 3 = x-ray: motors + 'holds the whole body' arrow · t 4 = powered off: slumped, LED dark, pinch zones marked yellow · t 5 = quick-start booklet on the table + fist
+// Render: python3 tools/render.py frames engine/props/showcase-ep039 1,2,3,4,5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dogPose, pinchMarks, xray, motorSpin, led, handPose, scissor, forceArrow, drawManual} from '/engine/props/fx-ep039.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E + 3]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/lounge39'); room.updateMatrixWorld(true);
+const dog = await M('robots/homeDog39'); dog.position.copy(S(room, 'dogSpot')); dog.rotation.y = .5;
+const kid = await M('people/mannequin-childKneel'); kid.position.copy(S(room, 'childSpot')); kid.rotation.y = Math.PI / 2 + .3;
+const arm = await M('people/kidArm39');
+const man = await M('everyday/manual39'); const ct = room.getObjectByName('coffeeTable'); man.position.copy(ct.getWorldPosition(new THREE.Vector3())).add(V(.05, .422, .1)); man.rotation.y = .3;
+scene.updateMatrixWorld(true);
+const page = st.screen(man.getObjectByName('pageR'), (c, t, W, H) => drawManual(c, t, W, H, {step: 3}));
+const SC = scissor(scene), FA = forceArrow(scene);
+const lamp = new THREE.PointLight(0xffc98a, 4, 7, 1.5); lamp.position.copy(S(room, 'lampSpot')); scene.add(lamp);
+const pend = new THREE.PointLight(0xffd6a0, 2.2, 5, 1.6); pend.position.copy(S(room, 'pendantSpot')); scene.add(pend);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [kid, arm], focus: dog.position.clone(), exposure: .62});
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001)));
+  const pk = sh === 2 ? .8 : 0;
+  dogPose(dog, t, sh === 4 ? {stand: 0, off: 1} : {stand: 1, pinch: sh === 2 ? {leg: 'FL', k: pk} : null});
+  dog.updateMatrixWorld(true);
+  xray(dog, sh === 3 ? 1 : 0); motorSpin(dog, t, sh === 3 ? 1 : 0); led(dog, sh === 4 ? 'off' : 'on'); pinchMarks(dog, sh === 4 || sh === 2);
+  SC.set(dog, 'FL', sh === 2 ? 1 : 0, {danger: 1});
+  FA.set(S(dog, 'backSpot').add(V(0, .25, 0)), V(0, -1, 0), .28, sh === 3 ? 1 : 0);
+  // child's hand: finger at the FL pinch in shot 2, fist at the booklet in shot 5
+  if (sh === 2) { handPose(arm, 'point'); const P = S(dog, 'pinchFL'); arm.position.copy(P).add(V(-.24, .03, .08)); arm.lookAt(P.clone().add(V(0, -.005, 0))); arm.updateMatrixWorld(true);
+    const tip = S(arm, 'tipIndex'); arm.position.add(P.clone().sub(tip)); }
+  else if (sh === 5) { handPose(arm, 'fist'); const p = man.position; arm.position.copy(p).add(V(.25, .08, .12)); arm.rotation.set(0, -2.2, 0); }
+  else arm.position.set(0, -10, 0);
+  page.update(t);
+  const D = dog.position, K = S(dog, 'pinchFL'), B = man.position;
+  const v = [null,
+    [[D.x + 1.6, 1.25, D.z + 2.4], [D.x - .25, .45, D.z]],
+    [[K.x - .6, K.y + .28, K.z + .8], [K.x - .05, K.y, K.z]],
+    [[D.x + .75, .75, D.z + .95], [D.x, .33, D.z]],
+    [[D.x - .7, .55, D.z + .9], [D.x, .2, D.z]],
+    [[B.x + .15, B.y + .62, B.z + .42], [B.x + .05, B.y, B.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 38};
+});
+st.ready();
+</script></body></html>
