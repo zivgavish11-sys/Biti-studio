@@ -1,5 +1,5 @@
 {
- "next_episode": 40,
+ "next_episode": 41,
  "episodes": [
   {
    "n": 1,
@@ -533,6 +533,26 @@
     "keyword": null
    },
    "posted": "scheduled Buffer 2026-12-10 18:00 Israel IG 6b1a1b87e61d3cb91f2cc0fe / FB 6b1a1b88ea9a707d393f4430 / TikTok 6b1a1b88eaf8fcd7aca0ac09 (Ziv pre-approved 10.12). 53.6 s, QA pass (glare fixed by re-render 0–8 s). Send line test 2/4."
+  },
+  {
+   "n": 40,
+   "slug": "ep040-knees",
+   "title": "למה רובוטים הולכים עם ברכיים כפופות?",
+   "date": "2026-12-11",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "practical",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": [],
+    "send": true,
+    "tag": false,
+    "keyword": null
+   },
+   "posted": "scheduled Buffer 2026-12-11 18:00 Israel IG 6b1a25a3eaf8fcd7aca3160d / FB 6b1a25a4c0e3979f17c4cdd6 / TikTok 6b1a25a5daef79825d796048 (Ziv pre-approved 10.12). 60.3 s, QA pass. Send line test 3/4."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
