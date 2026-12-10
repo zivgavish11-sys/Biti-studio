@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP045-massage — robotic massage: two arms, depth scan, force sensors. pro-v3 studio warm, NEW set: buildings/spaRoom45 + robots/massageArm45 ×2 (media kit).
+// Ziv 9.12: hook 1 line, SCREEN TEXT "אישה, גבר או.. רובוט?". Voice = line-1 clip + main take spliced (raw-voice-full.mp3). No Biti on screen.
+// Phrases: 0-1 hook | 2-4 things a robot can do and a person can't — why? | 5-9 knows your body: depth scan, 1M+ points, 3D model | 10-15 measures pressure, force sensors, adapts
+//          16-18 palm / forearm / elbow tools | 19-24 TWIST no fatigue, keeps measuring | 25-27 learns preferences | 28-30 app lowers intensity | 31-33 measures, doesn't feel | 34-35 outro
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {bodyCloud} from '/engine/props/fx-ep041.js';
+import {prone, backPath, reach, tool, ringPulse, pressureMarks, wireModel, drawForce, drawSteady, drawApp} from '/engine/props/fx-ep045.js';
+const st = await studio({look: 'hero', episode: 45, fog: .001, outro: 'card', outroAt: 34,
+  hook: ['אישה, גבר', 'או.. <span class="pill">רובוט?</span>'], hookEnd: 3.3,
+  keys: ['רובוטיות,', 'לא.', 'הגוף', 'ממיליון', 'ממדי', 'לוחץ.', 'כוח.', 'נוקשה.', 'אצבעות,', 'יכול:', 'להתעייף.', 'האחרונה.', 'לומד.', 'כואב?', 'מודד', 'תעקבו.'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const Q = (o, n) => o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion());
+const room = await M('buildings/spaRoom45'); room.updateMatrixWorld(true);
+const aL = await M('robots/massageArm45'); aL.position.copy(S(room, 'armSpotL')); aL.quaternion.copy(Q(room, 'armSpotL'));
+const aR = await M('robots/massageArm45'); aR.position.copy(S(room, 'armSpotR')); aR.quaternion.copy(Q(room, 'armSpotR'));
+const man = await M('people/mannequin-walk'); const BED = S(room, 'bedSpot'); prone(man, BED);
+const phone = await M('pro/smartphone'); phone.position.copy(S(room, 'phoneSpot')); phone.rotation.set(-.3, .5, 0);
+scene.updateMatrixWorld(true);
+const CL = bodyCloud(scene, man, {n: 900, r: .008}), WM = wireModel(scene, man), PM = pressureMarks(scene);
+const scr = (wh, fn) => { const s = st.screen(wh, fn, {light: .5}); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const FS = {v: .6}, fs = scr([.4, .2], (c, t, W, H) => drawForce(c, t, W, H, FS));
+const SD = {u: 0}, sd = scr([.42, .2], (c, t, W, H) => drawSteady(c, t, W, H, SD));
+const AP = {level: .7}, ap = st.screen(phone.getObjectByName('screen'), (c, t, W, H) => drawApp(c, t, W, H, AP));
+for (let i = 0; i < 2; i++) { const L = new THREE.PointLight(0xffc98a, 1.6, 4, 1.6); L.position.copy(S(room, 'sconceSpot' + i)); scene.add(L); }
+const cove = new THREE.PointLight(0xffe0b8, 2.0, 5, 1.5); cove.position.copy(S(room, 'coveSpot')); scene.add(cove);
+const top = new THREE.SpotLight(0xfff0dc, 12, 5, .6, .7, 1.4); top.position.copy(BED).add(V(0, 2.1, 0)); top.target.position.copy(BED); top.castShadow = true; scene.add(top, top.target);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [man], focus: V(0, 1, 0), exposure: .55});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const lerp = (a, b, x) => a + (b - a) * x;
+st.frame(t => {
+  prone(man, BED);
+  const u = .25 + .5 * (.5 + .5 * Math.sin(t * 1.6));
+  const pL = backPath(man, u, {side: -.45}), pR = backPath(man, 1 - u, {side: .45});
+  const scan = win(t, A[6] - .2, B[9] + .3, .35) + win(t, A[31], B[33] + .3, .3);       // arms lift away while the cameras scan
+  const on = 1 - Math.min(1, scan);
+  reach(aL, pL.clone().add(V(0, on > .5 ? -.01 : .25, 0)), {k: .2 + .8 * on}); reach(aR, pR.clone().add(V(0, on > .5 ? -.01 : .25, 0)), {k: .2 + .8 * on});
+  const tl = t > A[16] - .2 && t < B[18] + .6 ? (t < A[18] ? 'palm' : t < A[18] + .45 ? 'forearm' : 'elbow') : t > A[11] - .2 && t < B[15] ? 'forearm' : 'palm';
+  tool(aL, tl); tool(aR, 'palm');
+  FS.v = t > A[13] && t < B[15] ? .45 + .25 * Math.sin((t - A[13]) * 2.4) : .55 + .06 * Math.sin(t * 5);
+  ringPulse(aL, on > .5 ? FS.v : 0); ringPulse(aR, on > .5 ? .5 : 0);
+  if (on > .5 && t > A[11] && t < B[15]) PM.add(pL, FS.v); PM.fade(.004);
+  CL.set(win(t, A[7] - .2, B[8] + .2, .3), {t, jitter: .002}); WM.set(win(t, A[9] - .2, B[9] + .4, .3) + win(t, A[31], B[33] + .3, .3));
+  fs.update(t); fs.mesh.visible = t > A[11] - .2 && t < B[15] + .3; fs.mesh.position.copy(pL).add(V(.05, .4, .3)); fs.mesh.rotation.set(-.2, 0, 0);
+  SD.u = sm(A[22], B[24], t); sd.update(t); sd.mesh.visible = t > A[21] && t < B[24] + .3; sd.mesh.position.copy(BED).add(V(0, .75, .2)); sd.mesh.rotation.set(-.2, 0, 0);
+  AP.level = t < A[29] ? .75 : lerp(.75, .35, sm(A[29] + .3, B[29], t)); ap.update(t);
+  const P = S(phone, 'screen');
+  // ---- camera ----
+  const EYE = [[BED.x + 1.2, 1.55, BED.z + 2.3], [BED.x, .85, BED.z]];
+  const WIDE = [[BED.x + .9, 2.0, BED.z + 2.9], [BED.x, .85, BED.z]];
+  const SCAN = [[BED.x + .8, 1.9, BED.z + 1.9], [BED.x, .8, BED.z]];
+  const MODEL = [[BED.x + .7, 1.7, BED.z + 1.8], [BED.x, .8, BED.z]];
+  const PRESS = [[pL.x - 1.0, pL.y + .6, pL.z + .85], [pL.x, pL.y + .22, pL.z + .1]];
+  const TOOL = [[pL.x - .7, pL.y + .35, pL.z + .7], [pL.x, pL.y + .1, pL.z]];
+  const STEADY = [[BED.x + .35, 1.5, BED.z + 1.75], [BED.x + .06, 1.35, BED.z + .2]];
+  const PH = [[P.x + .14, P.y + .12, P.z + .5], [P.x, P.y + .02, P.z]];
+  const KF = [k(0, EYE), k(2.3, WIDE), k(A[5] + .2, WIDE), k(A[7] + .2, SCAN), k(A[9] + .2, MODEL), k(B[9], MODEL), k(A[10] + .3, PRESS), k(B[15], PRESS),
+    k(A[16] + .2, TOOL), k(B[18], TOOL), k(A[19] + .2, WIDE), k(A[21] + .3, STEADY), k(B[24], STEADY), k(A[25] + .2, EYE), k(B[27], WIDE),
+    k(A[28] + .3, PH), k(B[30], PH), k(A[31] + .3, MODEL), k(B[33], SCAN), k(A[34] + .2, WIDE), k(END, EYE)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: 46, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(S(room, 'camSpot0'), 'חיישני עומק', A[7], B[8] + .2, 170, 240);
+    tag(S(aL, 'forceRing'), 'חיישן כוח', A[12], B[12] + .3, -160, -240);
+    const lab = {palm: 'כף יד', forearm: 'אמה', elbow: 'מרפק'}[tl];
+    tag(S(aL, 'tcp'), lab, A[16] + .3, B[18] + .2, 160, -250);
+  }};
+});
+st.ready();
+</script></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP044-humanwash — Japan's 'washing machine for humans' (Expo 2025 Osaka). pro-v3 studio cool, NEW set: buildings/expoStage44 + robots/washPod44 (our own pod, media kit).
+// Ziv 9.12: hook 1 line, SCREEN TEXT "מתעצלים להיכנס למקלחת?". Keyword CTA 'מקלחת' spoken last (end-card button = keyword). No Biti on screen. Call it 'מכונה', not robot.
+// Phrases: 0-1 hook | 2 how | 3-6 sit in the clear capsule, half-full warm water | 7-11 jets + micro-bubbles, no sponge/hands | 12-15 drying, ~15 min per the company
+//          16-19 TWIST pulse → comfort + temperature | 20-22 AI calm/stressed → calming images | 23-26 1970 bath, never sold | 27-28 Expo 2025 | 29-30 keyword
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {canopy, water, bubbles, jets, dryAir, drawPulse, drawMood, drawCalm, drawTimer, drawSign} from '/engine/props/fx-ep044.js';
+const st = await studio({look: 'hero', episode: 44, fog: .001, outro: 'card', outroAt: 29,
+  hook: ['מתעצלים להיכנס', '<span class="pill">למקלחת?</span>'], hookEnd: 3.2,
+  keys: ['כביסה.', 'אדם.', 'שקופה,', 'חמים.', 'בועות', 'ידיים.', 'הייבוש.', 'שעה.', 'המעניין:', 'הדופק.', 'לחוצים', 'מרגיעות.', '1970,', 'למכירה.', 'באוסקה,', 'מקלחת,'],
+  scenes: (A, B, E) => [0, E]});
+const {scene, A, B, END} = st;
+document.getElementById('fbtn').textContent = 'כתבו "מקלחת"';
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const hall = await M('buildings/expoStage44'); hall.updateMatrixWorld(true);
+const pod = await M('robots/washPod44'); pod.position.copy(S(hall, 'podSpot')); pod.rotation.y = -.35;
+const retro = await M('everyday/retroBath44'); retro.position.copy(S(hall, 'retroSpot')); retro.rotation.y = .4;
+const man = await M('people/mannequin-sit'); scene.updateMatrixWorld(true); man.position.copy(S(pod, 'seatSpot')); man.rotation.y = pod.rotation.y;
+const crowd = []; for (let i = 0; i < 4; i++) { const p = await M('people/mannequin-walk'); p.position.copy(S(hall, 'crowdSpot' + i)); p.rotation.y = Math.PI + (i - 1.5) * .15; crowd.push(p); }
+// arms down on the armrests so nothing pokes through the glass (media tip)
+for (const s of ['L', 'R']) { const sh = man.getObjectByName('shoulder' + s); if (sh) sh.rotation.x = .25; const el = man.getObjectByName('elbow' + s); if (el) el.rotation.x = -.9; }
+scene.updateMatrixWorld(true);
+const WA = water(scene, pod), BU = bubbles(scene, pod), JE = jets(scene, pod), DA = dryAir(scene, pod);
+const sign = st.screen(hall.getObjectByName('signScreen'), (c, t, W, H) => drawSign(c, t, W, H));
+const inner = st.screen(pod.getObjectByName('innerScreen'), (c, t, W, H) => drawCalm(c, t, W, H));
+const scr = (wh, fn) => { const s = st.screen(wh, fn, {light: .5}); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const PU = {bpm: 76}, pu = scr([.42, .24], (c, t, W, H) => drawPulse(c, t, W, H, PU));
+const MO = {v: .7}, mo = scr([.42, .26], (c, t, W, H) => drawMood(c, t, W, H, MO));
+const TI = {k: 0}, ti = scr([.4, .4], (c, t, W, H) => drawTimer(c, t, W, H, TI));
+for (let i = 0; i < 3; i++) { const L = new THREE.SpotLight(0xffe6c8, 30, 14, .45, .5, 1.3); L.position.copy(S(hall, 'stageSpot' + i)); L.target.position.copy(pod.position); L.castShadow = i === 1; scene.add(L, L.target); }
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [], people: [man, ...crowd], focus: V(0, 1, 0), exposure: .5});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  // hook: already washing; explainer restarts the cycle: open → sit → close → fill
+  const inHook = t < B[1] + .2;
+  const open = inHook ? 0 : (1 - sm(A[4], B[4], t)) * (t < A[23] ? 1 : 0) + (t > A[23] ? 1 : 0);
+  canopy(pod, open); man.visible = inHook || (t > A[3] + .3 && t < A[23]);
+  const fill = inHook ? 1 : sm(A[5], B[6], t) * (1 - sm(A[12], A[13], t));
+  const top = S(pod, 'waterTop').y;
+  WA.set(fill, t); BU.set(inHook ? 1 : win(t, A[7] - .2, B[11] + .2, .3), t, top - .02); JE.set(inHook ? .8 : win(t, A[7] - .2, B[9] + .2, .3), t); DA.set(win(t, A[13] - .2, B[15] + .3, .3), t);
+  sign.update(t); inner.update(t);
+  const P = pod.position, R = retro.position;
+  PU.bpm = 76; pu.update(t); pu.mesh.visible = t > A[17] - .2 && t < B[19] + .3; pu.mesh.position.copy(P).add(V(-.3, 1.35, 1.2));
+  MO.v = .75 - .5 * sm(A[21], B[22], t); mo.update(t); mo.mesh.visible = t > A[20] - .2 && t < B[22] + .3; mo.mesh.position.copy(P).add(V(.3, 1.35, 1.2));
+  TI.k = sm(A[12], B[15], t); ti.update(t); ti.mesh.visible = t > A[14] - .4 && t < B[15] + .3; ti.mesh.position.copy(P).add(V(.05, 1.95, .35));
+  [pu, mo, ti].forEach(s => s.mesh.rotation.y = -.2);
+  // ---- camera ----
+  const EYE = [[P.x + 1.8, 1.7, P.z + 3.6], [P.x, 1.0, P.z]];
+  const WIDE = [[P.x + 2.8, 2.1, P.z + 4.6], [P.x, 1.4, P.z - .5]];
+  const SIT = [[P.x + 1.5, 1.5, P.z + 3.0], [P.x, .95, P.z]];
+  const LOW = [[P.x - 1.2, .95, P.z + 2.5], [P.x, .75, P.z]];
+  const FRONT = [[P.x + .2, 1.45, P.z + 3.7], [P.x, 1.1, P.z]];
+  const TOP = [[P.x + .8, 1.85, P.z + 3.7], [P.x + .05, 1.45, P.z]];
+  const RET = [[R.x + 1.9, 1.7, R.z + 3.3], [R.x, .9, R.z]];
+  const SIGN = S(hall, 'signScreen'); const SG = [[SIGN.x + .8, SIGN.y - .6, SIGN.z + 7.0], [SIGN.x, SIGN.y - .5, SIGN.z]];
+  const KF = [k(0, EYE), k(2.2, SIT), k(A[2] + .1, WIDE), k(A[3] + .4, SIT), k(A[5] + .3, EYE), k(A[7] + .3, LOW), k(B[11], SIT), k(A[12] + .3, TOP), k(B[15], TOP),
+    k(A[16] + .2, WIDE), k(A[17] + .4, FRONT), k(B[19], FRONT), k(A[20] + .3, FRONT), k(A[22] + .1, SIT), k(B[22], SIT), k(A[23] + .3, WIDE), k(A[24] + .3, RET), k(B[26], RET),
+    k(A[27] + .3, SG), k(B[28], WIDE), k(END, EYE)];
+  const [cp, ct] = camPath(t, KF);
+  PL.update(t, ct);
+  return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(S(pod, 'bubbleSpot'), 'בועות זעירות', A[7] + .2, B[9] + .2, 170, -220);
+    tag(S(pod, 'pulseR'), 'חיישן דופק', A[17] + .3, B[18] + .2, -160, -260);
+    tag(R.clone().add(V(0, .8, 0)), '1970', A[24], B[26] + .2, 150, -240);
+  }};
+});
+st.ready();
+</script></body></html>
