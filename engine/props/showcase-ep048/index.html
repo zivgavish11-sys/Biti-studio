@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 26 — ep048-blooddraw kit check (pro-v3 REAL look; clinic daylight from the left window + exam lamp, cool-clean, real shadows):
+// t 1 = clinic 3/4: patient seated, arm in the machine, staff beside · t 2 = inner elbow: near-infrared sheet sweeps, the vein turns dark + 'אינפרה אדום' card · t 3 = x-ray skin, probe down, 'אולטרסאונד · עומק' card
+// t 4 = Doppler chevrons (vein light blue / artery red) + 'וריד ✓ · עורק' card · t 5 = needle in, cuff squeezes, tubes fill, screen 'ממלאת' · t 6 = 'זזתם · הבדיקה נעצרה' — needle pulls back
+// t 7 = trial card (94.5% · כשנמצא וריד מתאים) + '2026 · אישור בארצות הברית · איש צוות מפעיל ומשגיח'
+// Render: python3 tools/render.py frames engine/props/showcase-ep048 1.5,2.5,3.5,4.5,5.5,6.5,7.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {seatPatient, skinX, veinShow, nirSweep, probe, needle, detach, cuff, tubes, flow, drawStatus, drawNIR, drawUS, drawDoppler, drawTrial, drawFDA} from '/engine/props/fx-ep048.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/drawClinic48'); room.updateMatrixWorld(true);
+const dev = await M('robots/veinBot48'); dev.position.copy(S(room, 'deviceSpot'));
+const arm = await M('people/patientArm48');
+const pat = await M('people/mannequin-sit'); seatPatient(pat, dev, arm);
+const staff = await M('people/mannequin-walk'); staff.position.copy(S(room, 'staffSpot')); staff.rotation.y = -Math.PI * .7;
+scene.updateMatrixWorld(true);
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const SS = {state: 'ready'}, scr = st.screen(dev.getObjectByName('screen'), (c, t, W, H) => drawStatus(c, t, W, H, SS), {light: .4});
+st.screen(room.getObjectByName('monScreen'), (c, t, W, H) => { c.fillStyle = '#1d2530'; c.fillRect(0, 0, W, H); c.fillStyle = '#33415a'; for (let i = 0; i < 5; i++) c.fillRect(W * .08, H * (.15 + i * .15), W * (.6 - (i % 2) * .2), H * .06); });
+const NI = {u: 0}, ni = cardOn(.3, .19, (c, t, W, H) => drawNIR(c, t, W, H, NI));
+const US = {k: 0}, us = cardOn(.26, .2, (c, t, W, H) => drawUS(c, t, W, H, US));
+const DP = {k: 0}, dp = cardOn(.26, .18, (c, t, W, H) => drawDoppler(c, t, W, H, DP));
+const TR = {k: 0}, tr = cardOn(.5, .32, (c, t, W, H) => drawTrial(c, t, W, H, TR));
+const FD = {k: 0}, fd = cardOn(.6, .2, (c, t, W, H) => drawFDA(c, t, W, H, FD));
+const sweep = nirSweep(scene, dev, arm), fl = flow(scene, arm);
+const win = new THREE.SpotLight(0xeef4ff, 14, 8, .8, .7, 1.2); win.position.copy(S(room, 'windowSpot')).add(V(-.4, .5, 0)); win.target.position.copy(S(dev, 'creaseSpot')); win.castShadow = true; win.shadow.bias = -.0004; win.shadow.normalBias = .04; win.shadow.mapSize.set(2048, 2048); scene.add(win, win.target);
+const ex = new THREE.SpotLight(0xfff3e0, 8, 3, .6, .6, 1.4); ex.position.copy(S(room, 'lampSpot')); ex.target.position.copy(S(dev, 'creaseSpot')); scene.add(ex, ex.target);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [pat, staff], focus: V(.5, .9, 0), exposure: .3, env: .35, fill: .25});
+st.frame(t => {
+  const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1, C = S(dev, 'creaseSpot');
+  SS.state = ['ready', 'ready', 'scan', 'scan', 'scan', 'fill', 'stop', 'done'][sh]; scr.update(t);
+  sweep.set(sh === 2 ? f : 1, sh === 2 ? 1 : 0); veinShow(arm, sh >= 2 && sh <= 5 ? 1 : 0); skinX(arm, sh === 3 || sh === 4 ? ease(f * 3) : 0); veinShow(arm, sh === 4 ? 1 : 0, 'artery');
+  probe(dev, sh === 3 || sh === 4 ? ease(f * 3) : 0); fl.set(sh === 4 ? 1 : 0, t);
+  cuff(dev, sh === 5 ? ease(f * 3) : 0); if (sh === 6) { needle(dev, 1); detach(dev, ease(f * 2)); } else { dev.getObjectByName('needleCarriage').rotation.z = .35; needle(dev, sh === 5 ? ease(f * 2.5) : sh === 7 ? 0 : 0); }
+  tubes(dev, sh === 5 ? [clamp((f - .4) * 2.5), clamp((f - .7) * 3.5), 0] : sh === 7 ? [1, 1, 1] : 0);
+  NI.u = sh === 2 ? f : 0; ni.update(t); ni.mesh.visible = sh === 2; ni.mesh.position.copy(C).add(V(-.1, .38, .25)); ni.mesh.lookAt(C.clone().add(V(.1, .55, 1.1)));
+  US.k = sh === 3 ? ease(f * 2 - .4) : 0; us.update(t); us.mesh.visible = sh === 3; us.mesh.position.copy(C).add(V(-.12, .34, .22)); us.mesh.lookAt(C.clone().add(V(.25, .6, 1.0)));
+  DP.k = sh === 4 ? ease(f * 2) : 0; dp.update(t); dp.mesh.visible = sh === 4; dp.mesh.position.copy(C).add(V(-.12, .34, .22)); dp.mesh.lookAt(C.clone().add(V(.25, .6, 1.0)));
+  TR.k = sh === 7 ? ease(f * 1.5) : 0; tr.update(t); tr.mesh.visible = sh === 7; tr.mesh.position.copy(C).add(V(-.35, .85, .2)); tr.mesh.lookAt(C.clone().add(V(.6, 1.0, 2.0)));
+  FD.k = sh === 7 ? ease(f * 2 - .8) : 0; fd.update(t); fd.mesh.visible = sh === 7; fd.mesh.position.copy(C).add(V(.35, .62, .3)); fd.mesh.lookAt(C.clone().add(V(.6, 1.0, 2.0)));
+  const v = [null,
+    [[1.9, 1.55, 2.3], [.2, .8, 0]],
+    [[C.x + .1, C.y + .55, C.z + 1.1], [C.x - .02, C.y + .12, C.z]],
+    [[C.x + .25, C.y + .5, C.z + .95], [C.x, C.y + .14, C.z]],
+    [[C.x + .25, C.y + .5, C.z + .95], [C.x, C.y + .14, C.z]],
+    [[C.x + .5, C.y + .35, C.z + .75], [C.x + .08, C.y + .1, C.z - .05]],
+    [[C.x + .45, C.y + .4, C.z + .8], [C.x + .08, C.y + .12, C.z]],
+    [[C.x + .6, C.y + 1.0, C.z + 2.0], [C.x - .05, C.y + .45, C.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 || sh === 7 ? 50 : 40};
+});
+function clamp(x) { return Math.max(0, Math.min(1, x)); }
+function ease(x) { x = clamp(x); return x * x * (3 - 2 * x); }
+st.ready();
+</script></body></html>
