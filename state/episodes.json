@@ -1,5 +1,5 @@
 {
- "next_episode": 42,
+ "next_episode": 43,
  "episodes": [
   {
    "n": 1,
@@ -573,6 +573,26 @@
     "keyword": "רדאר"
    },
    "posted": "scheduled Buffer 2026-12-12 18:00 Israel IG 6b1a7873ededef7c06f206cd / FB 6b1a7874f8bdb4a1b1c91d15 / TikTok 6b1a787565cd15da0356d004 (Ziv pre-approved 10.12). 52.2 s, QA pass (glare fixed, re-render 0–4 s). Send line test 4/4 + tag line (Ziv). DM: Walla link + note in hooks.md."
+  },
+  {
+   "n": 42,
+   "slug": "ep042-elliq",
+   "title": "רובוט שמדבר עם סבתא יכול לעזור לבדידות?",
+   "date": "2026-12-13",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "practical",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "follow",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": null
+   },
+   "posted": "scheduled Buffer 2026-12-13 18:00 Israel IG 6b1a8aed7c00e1e2095266db / FB 6b1a8aeeaa3309b93bf28c8e / TikTok 6b1a8aef188e09a40a21e3d0 (Ziv pre-approved 10.12). 50.9 s, QA pass. Tag line (proposed, Ziv not yet answered)."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
