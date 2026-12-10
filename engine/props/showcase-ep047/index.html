@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-10 run 26 — ep047-pills kit check (pro-v3 REAL look; dusk kitchen: warm pendant + under-cabinet light, cool dusk outside):
+// t 1 = kitchen 3/4: grandma at the counter, the pill box, 10 bottles on the table · t 2 = bottle pile close + 'קל מאוד להתבלבל' week card · t 3 = box front: ring blinks, screen 'הגיע הזמן · לחצו', clock 20:00
+// t 4 = x-ray: carousel turns, pills drop down the chute into the cup, button pressed · t 5 = loading: lid open, pills poured + 'עד 10 תרופות · עד 3 חודשים' · t 6 = far away: office at night, phone 'המנה של 20:00 לא נלקחה'
+// t 7 = lock code + 'הכדורים עומדים להיגמר' cards by the box
+// Render: python3 tools/render.py frames engine/props/showcase-ep047 1.5,2.5,3.5,4.5,5.5,6.5,7.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {xray, lid, doseLight, press, spin, levels, pillDrop, pour, bottlePile, drawClock, drawWeek, drawDose, drawAlert, drawLock, drawLow, drawFill} from '/engine/props/fx-ep047.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const kit = await M('buildings/grandKitchen47'); kit.updateMatrixWorld(true);
+const desk = await M('buildings/cityDesk47'); desk.position.set(7, 0, 0); desk.updateMatrixWorld(true);
+const box = await M('robots/pillBox47'); box.position.copy(S(kit, 'boxSpot'));
+const elder = await M('people/mannequin-elder'); elder.position.copy(S(kit, 'elderSpot')); elder.rotation.y = Math.PI;
+const kidP = await M('people/mannequin-sit'); kidP.position.copy(S(desk, 'personSpot')); kidP.rotation.y = Math.PI;
+const phone = await M('pro/smartphone'); phone.position.copy(S(desk, 'phoneSpot')); phone.rotation.set(-Math.PI / 2 + .25, .3, 0);
+const bot0 = (await st.model('everyday/pillBottle47')).object; const bottles = bottlePile(S(kit, 'pileSpot')).map(b => { const o = bot0.clone(true); o.position.copy(b.p); o.rotation.set(b.tip ? Math.PI / 2 : 0, b.ry, 0); scene.add(o); return o; });
+const hb = bot0.clone(true); scene.add(hb);
+scene.updateMatrixWorld(true);
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+st.screen(kit.getObjectByName('clockFace'), (c, t, W, H) => drawClock(c, t, W, H, {h: 20, m: 0}));
+const DS = {state: 'wait'}, scr = st.screen(box.getObjectByName('screen'), (c, t, W, H) => drawDose(c, t, W, H, DS), {light: .4});
+const AL = {k: 0}, ph = st.screen(phone.getObjectByName('screen'), (c, t, W, H) => drawAlert(c, t, W, H, AL), {light: .4});
+st.screen(desk.getObjectByName('monScreen'), (c, t, W, H) => { c.fillStyle = '#1d2530'; c.fillRect(0, 0, W, H); c.fillStyle = '#33415a'; for (let i = 0; i < 6; i++) c.fillRect(W * .08, H * (.15 + i * .12), W * (.5 + (i % 3) * .1), H * .05); });
+const WK = {k: 0}, wk = cardOn(.5, .32, (c, t, W, H) => drawWeek(c, t, W, H, WK));
+const FL = {k: 0}, fl = cardOn(.36, .22, (c, t, W, H) => drawFill(c, t, W, H, FL));
+const LK = {k: 0}, lk = cardOn(.22, .3, (c, t, W, H) => drawLock(c, t, W, H, LK));
+const LW = {k: 0}, lw = cardOn(.22, .3, (c, t, W, H) => drawLow(c, t, W, H, LW));
+levels(box, [.8, .6, .9, .7, .5, .85, .65, .75, .55, .9]);
+box.updateMatrixWorld(true); const TOP = S(box, 'chuteTop').add(V(0, .17, 0));
+const drop = pillDrop(scene, box), pr = pour(scene, TOP.clone().add(V(.04, .1, .02)), TOP.clone().add(V(0, -.04, 0)));
+const pend = new THREE.PointLight(0xffd2a0, 2.4, 4.5, 1.6); pend.position.copy(S(kit, 'pendantSpot')); pend.castShadow = true; pend.shadow.bias = -.0005; pend.shadow.normalBias = .03; scene.add(pend);
+const under = new THREE.SpotLight(0xffe2bd, 6, 2.2, 1.1, .8, 1.5); under.position.copy(S(kit, 'underSpot')); under.target.position.copy(S(kit, 'boxSpot')).add(V(0, 0, .15)); scene.add(under, under.target);
+const ringL = new THREE.PointLight(0x8ea6ff, 0, .8, 2); scene.add(ringL);
+const dl = new THREE.PointLight(0xffc98a, 2.2, 3.5, 1.6); dl.position.copy(S(desk, 'lampSpot')); scene.add(dl);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [elder, kidP], focus: V(0, 1, 0), exposure: .55});
+st.frame(t => {
+  const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  const B = S(box, 'button');
+  DS.state = sh === 3 ? 'now' : sh === 4 ? (f > .5 ? 'done' : 'now') : sh === 7 ? 'lock' : 'wait'; scr.update(t);
+  ringL.position.copy(B).add(V(0, 0, .06)); ringL.intensity = .6 * doseLight(box, t, sh === 3 || (sh === 4 && f < .5) ? 1 : 0);
+  press(box, sh === 4 ? Math.min(1, f * 6) * (f < .3 ? 1 : 0) : 0); xray(box, sh === 4 ? ease(f * 3) : 0); spin(box, sh === 4 ? Math.floor(f * 4) * 2 : 0, .15); drop.set(sh === 4 ? Math.max(0, f - .15) / .85 : 0);
+  lid(box, sh === 5 ? ease(f * 3) : 0); hb.visible = sh === 5; hb.position.copy(TOP).add(V(.1, .1, .02)); hb.rotation.set(0, 0, 2.2);
+  pr.set(sh === 5 ? Math.max(0, f - .3) / .7 : 0);
+  WK.k = sh === 2 ? ease(f * 1.5) : 0; wk.update(t); wk.mesh.visible = sh === 2; const P0 = S(kit, 'pileSpot'); wk.mesh.position.copy(P0).add(V(-.08, .3, -.15)); wk.mesh.lookAt(P0.clone().add(V(.5, .7, 1.2)));
+  FL.k = sh === 5 ? ease(f * 1.4) : 0; fl.update(t); fl.mesh.visible = sh === 5; fl.mesh.position.copy(B).add(V(-.3, .2, .05)); fl.mesh.lookAt(B.clone().add(V(.25, .35, 1.1)));
+  AL.k = sh === 6 ? ease((f - .2) * 2) : 0; ph.update(t);
+  LK.k = sh === 7 ? ease(f * 2) : 0; lk.update(t); LW.k = sh === 7 ? ease(f * 1.5 - .3) : 0; lw.update(t); lk.mesh.visible = lw.mesh.visible = sh === 7;
+  lk.mesh.position.copy(B).add(V(-.24, .12, .05)); lw.mesh.position.copy(B).add(V(.24, .12, .05)); [lk, lw].forEach(o => o.mesh.lookAt(B.clone().add(V(0, .3, 1.2))));
+  const PH = S(phone, 'screen');
+  const v = [null,
+    [[1.5, 1.55, 2.0], [-.2, .95, -.6]],
+    [[P0.x + .5, 1.25, P0.z + .95], [P0.x, .95, P0.z - .05]],
+    [[B.x + .18, B.y + .12, B.z + .7], [B.x, B.y + .02, B.z]],
+    [[B.x + .45, B.y + .22, B.z + .65], [B.x, B.y - .02, B.z - .05]],
+    [[B.x + .3, B.y + .35, B.z + .85], [B.x - .05, B.y + .08, B.z]],
+    [[PH.x + .12, PH.y + .32, PH.z + .18], [PH.x, PH.y, PH.z]],
+    [[B.x + .15, B.y + .2, B.z + .95], [B.x, B.y + .07, B.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 40};
+});
+function ease(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+st.ready();
+</script></body></html>
