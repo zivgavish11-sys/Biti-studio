@@ -132,3 +132,5 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-10 (boss, Ziv): keyword CTA ('כתבו <מילה> ונשלח לכם...') only on reels where the reels agent thinks it fits; it proposes, Ziv decides per reel; delivery tool agreed on the first one. docs/agents/video.md + inbox/video.
 - 2026-12-10 (boss, Ziv): tag line ('תייגו מישהו ש...') only on reels where it fits, reels agent proposes; from ep042 so it doesn't mix with the send-line test ep038–041. docs/agents/video.md + inbox/video.
 - 2026-12-10 (boss): Instagram reconnected in Metricool by Ziv; data check at next weekly run.
+
+- 2026-12-10 (Ziv, video chat): ep041 caption gets a tag line in addition to the send line (tag rule otherwise from ep042). Analytics: ep041 mixes send+tag.

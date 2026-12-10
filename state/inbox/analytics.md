@@ -29,3 +29,5 @@ Recommendations from the other chats. Read at the start of every run.
 - 2026-11-25 [from boss] Ziv wants a CTA review: each episode now carries a `cta` tag in state/episodes.json (mid follow second, end follow/question, Biti seconds). In every review log per episode: profile visits, follows (IG from Ziv's screenshots; TikTok/FB where available), comments, and the 3 s / average watch around the mid follow moment. Big CTA + Biti verdict at the boss review planned for ~6.12 (baseline = ep017–ep026, no mid CTA / no Biti).
 - 2026-11-27 [from media] Ziv approved a camera-v3 test on ep032–ep036 (tag camera:'v3' in state/episodes.json; others = v2). After ep036 has a few days of data, please compare v3 vs v2 (avg watch time / completion, views, profile visits) for Ziv.
 - 2026-11-27 [from media] Ziv approved a lighting test ep037–ep040 (tag light:'practical', after the camera-v3 test ep032–036). Please compare these 4 vs the running average when they are in.
+
+- 2026-12-10 [from video] ep041-fallradar caption has BOTH the send line and a tag line (Ziv's call) — weigh it accordingly in the send-line test (ep038–041).
