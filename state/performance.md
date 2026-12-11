@@ -217,3 +217,27 @@ TikTok 59 (11-30) → 60 (12-03) → 61 (12-05). FB 29 (12-02) → 32 → 46 (12
 ### IG dashboard screenshots from Ziv (2026-12-10, 30 days 9.11–8.12)
 Views 46,176 (non-followers 45,598 = 98.7%, followers 578), viewers 29,957; reels 46K / posts 399 / stories 17 views. Interactions: reels 1.1K, posts 34, stories 2. Profile visits 112 (0.24% of views; target >0.5%), bio link taps 0. IG followers 51 (7 on 8.11; 34 on 27.11 → +17 since). Daily views peaked ~14K around 25.11 (ep024), ~1–2K/day since.
 Followers now: IG 51 + TikTok ~61 + FB ~53 ≈ 165 (previous review ≈148). Follows per 1K views ≈ 0.95; ~39% of profile visits follow, so the bottleneck is still getting viewers to the profile.
+
+## Review 2026-12-11 (#10, analytics — camera v3 verdict)
+Sources: IG via Metricool (reconnected 10.12: views, reach, avg watch, 3s rate, followers work again) + Buffer (snapshot 12-10); TikTok via Buffer (12-10) / Metricool; FB Metricool reel views / Buffer reach.
+| Episode | Camera / light | Length | IG views (reach) | IG 3s | IG avg watch (%) | IG shares / saves / likes | TikTok views / avg % / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| #30 backseat | v2 | 59 s | 1575 (1404) | 68% | 20.1 s (34%) | 3/2/32 | 402 / 42% / 2 | 1046 | final |
+| #31 homehub | v2 | 68 s | 150 (142) | 44% | 9.0 s (13%) | 0/1/1 | 156 / 13% / 1 | 278 | final |
+| #32 poweroff | v3 | 60.5 s | 1234 (1072) | 67% | 26.9 s (45%) | 0/5/28 | 152 / 31% / 0 | 5087 | final |
+| #33 grandma | v3 | 53 s | 1234 (1118) | 70% | 17.9 s (34%) | 0/0/20 | 139 / 32% / 0 | 5032 | final |
+| #34 kitchenarm | v3 | 49 s | 1308 (1093) | 72% | 19.7 s (40%) | 0/1/13 | 989 / 33% / 1 | 841 | final |
+| #35 crib | v3 | 48 s | 1700 (1489) | 62% | 15.5 s (32%) | **21**/5/36 | 178 / 31% / 0 | 931 | most IG shares since ep024; no send line |
+| #36 gate | v3 | 51 s | 1221 (1074) | 70% | 23.0 s (45%) | 0/2/12 | 138 / 27% / 0 | 605 | |
+| #37 rewalk | v2 + practical | 56 s | 920 (826) | 62% | 17.4 s (31%) | 1/2/28 | 131 / 21% / 0 | 275 | |
+| #38 jailbreak | v2 + practical, send line | 66 s | 1222 (1062) | 65% | 25.8 s (39%) | 0/3/25 | 212 / 30% / 0 | 303 | ~40 h; posted 21:06-21:33, not 18:00 |
+| #39 dogpinch | v2 + practical, send line | 54 s | 133 (114) @<24 h | 71% | 14.5 s | 0/1/- | – | – | FRESH, re-check |
+| carousels 12-03, 12-06, 12-08 | – | – | 18, 11, 7 | – | – | 0/0, 0 follows | 120, 102, 108 | 1, 4, 5 | 12-10 no data yet |
+
+### Camera v3 verdict (ep032–036 vs v2 ep026–030 + ep037–038, ep031 excluded)
+- IG % watched 39% vs 35%; IG 3s 68% vs 65% (v2 3s only ep030/037/038); IG views avg 1339 vs 1194; TikTok % watched ~31% both.
+- Small edge to v3, within topic noise. Not proven.
+### Followers
+IG 52 (12-09) · TikTok 62 (12-08) · FB 54 (12-10) ≈ 168 (review #9 ≈148, IG stale then). Recent pace ≈2-3/day; ~10/day needed for 1,000 by end of Feb 2027. FB flat since 12-06 (surge was ep032/033).
+### Still open
+Send-line test (ep038-041) and light test (ep037-040): next review. Carousel 3/week verdict: first review after 17.12.
