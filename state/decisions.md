@@ -135,3 +135,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 
 - 2026-12-10 (Ziv, video chat): ep041 caption gets a tag line in addition to the send line (tag rule otherwise from ep042). Analytics: ep041 mixes send+tag.
 - 2026-12-10 (boss, Ziv): approved keyword CTA is spoken at the end of the video + in the caption; tag line caption-only. docs/agents/video.md.
+- 2026-12-12 (Ziv, video chat): flickering stripes in ep040/ep041 — must never happen again. Cause: z-fighting of the proLook studio cyclorama with the set floor. Fix in engine/lib/look-pro.js + qa.py stripe check (FAIL); ep042–045 re-rendered and replaced in Buffer. Rule in docs/agents/video.md (visual rules).

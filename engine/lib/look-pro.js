@@ -63,6 +63,12 @@ export async function proLook(st, {mode = 'outdoor', preset = 'warm', robots = [
   if (mode === 'studio') {
     const L = LOOK.setup({renderer, scene, cam, composer, preset, W: 1080, H: 1920});
     if (focus) L.focus(focus);
+    // Ziv 2026-12-12 (flickering stripes in ep040–045): the studio cyclorama sits at y=0 exactly like the set's own floor → z-fighting
+    // (horizontal stripes that flicker as the camera moves). When the scene brings its own floor, drop the cyclorama below it.
+    if (L.cyc) { scene.updateMatrixWorld(true); let low = null; const bb = new THREE.Box3();
+      scene.traverse(m => { if (!m.isMesh || m === L.cyc || !m.visible) return; bb.setFromObject(m); const s = bb.getSize(new THREE.Vector3());
+        if (Math.abs(bb.max.y) < .05 && s.x * s.z > 1) low = Math.min(low ?? 0, bb.min.y); });
+      if (low !== null) L.cyc.position.y = Math.min(-.06, low - .03); }
     return {L, update(t, f) { if (f) L.focus(f); }};
   }
   if (mode === 'night') return nightMode(st, {exposure, vig, env, fill, sunI, focus});   // media 2026-11-25 (ep024 night highway)

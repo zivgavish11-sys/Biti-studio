@@ -99,6 +99,22 @@ def main():
         if cols > worst: worst, worst_t = cols, t
     check("no lens blocker", worst < 0.3, f"max dark columns {worst*100:.0f}% at {worst_t:.1f}s (<30%)")
 
+    # flicker stripes (Ziv 2026-12-12, ep040–045): z-fighting of two floors at the same height = thin bright horizontal lines on a dark
+    # surface that flicker as the camera moves. Full-res scan of every frame; > 400 striped pixels in a frame = a visible stripe block.
+    W0, H0 = 1080, 1920
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", v, "-vf", f"scale={W0}:{H0},format=gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
+    sf = []; i = 0
+    while True:
+        b = p.stdout.read(W0 * H0)
+        if len(b) < W0 * H0: break
+        g = np.frombuffer(b, np.uint8).astype(np.int16).reshape(H0, W0)
+        c, up, dn = g[1:-1], g[:-2], g[2:]
+        r = (c - up > 20) & (c - dn > 20) & (up < 40) & (dn < 40)
+        if int((r[:, 1:-1] & r[:, :-2] & r[:, 2:]).sum()) > 400: sf.append(i / 30)
+        i += 1
+    p.wait()
+    check("no flicker stripes", len(sf) <= 3, f"{len(sf)} striped frames" + (f" (first at {', '.join(f'{x:.1f}' for x in sf[:6])}s)" if sf else ""))
+
     # audio
     if not au:
         check("audio", False, "no audio stream")
