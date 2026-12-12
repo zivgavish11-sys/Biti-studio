@@ -57,3 +57,4 @@
 - Run 26 (2026-12-10): buildings/therapyRoom46, buildings/homeNook46, robots/screenBuddy46 (kit-ep046.js) — in-house (Media pro), original designs (the table robot is not a QTrobot replica: egg body, chest band, cam bar), no logos, CC0.
 - Run 26 (2026-12-10): buildings/grandKitchen47, buildings/cityDesk47, robots/pillBox47, everyday/pillBottle47 (kit-ep047.js) — in-house (Media pro), original designs (the pill box is not a copy of any dispenser product), no logos, CC0.
 - Run 26 (2026-12-10): buildings/drawClinic48, robots/veinBot48, people/patientArm48 (kit-ep048.js) — in-house (Media pro), original designs (the blood-draw machine is not a copy of any product), no logos, CC0.
+- Run 27 (2026-12-12): everyday/laundryBasketFull, everyday/towelHeld, everyday/towelStack (kit-news27.js) + home-humanoid pose set engine/props/poses-soft.js — in-house (Media pro), original designs, no logos, CC0.

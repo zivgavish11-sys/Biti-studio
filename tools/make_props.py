@@ -31,7 +31,7 @@ import {KIT029} from '/engine/props/kit-ep029.js';
 import {KIT030} from '/engine/props/kit-ep030.js';
 import {KITFAB} from '/engine/props/kit-fab.js';
 const EXTRA = {};
-for (const f of ['kit-news24.js','kit-ep032.js','kit-ep033.js','kit-ep034.js','kit-ep035.js','kit-ep036.js','kit-ep037.js','kit-ep038.js','kit-ep039.js','kit-ep040.js','kit-ep041.js','kit-ep042.js','kit-ep043.js','kit-ep044.js','kit-ep045.js','kit-ep046.js','kit-ep047.js','kit-ep048.js']) { try { const m = await import('/engine/props/' + f); Object.assign(EXTRA, m.KITX || {}); } catch (e) { console.log('skip ' + f + ': ' + e.message); } }
+for (const f of ['kit-news24.js','kit-ep032.js','kit-ep033.js','kit-ep034.js','kit-ep035.js','kit-ep036.js','kit-ep037.js','kit-ep038.js','kit-ep039.js','kit-ep040.js','kit-ep041.js','kit-ep042.js','kit-ep043.js','kit-ep044.js','kit-ep045.js','kit-ep046.js','kit-ep047.js','kit-ep048.js','kit-news27.js']) { try { const m = await import('/engine/props/' + f); Object.assign(EXTRA, m.KITX || {}); } catch (e) { console.log('skip ' + f + ': ' + e.message); } }
 const KIT = {...EXTRA, ...KIT0, ...KITPRO, ...KITTLV, ...KITPOOL, ...KITFARM, ...KITCABIN, ...KITWINDOW, ...KITNEWS, ...KITBITI, ...KITHOME26, ...KITCHORES, ...KIT028, ...KITSHOW, ...KIT031, ...KIT029, ...KIT030, ...KITFAB};
 window.exportAll = async (filter) => {
   const out = {};

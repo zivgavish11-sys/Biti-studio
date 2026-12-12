@@ -1658,6 +1658,7 @@ cam.position.set(...cp); cam.lookAt(new THREE.Vector3(...ct));
 cam.setViewOffset(W, H, 0, H * (sc.shift ?? 0.2), W, H);
 // ---------- pro look (Media pro 2026-11-20, opt-in): scene.look = 'studio' | 'cool' | 'warm'
 //   scene.hero = {name:'pro/humanoid', x, z, ry, frac, az, el, pose:{j2:-.4,...}}  → one realistic hero object, framed automatically (cam/target ignored)
+//   hero pose:'basketCarry' (string) = preset from engine/props/poses-soft.js; held item added automatically (hold:false = none, hold:'everyday/x' = other item)
 //   hero entry scenery:true → backdrop only (not framed; Ziv 2026-12-10). Put the robot first in the hero array — its az/el/frac drive the camera.
 //   scene.pro = true → also re-material every other prop on the slide (realistic PBR); scene.dof = 0 to switch depth of field off
 if (sc.look) {
@@ -1676,7 +1677,10 @@ if (sc.look) {
       if (PRIMS[h.name]) { const o = PRIMS[h.name](); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
         if (o.userData.frame) { scene.add(o); frameObj = o.userData.frame; } else heroObj.add(o); continue; }   // userData.frame: auto-frame only that part, the rest is scenery
       const g = await load(h.name); const o = SkeletonUtils.clone(g.scene); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
-      for (const [n, v] of Object.entries(h.pose || {})) { const nd = o.getObjectByName(n); if (nd) typeof v === 'number' ? (nd.rotation.x = v) : Object.assign(nd.rotation, v); }
+      if (typeof h.pose === 'string') { // preset from engine/props/poses-soft.js (Media pro run 27): 'basketCarry','basketWalk','doorReach','doorPull','doorWelcome','towelFold','shelfPlace','handOver','wave'
+        const PS = await import('../props/poses-soft.js'); const P = PS.applyPose(o, h.pose, 1);
+        if (P && P._hold && h.hold !== false) { const it = SkeletonUtils.clone((await load(h.hold || P._hold.item)).scene); if (!h.raw) LOOK.pro(it); PS.attachHeld(o, it, P._hold); } }
+      else for (const [n, v] of Object.entries(h.pose || {})) { const nd = o.getObjectByName(n); if (nd) typeof v === 'number' ? (nd.rotation.x = v) : Object.assign(nd.rotation, v); }
       for (const n of h.hide || []) { const nd = o.getObjectByName(n); if (nd) nd.removeFromParent(); } if (!h.raw) LOOK.pro(o, {people: h.name.includes('people/'), paint: h.paint}); for (const [n, c] of Object.entries(h.recolor || {})) o.getObjectByName(n)?.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(c); } });
       if (h.wire) { // digital-twin copy: thin edge lines + faint fill (no glow)
         const lm = new THREE.LineBasicMaterial({color: h.wire, transparent: true, opacity: .85}), fm = new THREE.MeshBasicMaterial({color: h.wire, transparent: true, opacity: .06, depthWrite: false}); const ms = []; o.traverse(m => { if (m.isMesh) ms.push(m); });
