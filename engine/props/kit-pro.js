@@ -481,11 +481,49 @@ function servoPro() {
   return g;
 }
 
+
+// =====================================================================================================
+/** pro/dogArm — generic back-mounted manipulator for pro/quadruped (media run 28, news 13.12 request). Not a replica: off-white cast links, graphite joints, round turret, 2-finger gripper.
+ * Mount: its origin sits on the quadruped's 'payloadPlate' (see pro/quadrupedArm). Joints: 'turret' (.y), 'shoulder' (.x), 'elbow' (.x), 'wrist' (.x), 'wristRoll' (.y) → 'tool' (fingerA/fingerB slide .position.x), spot 'tipSpot'.
+ * Default pose = stowed-ready (arm folded forward over the back, gripper ahead of the head). pose = [turret, shoulder, elbow, wrist, roll]. Reach ~0.9 m. */
+export function dogArmPro({pose = [0, -.55, 2.25, -.2, 0]} = {}) {
+  const W = MP.shell, D = MP.dark, G = MP.graphite, A = MP.alloy;
+  const root = grp('dogArm');
+  root.add(at(rbox(.15, .012, .19, .004, G, 'mountPlate'), 0, .006, 0));
+  root.add(at(cyl(.07, .075, .05, D, 'base', 40), 0, .037, 0));
+  const tu = grp('turret'); at(tu, 0, .062, 0); root.add(tu); tu.rotation.y = pose[0];
+  tu.add(at(slathe([[.068, 0], [.066, .04], [.05, .085], [.045, .1]], W, 'turretShell'), 0, 0, 0)); tu.add(seamRing(.067, .02));
+  const sh = grp('shoulder'); at(sh, 0, .11, 0); tu.add(sh); sh.rotation.x = pose[1];
+  sh.add(at(actuator(.045, .11, 'shoulderMotor', G), 0, 0, 0));
+  sh.add(at(ext(roundPoly([[-.035, -.02], [.035, -.02], [.028, .42], [-.028, .42]], .025), .06, W, 'upperLink', .015), 0, 0, 0, 0, Math.PI / 2, 0));
+  sh.add(at(rbox(.006, .16, .03, .003, MP.accent, 'stripe'), .031, .22, 0));
+  const el = grp('elbow'); at(el, 0, .42, 0); sh.add(el); el.rotation.x = pose[2];
+  el.add(at(actuator(.036, .09, 'elbowMotor', G), 0, 0, 0));
+  el.add(at(slathe([[.03, 0], [.029, .12], [.024, .34], [.022, .38]], W, 'foreLink'), 0, 0, 0)); el.add(seamRing(.03, .05));
+  const wr = grp('wrist'); at(wr, 0, .39, 0); el.add(wr); wr.rotation.x = pose[3];
+  wr.add(at(actuator(.026, .07, 'wristMotor', G), 0, 0, 0));
+  const ro = grp('wristRoll'); at(ro, 0, .03, 0); wr.add(ro); ro.rotation.y = pose[4];
+  ro.add(at(cyl(.026, .026, .02, A, 'flange', 32), 0, .01, 0));
+  const tool = grp('tool'); at(tool, 0, .02, 0); ro.add(tool);
+  tool.add(at(rbox(.075, .05, .05, .012, G, 'gripperBody'), 0, .025, 0));
+  tool.add(at(rbox(.012, .012, .012, .004, MP.glass, 'gripCam'), 0, .03, .028));
+  for (const [n, s] of [['fingerA', -1], ['fingerB', 1]]) { const f = grp(n); at(f, s * .022, .05, 0); tool.add(f);
+    f.add(at(rbox(.012, .07, .03, .004, D), 0, .035, 0)); f.add(at(rbox(.005, .04, .026, .002, MP.rubber, 'pad' + n.slice(-1)), -s * .008, .05, 0)); }
+  const tip = grp('tipSpot'); at(tip, 0, .11, 0); tool.add(tip);
+  return root;
+}
+/** pro/quadrupedArm — pro/quadruped with pro/dogArm on its back ('arm' = the dogArm root, all dogArm joints inside). Legs/body nodes as pro/quadruped. */
+export function quadrupedArmPro() {
+  const q = quadrupedPro(); q.name = 'quadrupedArm';
+  const arm = dogArmPro(); arm.name = 'arm'; const body = q.getObjectByName('body');
+  arm.position.set(0, .11, -.06); body.add(arm); return q;
+}
+
 export const KITPRO = {
   'pro/humanoid': humanoidPro, 'pro/quadruped': quadrupedPro, 'pro/industrialArm': () => industrialArmPro(), 'pro/amr': amrPro, 'pro/palletLoad': palletLoad,
   'pro/liquidHandler': liquidHandler, 'pro/serviceRobot': serviceRobot, 'pro/espressoBar': espressoBar, 'pro/robotaxi': robotaxiPro,
   'pro/evtol': evtolPro, 'pro/surgicalRobot': surgicalPro, 'pro/officeTower': () => officeTowerPro(),
-  'pro/humanoidXray': humanoidXrayPro, 'pro/smartphone': smartphonePro, 'pro/servo': servoPro,
+  'pro/humanoidXray': humanoidXrayPro, 'pro/dogArm': () => dogArmPro(), 'pro/quadrupedArm': quadrupedArmPro, 'pro/smartphone': smartphonePro, 'pro/servo': servoPro,
 };
 export const KITPRO_FN = Object.fromEntries(Object.entries(KITPRO).map(([k, v]) => [k.slice(4), v]));
 export const PROH = {MP, S, mesh, at, grp, rbox, cyl, lathe, slathe, ext, roundPoly, limb, actuator, seamRing, tube};

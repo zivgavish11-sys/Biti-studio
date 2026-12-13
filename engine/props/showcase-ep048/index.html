@@ -30,7 +30,9 @@ const FD = {k: 0}, fd = cardOn(.6, .2, (c, t, W, H) => drawFDA(c, t, W, H, FD));
 const sweep = nirSweep(scene, dev, arm), fl = flow(scene, arm);
 const win = new THREE.SpotLight(0xeef4ff, 14, 8, .8, .7, 1.2); win.position.copy(S(room, 'windowSpot')).add(V(-.4, .5, 0)); win.target.position.copy(S(dev, 'creaseSpot')); win.castShadow = true; win.shadow.bias = -.0004; win.shadow.normalBias = .04; win.shadow.mapSize.set(2048, 2048); scene.add(win, win.target);
 const ex = new THREE.SpotLight(0xfff3e0, 8, 3, .6, .6, 1.4); ex.position.copy(S(room, 'lampSpot')); ex.target.position.copy(S(dev, 'creaseSpot')); scene.add(ex, ex.target);
-const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [pat, staff], focus: V(.5, .9, 0), exposure: .3, env: .35, fill: .25});
+// Media 2026-12-14 run 28: practical light ended (Ziv 13.12) → ep023–036 pro-v3 studio light; lamp lights off (bulbs stay visible).
+for (const l of [win, ex]) l.intensity = 0;
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [pat, staff], focus: V(.5, .9, 0), exposure: .62});
 st.frame(t => {
   const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1, C = S(dev, 'creaseSpot');
   SS.state = ['ready', 'ready', 'scan', 'scan', 'scan', 'fill', 'stop', 'done'][sh]; scr.update(t);

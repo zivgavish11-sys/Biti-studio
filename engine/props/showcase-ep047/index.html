@@ -38,7 +38,9 @@ const pend = new THREE.PointLight(0xffd2a0, 2.4, 4.5, 1.6); pend.position.copy(S
 const under = new THREE.SpotLight(0xffe2bd, 6, 2.2, 1.1, .8, 1.5); under.position.copy(S(kit, 'underSpot')); under.target.position.copy(S(kit, 'boxSpot')).add(V(0, 0, .15)); scene.add(under, under.target);
 const ringL = new THREE.PointLight(0x8ea6ff, 0, .8, 2); scene.add(ringL);
 const dl = new THREE.PointLight(0xffc98a, 2.2, 3.5, 1.6); dl.position.copy(S(desk, 'lampSpot')); scene.add(dl);
-const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [elder, kidP], focus: V(0, 1, 0), exposure: .55});
+// Media 2026-12-14 run 28: practical light ended (Ziv 13.12) → ep023–036 pro-v3 studio light; lamp lights off (bulbs stay visible).
+for (const l of [pend, under, dl]) l.intensity = 0;
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [elder, kidP], focus: V(0, 1, 0), exposure: .62});
 st.frame(t => {
   const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1;
   const B = S(box, 'button');

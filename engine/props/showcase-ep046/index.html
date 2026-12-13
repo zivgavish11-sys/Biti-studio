@@ -34,6 +34,8 @@ const gaze = dash(scene), tri = triangle(scene), ring = steadyRing(scene);
 const pend = new THREE.PointLight(0xffd7a8, 2.2, 4, 1.6); pend.position.copy(S(room, 'pendantSpot')); pend.castShadow = true; pend.shadow.bias = -.0005; pend.shadow.normalBias = .03; scene.add(pend);
 const win = new THREE.SpotLight(0xd8e6ff, 18, 8, .7, .8, 1.2); win.position.copy(S(room, 'windowSpot')).add(V(0, .6, -1.2)); win.target.position.copy(S(room, 'robotSpot')); win.castShadow = true; win.shadow.bias = -.0004; win.shadow.normalBias = .03; win.shadow.mapSize.set(2048, 2048); scene.add(win, win.target);
 const lamp = new THREE.PointLight(0xffc98a, 2.4, 5, 1.5); lamp.position.copy(S(home, 'lampSpot')); lamp.castShadow = true; lamp.shadow.bias = -.0005; lamp.shadow.normalBias = .03; scene.add(lamp);
+// Media 2026-12-14 run 28: practical light ended (Ziv 13.12) → ep023–036 pro-v3 studio light; lamp lights off (bulbs stay visible).
+for (const l of [pend, win, lamp]) l.intensity = 0;
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [kid, ther, kid2, par], focus: V(0, .8, 0), exposure: .62});
 st.frame(t => {
   const sh = Math.min(7, Math.max(1, Math.floor(t + .001))), f = t % 1;
