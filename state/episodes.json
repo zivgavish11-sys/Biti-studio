@@ -592,7 +592,7 @@
     "tag": true,
     "keyword": null
    },
-   "posted": "scheduled Buffer 2026-12-13 18:00 Israel IG 6b1a8aed7c00e1e2095266db / FB 6b1a8aeeaa3309b93bf28c8e / TikTok 6b1a8aef188e09a40a21e3d0 (Ziv pre-approved 10.12). 50.9 s, QA pass. Tag line (proposed, Ziv not yet answered)."
+   "posted": "scheduled Buffer 2026-12-13 18:00 Israel IG 6b1a8aed7c00e1e2095266db / FB 6b1a8aeeaa3309b93bf28c8e / TikTok 6b1a8aef188e09a40a21e3d0 (Ziv pre-approved 10.12). 50.9 s, QA pass. Tag line (proposed, Ziv not yet answered). | 13.12: re-rendered without flicker stripes (cyclorama z-fight fix), Buffer video asset replaced on all 3 posts (6b1de69b936793d3fd29bb50), same audio + caption, QA stripe check pass."
   },
   {
    "n": 43,
@@ -612,7 +612,7 @@
     "tag": true,
     "keyword": null
    },
-   "posted": "scheduled Buffer 2026-12-14 18:00 Israel IG 6b1a92bc722a9b915f200574 / FB 6b1a92bd3abaaa22bacba92c / TikTok 6b1a92bd722a9b915f2006f5 (Ziv pre-approved 10.12). 52.0 s, QA pass."
+   "posted": "scheduled Buffer 2026-12-14 18:00 Israel IG 6b1a92bc722a9b915f200574 / FB 6b1a92bd3abaaa22bacba92c / TikTok 6b1a92bd722a9b915f2006f5 (Ziv pre-approved 10.12). 52.0 s, QA pass. | 13.12: re-rendered without flicker stripes (cyclorama z-fight fix), Buffer video asset replaced on all 3 posts (6b1decf9ac2f055e929b499e), same audio + caption, QA stripe check pass."
   },
   {
    "n": 44,
@@ -632,7 +632,7 @@
     "tag": true,
     "keyword": "מקלחת"
    },
-   "posted": "scheduled Buffer 2026-12-15 18:00 Israel IG 6b1a9e84ad6453089ef763b0 / FB 6b1a9e844b3ea34360cb50ad / TikTok 6b1a9e8468b364e9a61e2bb9 (Ziv pre-approved 10.12). 53.2 s, QA pass. DM link: youtube CMjyuF4vwOM (Mainichi) — Ziv to glance first."
+   "posted": "scheduled Buffer 2026-12-15 18:00 Israel IG 6b1a9e84ad6453089ef763b0 / FB 6b1a9e844b3ea34360cb50ad / TikTok 6b1a9e8468b364e9a61e2bb9 (Ziv pre-approved 10.12). 53.2 s, QA pass. DM link: youtube CMjyuF4vwOM (Mainichi) — Ziv to glance first. | 13.12: re-rendered without flicker stripes (cyclorama z-fight fix), Buffer video asset replaced on all 3 posts (6b1df55dee74fb26b3c15df7), same audio + caption, QA stripe check pass."
   },
   {
    "n": 45,
@@ -652,7 +652,7 @@
     "tag": true,
     "keyword": null
    },
-   "posted": "scheduled Buffer 2026-12-16 18:00 Israel IG 6b1aa8d110743a008f028763 / FB 6b1aa8d159c3064330a43580 / TikTok 6b1aa8d259c3064330a43581 (Ziv pre-approved 10.12). 51.2 s, QA pass. Voice = line-1 clip + main take."
+   "posted": "scheduled Buffer 2026-12-16 18:00 Israel IG 6b1aa8d110743a008f028763 / FB 6b1aa8d159c3064330a43580 / TikTok 6b1aa8d259c3064330a43581 (Ziv pre-approved 10.12). 51.2 s, QA pass. Voice = line-1 clip + main take. | 13.12: re-rendered without flicker stripes (cyclorama z-fight fix), Buffer video asset replaced on all 3 posts (6b1dfc5875ca88f1d01c19ad), same audio + caption, QA stripe check pass."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
