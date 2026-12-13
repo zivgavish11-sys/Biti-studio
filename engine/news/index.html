@@ -1675,7 +1675,7 @@ if (sc.look) {
         const rim = new THREE.Mesh(new THREE.TorusGeometry(.36, .008, 8, 96), new THREE.MeshStandardMaterial({color: 0xcfd3da, metalness: 1, roughness: .3})); w.add(rim);
         const st_ = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, (h.y ?? .9) - .36, 16), rim.material); st_.position.y = -.36 - ((h.y ?? .9) - .36) / 2; w.add(st_); heroObj.add(w); continue; }
       if (PRIMS[h.name]) { const o = PRIMS[h.name](); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
-        if (o.userData.frame) { scene.add(o); frameObj = o.userData.frame; } else heroObj.add(o); continue; }   // userData.frame: auto-frame only that part, the rest is scenery
+        if (o.userData.frame) { scene.add(o); frameObj = o.userData.frame; } else (h.scenery ? scene : heroObj).add(o); continue; }   // userData.frame: auto-frame only that part, the rest is scenery
       const g = await load(h.name); const o = SkeletonUtils.clone(g.scene); o.position.set(h.x ?? 0, h.y ?? 0, h.z ?? 0); o.rotation.y = h.ry ?? 0; if (h.scale) o.scale.setScalar(h.scale);
       if (typeof h.pose === 'string') { // preset from engine/props/poses-soft.js (Media pro run 27): 'basketCarry','basketWalk','doorReach','doorPull','doorWelcome','towelFold','shelfPlace','handOver','wave'
         const PS = await import('../props/poses-soft.js'); const P = PS.applyPose(o, h.pose, 1);

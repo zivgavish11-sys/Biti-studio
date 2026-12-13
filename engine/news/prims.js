@@ -180,4 +180,14 @@ export function campfire() {
   for (const [x, z, h, r, m] of [[0, 0, .42, .09, f1], [-.09, .03, .26, .065, f1], [.09, -.03, .3, .065, f2], [0, .07, .24, .055, f2], [.01, .085, .15, .035, f3], [-.04, -.07, .22, .05, f2]]) add(g, new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), m), x, .04 + h / 2, z);
   return g;
 }
-export const PRIMS = {'prim/campfire': campfire, 'prim/tetherBag': tetherBag, 'prim/careDog': careDog, 'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** backdrop: hillside trail — flight of rough stone steps going up to the back, pebbles, two dark hill shoulders (scenery) */
+export function hillTrail() {
+  const g = new THREE.Group(); const st = [M(0x6f675c, .95), M(0x5e574e, .95), M(0x7a7265, .95)], dirt = M(0x4a3b2c, 1), green = M(0x1f3326, 1), green2 = M(0x17271f, 1);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 7; i++) { const w = 1.5 - i * .06, o = rb(g, w, .13 * (i + 1), .34, st[i % 3], .55 + i * .13, .065 * (i + 1), -.75 - i * .32, .04); o.rotation.y = -.28 + (rnd() - .5) * .08; }
+  for (let i = 0; i < 90; i++) { const r = .018 + rnd() * .045, o = add(g, new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), st[i % 3]), (rnd() - .5) * 3.2, r * .4, (rnd() - .5) * 1.7); o.scale.y = .6; o.rotation.set(rnd() * 3, rnd() * 3, 0); }
+  for (const [x, y, z, sx, sy, m] of [[-3.2, -.2, -6.2, 3.4, 2.1, green], [2.6, -.3, -7, 4, 3, green2], [-.4, -.4, -8, 3.2, 1.7, green2]]) { const h = add(g, new THREE.Mesh(new THREE.SphereGeometry(1, 40, 24), m), x, y, z); h.scale.set(sx, sy, 1.2); }
+  const d = add(g, new THREE.Mesh(new THREE.CircleGeometry(1.7, 40), dirt), 0, .004, 0); d.rotation.x = -Math.PI / 2; d.scale.y = .55;
+  return g;
+}
+export const PRIMS = {'prim/hillTrail': hillTrail, 'prim/campfire': campfire, 'prim/tetherBag': tetherBag, 'prim/careDog': careDog, 'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
