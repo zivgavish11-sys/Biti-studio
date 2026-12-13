@@ -1,0 +1,139 @@
+{
+ "date_label": "מכירים רובוט · #1",
+ "slides": [
+  {
+   "type": "story",
+   "stat": "#1",
+   "statSub": "Unitree G1",
+   "statColor": "cyan",
+   "title": "מכירים<br><span class=\"pill\">רובוט</span>",
+   "text": "רובוט דמוי אדם של Unitree הסינית. החליקו לתעודת הזהות.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/humanoidMini",
+     "ry": 0.3,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "G1",
+   "statSub": "תעודת זהות",
+   "statColor": "cyan",
+   "title": "קטן<br><span class=\"pill\">ממבוגר</span>",
+   "text": "הנתונים לפי Unitree. יש בו 23 מפרקים מונעים.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/humanoidMini",
+     "ry": 0.15,
+     "az": 0.03,
+     "el": 0.05,
+     "frac": 1.05
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה",
+   "callouts": [
+    {
+     "x": 495,
+     "y": 430,
+     "to": 90,
+     "val": "1.32 מ׳",
+     "label": "גובה"
+    },
+    {
+     "x": 585,
+     "y": 540,
+     "to": 990,
+     "val": "כ־35 ק״ג",
+     "label": "משקל"
+    },
+    {
+     "x": 510,
+     "y": 650,
+     "to": 90,
+     "val": "כשעתיים",
+     "label": "סוללה"
+    }
+   ]
+  },
+  {
+   "type": "story",
+   "stat": "$13.5K",
+   "statSub": "מחיר התחלה, לפני מס ומשלוח",
+   "statColor": "orange",
+   "title": "כמה הוא<br><span class=\"pill\">עולה</span>?",
+   "text": "כך כתוב באתר של Unitree. יש גם גרסת EDU למפתחים, במחיר לפי פנייה.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "orange",
+    "hero": {
+     "name": "pro/humanoidMini",
+     "ry": -0.6,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "!",
+   "statSub": "לפני שקונים",
+   "statColor": "pink",
+   "title": "<span class=\"pill\">הקאץ׳</span>",
+   "text": "Unitree מבקשת לשמור מרחק בטוח בינו לבין אנשים, וכותבת שחלק מהיכולות עדיין בפיתוח.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "pink",
+    "hero": {
+     "name": "pro/humanoidMini",
+     "ry": 0.7,
+     "az": -0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "ביום חמישי",
+   "statColor": "cyan",
+   "title": "מה קרה<br><span class=\"pill\">השבוע</span>?",
+   "text": "חדשות השבוע בעולם הרובוטים, בחמישי ב־12:00.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.8,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 1.1,
+     "dark": true,
+     "raw": true
+    },
+    "dof": 0
+   },
+   "topShade": 0.3
+  }
+ ]
+}

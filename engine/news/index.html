@@ -1685,12 +1685,22 @@ if (sc.look) {
       if (h.wire) { // digital-twin copy: thin edge lines + faint fill (no glow)
         const lm = new THREE.LineBasicMaterial({color: h.wire, transparent: true, opacity: .85}), fm = new THREE.MeshBasicMaterial({color: h.wire, transparent: true, opacity: .06, depthWrite: false}); const ms = []; o.traverse(m => { if (m.isMesh) ms.push(m); });
         for (const m of ms) { m.material = fm; m.castShadow = m.receiveShadow = false; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 28), lm)); } }
+      if (h.ghost) { const keep = n => { for (; n; n = n.parent) if (/^(insides|battery|brainBox|brain|imu)$/.test(n.name)) return true; return false; };   // x-ray: shell see-through, insides stay
+        const gm = new THREE.MeshBasicMaterial({color: 0x6f9bff, transparent: true, opacity: .07, depthWrite: false}), lm = new THREE.LineBasicMaterial({color: 0x8fb0ff, transparent: true, opacity: .55}); const ms = [];
+        o.traverse(m => { if (m.isMesh && !keep(m)) ms.push(m); }); for (const m of ms) { m.material = gm; m.castShadow = false; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), lm)); } }
+      if (h.dark) o.traverse(m => { if (m.isMesh) m.material = new THREE.MeshStandardMaterial({color: 0x06070a, roughness: .55, metalness: .3}); });   // teaser silhouette
       if (h.frameNode) frameObj = o.getObjectByName(h.frameNode) || frameObj;   // close-up: camera frames only this part of the model
       if (h.scenery) scene.add(o); else heroObj.add(o); } }   // scenery:true = real backdrop (house, hangar…) — stays in the scene, camera frames only the robot
   if (sc.pro) scene.traverse(o => { if (o.isMesh && o.name !== 'cyclorama' && !(heroObj && heroObj.getObjectById(o.id))) LOOK.pro(o); });
   const L = LOOK.setup({renderer, scene, cam, composer, preset: sc.look === true ? 'studio' : sc.look, dof: sc.dof !== 0});
   let tgt = new THREE.Vector3(...ct);
   scene.updateMatrixWorld(true);
+  for (const c of S.callouts || []) {   // spec card: {x,y (dot), to (line end x), val, label} in slide pixels
+    const L_ = Math.min(c.x, c.to), W_ = Math.abs(c.x - c.to), mk = css => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;z-index:5;font-family:Rubik;direction:rtl;' + css; document.body.appendChild(d); return d; };
+    mk(`left:${L_}px;top:${c.y}px;width:${W_}px;height:2px;background:#46c8eb`); mk(`left:${c.x - 7}px;top:${c.y - 6}px;width:14px;height:14px;border-radius:7px;background:#46c8eb`);
+    const side = c.to < c.x ? `left:${c.to}px;text-align:left` : `right:${1080 - c.to}px;text-align:right`;
+    mk(`${side};top:${c.y - 56}px;font-weight:700;font-size:40px;color:#fff;white-space:nowrap`).textContent = c.val;
+    mk(`${side};top:${c.y + 10}px;font-size:26px;color:#a0a8b9;white-space:nowrap`).textContent = c.label; }
   if (heroObj && !sc.cam) { const h0 = Array.isArray(sc.hero) ? sc.hero[0] : sc.hero; const top = S.stat ? $('stat').getBoundingClientRect().bottom + 24 : 150, bottom = Math.min(980, $('bottom').getBoundingClientRect().top - 24);
     tgt = LOOK.heroCam(cam, frameObj || heroObj, {frac: h0.frac ?? .9, az: h0.az ?? .55, el: h0.el ?? .16, top, bottom}).target; }
   L.focus(tgt); L.render();

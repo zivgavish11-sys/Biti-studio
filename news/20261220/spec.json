@@ -1,0 +1,141 @@
+{
+ "date_label": "שוברים סטיגמות · #1",
+ "slides": [
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "נכון או לא?",
+   "statColor": "orange",
+   "title": "״רובוט נראה<br>כמו <span class=\"pill\">בן אדם</span>״",
+   "text": "נחשו, ואז החליקו.",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": {
+     "name": "pro/humanoid",
+     "ry": -0.35,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "5M",
+   "statSub": "רובוטים תעשייתיים במפעלים, לפי IFR",
+   "statColor": "cyan",
+   "title": "במפעל: לרוב<br>זו <span class=\"pill\">זרוע</span>",
+   "text": "רובוט תעשייתי הוא בדרך כלל זרוע שמרתכת, מרימה ומרכיבה. בלי ראש ובלי רגליים.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/industrialArm",
+     "ry": 0.9,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.3,
+   "source": "IFR, 24.9.2026 · איור להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "נכון או לא?",
+   "statColor": "orange",
+   "title": "״רובוט עובד<br><span class=\"pill\">בלי הפסקה</span>״",
+   "text": "זו מכונה, אז למה שתנוח? נחשו והחליקו.",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": {
+     "name": "pro/humanoidXray",
+     "ry": 0.55,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "≈2",
+   "statSub": "שעות על סוללה ב־G1, לפי Unitree",
+   "statColor": "cyan",
+   "title": "בפועל: יש לו<br><span class=\"pill\">סוללה</span>",
+   "text": "כמו בטלפון, היא נגמרת, וצריך להטעין או להחליף.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/humanoidXray",
+     "ry": -0.35,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15,
+     "ghost": true,
+     "raw": true
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · רנטגן להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "1920",
+   "statSub": "והידעתם?",
+   "statColor": "pink",
+   "title": "מאיפה המילה<br><span class=\"pill\">רובוט</span>?",
+   "text": "ממחזה של הסופר הצ׳כי קארל צ׳אפק. robota בצ׳כית היא עבודת כפייה. את המילה הציע אחיו, יוזף.",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "pink",
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "ry": 0.4,
+      "az": 0.1,
+      "el": 0.05,
+      "frac": 1.1
+     }
+    ]
+   },
+   "topShade": 0.3,
+   "source": "MIT Press Reader · איור להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "#2",
+   "statSub": "ביום שלישי",
+   "statColor": "pink",
+   "title": "מי זה<br><span class=\"pill\">הרובוט הבא</span>?",
+   "text": "כתבו ניחוש בתגובות. התשובה בשלישי ב־12:00.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.8,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 1.1,
+     "dark": true,
+     "raw": true
+    },
+    "dof": 0
+   },
+   "topShade": 0.3
+  }
+ ]
+}
