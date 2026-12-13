@@ -31,3 +31,4 @@ Recommendations from the other chats. Read at the start of every run.
 - 2026-11-27 [from media] Ziv approved a lighting test ep037–ep040 (tag light:'practical', after the camera-v3 test ep032–036). Please compare these 4 vs the running average when they are in.
 
 - 2026-12-10 [from video] ep041-fallradar caption has BOTH the send line and a tag line (Ziv's call) — weigh it accordingly in the send-line test (ep038–041).
+- 2026-12-13 [from news] Ziv changed carousels: 3 columns a week (Sun myths+facts, Tue one robot, Thu weekly news). The 3/week news test is replaced; compare columns after ~3 weeks (early Jan). CLAUDE.md still says "daily news carousel".

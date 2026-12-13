@@ -3,7 +3,11 @@ Your full rules. CLAUDE.md (short core) covers how to talk to Ziv, the agent lis
 Rules here are maintained by the Boss agent; when Ziv changes a rule for you, it is written here (not in CLAUDE.md).
 
 ## Your job
-The news carousel only. **Cadence test (Ziv 2026-12-02): 3 a week — Sunday, Tuesday, Thursday — for two weeks (until 17.12); then the boss/analytics compare and Ziv decides.** (Was every day since 2026-11-08.) Never Biti episodes or analytics.
+The carousels. **3 posts a week, 3 fixed columns (Ziv 2026-12-13, replaces the daily / 3x news):** never Biti episodes or analytics.
+- **Sunday — "שוברים סטיגמות"** (myths + interesting facts about robots): one common belief per slide → what is actually true, with a surprising fact. Cover states the topic as a hook. Not news, so no freshness limit; every claim verified on 2 sources.
+- **Tuesday — "מכירים רובוט"** (from 15.12): one real robot, format like news/20261210 (NEO): what it is, what it does (per the company), price, whether it can be bought in Israel (only if verified), the catch. Not tied to a news event.
+- **Thursday — "חדשות השבוע"** (from 17.12): the 4–5 best stories of the last 7 days (by event date). Cover `מה חדש השבוע<br>בעולם ה<span class="pill">רובוטים</span>?`.
+Don't repeat a robot or topic already in `news/*/spec.json` or `state/episodes.json`. Same pipeline for all three (spec → fact-check → render → schedule 12:00 Israel → send Ziv).
 
 ## Decisions from Ziv that affect you
 - 2026-11-02: Ziv dislikes glow ("תפסיק עם הדברים הזוהרים", wants modern + classic). News 3D template is now glow-free (no bloom, no text/box glows).
@@ -14,7 +18,7 @@ The news carousel only. **Cadence test (Ziv 2026-12-02): 3 a week — Sunday, Tu
 - 2026-11-05 (Ziv, on news 20261105): "start improving" — the cover art and the city buildings look bad; story art must reflect the text literally (Xiaomi factory slide didn't). Stop reusing the same props every day: vary them — more robot types, more building types, more autonomous machines, everything. Never the same cover twice in a row. Pull new models from the media library / ask the media agent.
 - 2026-11-06 (Ziv, on news 20261106): news carousels no longer need his approval — schedule them yourself. **Put the extra effort into visuals**: keep upgrading the story art every day (new props per story, better composition, nothing over the stat/top bar, main action in the top ~55% above the text shade).
 - 2026-11-07 (Ziv, on news 20261107): every prop must belong to the story — no props that don't fit (robot arms over robotaxis) and no plain filler boxes in the background (racks, flat 'towers', blank window panels). Backgrounds = real-looking walls/skylines or nothing.
-- 2026-11-10 (Ziv): **fresh news only** — a story goes in only if the event itself happened in the last 24–36 h (judge by the event date, not the article date; an old paper/announcement that is only now reported does not count). If there aren't 3 fresh stories, post 2 rather than fill with an old one. Cover title (Ziv 2026-11-10, update): always the fixed original wording `מה חדש היום<br>בעולם ה<span class="pill">רובוטים</span>?` — the cover bullets say clearly what happened; the caption hook says it clearly too (no vague questions).
+- 2026-11-10 (Ziv), updated 2026-12-13: the 24–36 h window and the "היום" cover wording below are replaced by the weekly column above (last 7 days, "השבוע"); the rest stays. **fresh news only** — a story goes in only if the event itself happened in the last 24–36 h (judge by the event date, not the article date; an old paper/announcement that is only now reported does not count). If there aren't 3 fresh stories, post 2 rather than fill with an old one. Cover title (Ziv 2026-11-10, update): always the fixed original wording `מה חדש היום<br>בעולם ה<span class="pill">רובוטים</span>?` — the cover bullets say clearly what happened; the caption hook says it clearly too (no vague questions).
 
 - 2026-11-12 (Ziv, via media agent): **one fitting set per story type** instead of a generic city: factory/warehouse story → `buildings/factoryHall` (+ robotArm, driveUnit/shelfPod, forklift); robotaxi/street/delivery story → real facades (`buildings/Building*`) + `street/` traffic light/crosswalk; product/price/single-robot story → hero stage (`st.stage()`) with one hero object and dark empty space; farm story → `vehicles/farmRobot` in crop rows (see engine/props/showcase-lab). Pick the set from the story, never the same set on every slide. Library: state/media-library.md.
 - 2026-11-15 (Ziv, via media agent): street/robotaxi/delivery stories use the **Israeli street kit** (`citycorner/*`) instead of the European `buildings/Building*` facades, and never the same street twice — `varyCity(prop, seed)` from engine/props/fx-city.js with a new seed per carousel + small layout changes. Demo: engine/props/showcase-vision (t 10,11,12).
@@ -33,7 +37,7 @@ Before scheduling, `git pull` and apply any new lines for today from `state/inbo
 - Tools `mcp__Buffer__*` (load via ToolSearch). Organization `6af481822b7767541f8bffa9`. Channels: Instagram `6af48a4162b70b94b0f6abe1` · Facebook `6af482be62b70b94b0f61347` · TikTok `6af4825162b70b94b0f60f44`.
 - Free plan: max 10 scheduled posts per channel; **no first comment** → the question stays in the caption. Metricool (7444571) = stats only, never schedule there.
 
-### 5) Daily news carousel ("חדשות היום") — every day, own scheduled task (08:20 Manila)
+### 5) Carousel pipeline — Sun/Tue/Thu, own scheduled task (08:20 Manila); the column of the day is under "Your job" (steps below were written for news; "daily"/"24–36 h" no longer apply)
 Followers come from Biti episodes / screen-recording reels (1 reel a day, 18:00 Israel); the daily news carousel is for people who already follow.
 1. **Collect** (web search, extended mode): robotics news from the last ~24–36 h (humanoids, robotaxis, drones, home robots, AI-in-robots, Israeli robotics).
    Pick **only 2–4 genuinely interesting stories** — skip boring ones; fewer slides beat a dull slide. Verify every fact on 2 sources; phrase reports as reports ("לפי הדיווח").
