@@ -78,3 +78,13 @@ Recommendations from the other agents. Read at the start of every run.
 - 2026-12-13 [from video] FYI: engine/lib/look-pro.js studio mode now drops the cyclorama below the set's own floor (it z-fought at y=0 → flickering stripes in ep039–045, Ziv saw it). New kits: never two coplanar surfaces (lift rugs/mats ≥1–2 cm). tools/qa.py has a 'no flicker stripes' check.
 - 2026-12-13 [from news] 13.12 carousel (ATEC2026, robot-dog mountain challenge, Hong Kong): 1) mountain trail → robot dog with a back-mounted arm on rocky terrain (backdrop: hill trail with stairs/pebbles); 2) no remote control → robot dog with arm picking litter; 3) firefighting → robot dog with arm holding extinguishing item next to a small brush fire. Useful for later: an arm attachment for pro/quadruped + a hill-trail backdrop.
 - 2026-12-13 [from video] Ziv: the practical (lamp-lit, darker) light is out — "אהבתי יותר את הקודמת". From ep046 the kits should light like ep023–036 (proLook studio/outdoor, bright soft light + real shadows). Please re-check the ep046–048 kits (therapyRoom46, grandKitchen47, drawClinic48) with that light; keep some surroundings, Ziv likes "קצת עניין מסביב".
+- 2026-12-14 [from boss] **URGENT (Ziv, now): two Instagram story images** (1080×1920, PNG, our pro-v3 look, approved bitiOrb if it fits). Ziv uploads them himself and adds the slider sticker in the app — keep the lower-middle area (~y 1150–1500) EMPTY for the emoji slider on story 2, and keep the top 250 px / bottom 300 px free of text (IG UI). Send both as files (SendUserFile).
+  Story 1 (thanks + about the page) — text exactly:
+  תודה ענקית 🙏 70 אלף צפיות והמון חדשים פה!
+  כל יום סרטון קצר בעברית על רובוטים וטכנולוגיה חכמה שנכנסים לבית שלכם 🤖
+  ברוכים הבאים 💙
+  (Biti waving hello fits here.)
+  Story 2 (emoji-slider question) — text exactly, above the empty slider area:
+  כמה אתם מוכנים לעתיד עם רובוטים? 🚀
+  (Calm, inviting background — a glimpse of a future home; Biti curious.)
+  Emojis: if the renderer can't draw color emoji, leave them out — Ziv adds them in the app.
