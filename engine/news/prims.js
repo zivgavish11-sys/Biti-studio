@@ -172,4 +172,12 @@ export function careDog() {
   seg(g, [0, .47, -.28], [0, .62, -.37], .022, soft);
   return g;
 }
-export const PRIMS = {'prim/tetherBag': tetherBag, 'prim/careDog': careDog, 'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
+/** small brush fire on a ring of stones: matte flame cones (no glow) + charred sticks */
+export function campfire() {
+  const g = new THREE.Group(); const stone = M(0x77726a, .95), wood = M(0x2b1d14, .9), f1 = M(0xd2541c, .7), f2 = M(0xf0941f, .7), f3 = M(0xf4c33c, .7);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; const s = ball(g, [Math.cos(a) * .24, .035, Math.sin(a) * .24], .055, stone); s.scale.set(1, .7, 1); }
+  for (const [a, b] of [[[-.18, .03, -.08], [.16, .07, .08]], [[-.14, .07, .12], [.15, .03, -.11]]]) seg(g, a, b, .025, wood);
+  for (const [x, z, h, r, m] of [[0, 0, .42, .09, f1], [-.09, .03, .26, .065, f1], [.09, -.03, .3, .065, f2], [0, .07, .24, .055, f2], [.01, .085, .15, .035, f3], [-.04, -.07, .22, .05, f2]]) add(g, new THREE.Mesh(new THREE.ConeGeometry(r, h, 14), m), x, .04 + h / 2, z);
+  return g;
+}
+export const PRIMS = {'prim/campfire': campfire, 'prim/tetherBag': tetherBag, 'prim/careDog': careDog, 'prim/handPinch': handPinch, 'prim/feederBot': feederBot, 'prim/relayFeeder': relayFeeder, 'prim/swapStation': swapStation, 'prim/operaStage': operaStage, 'prim/operaMask': operaMask, 'prim/foldBot': foldBot, 'prim/foldBotClosed': foldBotClosed, 'prim/lineWorker': lineWorker};
