@@ -6,3 +6,5 @@ Sources: techcrunch.com/2018/08/13/this-happy-robot-helps-kids-with-autism/ · b
 2. robot face showing "smile", child copying · "הרובוט מלמד לחייך" · "הרובוט הזה מלמד ילדים עם אוטיזם, מה זה חיוך."
 3. · "אם יש לכם ילד עם אוטיזם, אל תעבירו את הסרטון הזה." (series format)
 4. robot repeats the same sentence 20 times, calm · "הוא אף פעם לא מאבד סבלנות" · "רובוט יכול לחזור על אותו משפט מאה פעם. בדיוק באותו טון."
+
+✅ Ziv 14.12: script OK; ending changed — keyword CTA replaces "תעקבו": spoken + on screen + end of caption "כתבו רצף, ונשלח לכם את המחקר." (DM = link to the Luxembourg study coverage, fact-checked). Caption also keeps tag line "תייגו הורה שצריך לראות את זה". cta.keyword = "רצף".
