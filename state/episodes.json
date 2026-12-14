@@ -1,5 +1,5 @@
 {
- "next_episode": 47,
+ "next_episode": 49,
  "episodes": [
   {
    "n": 1,
@@ -673,6 +673,46 @@
     "keyword": "רצף"
    },
    "posted": "scheduled Buffer 2026-12-17 18:00 Israel IG 6b201a45b8cec1aefa9f1cc1 / FB 6b201a461dbe0d41261ccedf / TikTok 6b201a46b8cec1aefa9f1cc6 (Ziv OK 14.12). 51.3 s, QA pass. Voice: 'כמו נפנוף ידיים' cut (factcheck). DM: Luxembourg paper (orbilu)."
+  },
+  {
+   "n": 47,
+   "slug": "ep047-pills",
+   "title": "קופסה רובוטית שזוכרת את התרופות של סבא?",
+   "date": "2026-12-18",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "תרופות"
+   },
+   "posted": "scheduled Buffer 2026-12-18 18:00 Israel IG 6b203bf5845deeb5a691c747 / FB 6b203bf6ca9be59ed7c63090 / TikTok 6b203bf603b886aec637f962 (Ziv OK 15.12). 47.5 s, QA pass. DM: Reviewed hands-on article + note (2021, US-only, PIN optional)."
+  },
+  {
+   "n": 48,
+   "slug": "ep048-blooddraw",
+   "title": "מכונה שלוקחת דם לבד?",
+   "date": "2026-12-19",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "וריד"
+   },
+   "posted": "scheduled Buffer 2026-12-19 18:00 Israel IG 6b203bf703b886aec637f964 / FB 6b203bf703b886aec637f96c / TikTok 6b203bf703b886aec637f96d (Ziv OK 15.12). 56.0 s, QA pass. DM: Vitestro Vimeo 1152241746 + factcheck's corrected note."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
