@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Person style options (Ziv 2026-12-15: "give me a few versions of the person, I'm not into the current one"). ?v=A|B|C|D  t 1 = therapy room (ep046), t 2 = kitchen (ep047)
+// A = today (grey silhouette) · B = dressed, faceless (skin + clothes colours) · C = white clay figurine · D = dressed + simple calm face + hair
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {childSit} from '/engine/props/fx-ep046.js';
+const VV = new URLSearchParams(location.search).get('v') || 'A';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const RY = (o, n) => { const q = o.getObjectByName(n).getWorldQuaternion(new THREE.Quaternion()); return new THREE.Euler().setFromQuaternion(q, 'YXZ').y; };
+const room = await M('buildings/therapyRoom46'); room.updateMatrixWorld(true);
+const bot = await M('robots/screenBuddy46'); bot.position.copy(S(room, 'robotSpot'));
+const kid = await M('people/mannequin-child'); childSit(kid, S(room, 'childSpot'), Math.PI);
+const ther = await M('people/mannequin-sit'); ther.position.copy(S(room, 'therapistSpot')); ther.rotation.y = RY(room, 'therapistSpot');
+const kit = await M('buildings/grandKitchen47'); kit.position.set(10, 0, 0); kit.updateMatrixWorld(true);
+const box = await M('robots/pillBox47'); box.position.copy(S(kit, 'boxSpot'));
+const elder = await M('people/mannequin-elder'); elder.position.copy(S(kit, 'elderSpot')); elder.rotation.y = .5;
+const man = await M('people/mannequin-sit'); man.position.copy(S(kit, 'sitSpot')); man.rotation.y = -.3;
+scene.updateMatrixWorld(true);
+const people = [kid, ther, elder, man];
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: VV === 'A' ? people : [], focus: V(0, .8, 0), exposure: .62});
+const mat = (c, r = .65, extra = {}) => { const m = new THREE.MeshStandardMaterial({color: c, roughness: r, ...extra}); m.userData.real = true; return m; };
+const SKIN = {kid: 0xd9a983, ther: 0xc58f6a, elder: 0xe6c2a4, man: 0x9a6a4c};
+const OUT = {   // shirt, trousers, shoes, hair
+  kid: [0xf2c14e, 0x3d5a80, 0xe8e8e8, 0x3b2a20], ther: [0x6f8f7a, 0x2f3440, 0x3a2e28, 0x1e1a18],
+  elder: [0x8c6d8f, 0x4a4f5a, 0x2b2b2b, 0xcfcac4], man: [0xd9d4c8, 0x46505e, 0x2b2b2b, 0x9a9590]};
+function dress(p, who) {
+  const [shirt, pants, shoes, hair] = OUT[who], skin = SKIN[who];
+  const part = n => { const o = p.getObjectByName(n); return o ? [o] : []; };
+  const paint = (names, m) => names.flatMap(part).forEach(o => o.traverse(x => { if (x.isMesh) { x.material = m; x.castShadow = true; } }));
+  const all = m => p.traverse(x => { if (x.isMesh && x.name !== 'screen') { x.material = m; x.castShadow = true; } });
+  if (VV === 'C') { all(mat(0xf3f0ea, .38, {metalness: 0})); return; }
+  all(mat(shirt));
+  paint(['thighL', 'thighR', 'shinL', 'shinR', 'pelvis', 'skirt'], mat(pants, .8));
+  paint(['footL', 'footR'], mat(shoes, .5));
+  paint(['headMesh', 'neck', 'handL', 'handR'], mat(skin, .55));
+  paint(['cardigan', 'sleeveL', 'sleeveR'], mat(who === 'elder' ? 0x5d4a63 : shirt, .85));
+  paint(['hair', 'bun'], mat(hair, .7));
+  if (VV === 'D') {   // simple calm face + hair cap
+    const h = p.getObjectByName('headMesh'); h.geometry.computeBoundingSphere(); const R = h.geometry.boundingSphere.radius, c0 = h.geometry.boundingSphere.center;
+    const eye = mat(0x1a1a1f, .4), brow = mat(hair, .7);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(R * .085, 12, 10), eye); e.position.set(c0.x + sx * R * .32, c0.y + R * .08, c0.z + R * .9); e.scale.set(1, 1.15, .5); h.add(e);
+      const b = new THREE.Mesh(new THREE.CapsuleGeometry(R * .03, R * .2, 4, 8), brow); b.rotation.z = Math.PI / 2 + sx * .12; b.position.set(c0.x + sx * R * .32, c0.y + R * .3, c0.z + R * .86); h.add(b); }
+    const mo = new THREE.Mesh(new THREE.TorusGeometry(R * .15, R * .025, 6, 16, Math.PI * .8), mat(0x7a3d36, .5)); mo.rotation.z = Math.PI * 1.1; mo.position.set(c0.x, c0.y - R * .32, c0.z + R * .88); h.add(mo);
+    if (!p.getObjectByName('hair')) { const cap = new THREE.Mesh(new THREE.SphereGeometry(R * 1.05, 24, 16, 0, Math.PI * 2, 0, Math.PI * .5), mat(hair, .75)); cap.position.copy(c0).add(V(0, R * .08, -R * .08)); cap.rotation.x = -.35; h.add(cap); }
+  }
+}
+if (VV !== 'A') { dress(kid, 'kid'); dress(ther, 'ther'); dress(elder, 'elder'); dress(man, 'man'); }
+st.frame(t => {
+  const KS = S(kid, 'head'), ES = S(elder, 'head');
+  const v = t < 1.5 ? [[KS.x + 1.0, 1.25, KS.z - 1.9], [KS.x - .05, .75, KS.z + .1]] : [[ES.x + 1.3, 1.5, ES.z + 3.1], [ES.x + .35, .95, ES.z]];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: 46};
+});
+st.ready();
+</script></body></html>
