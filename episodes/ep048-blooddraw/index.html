@@ -21,6 +21,11 @@ const dev = await M('robots/veinBot48'); dev.position.copy(S(room, 'deviceSpot')
 const arm = await M('people/patientArm48');
 const pat = await M('people/mannequin-sit'); seatPatient(pat, dev, arm);
 const staff = await M('people/mannequin-walk'); staff.position.copy(S(room, 'staffSpot')); staff.rotation.y = -Math.PI * .7;
+// Ziv 15.12 (hidden text): the status screen sat behind the head/probe → lift it onto its own housing on top of the tower, angled to the camera.
+{ const tw = dev.getObjectByName('tower'), sc = dev.getObjectByName('screen'), body = dev.getObjectByName('towerBody');
+  const pod = new THREE.Mesh(new THREE.BoxGeometry(.2, .135, .035), body.material); pod.position.set(0, .56, .0); pod.rotation.x = -.18; pod.castShadow = true; tw.add(pod);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .1, 12), body.material); neck.position.set(0, .49, -.01); tw.add(neck);
+  sc.position.set(0, .56, .019); sc.rotation.x = -.18; sc.scale.set(1.12, 1.12, 1); pod.position.z = 0; }
 scene.updateMatrixWorld(true);
 const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
 const SS = {state: 'ready'}, scr = st.screen(dev.getObjectByName('screen'), (c, t, W, H) => drawStatus(c, t, W, H, SS), {light: .4});

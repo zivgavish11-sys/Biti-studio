@@ -275,7 +275,40 @@ export async function studio(opts = {}) {
     const c = cv.getContext('2d'); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     m.material = new THREE.MeshStandardMaterial({map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: light, roughness: .45});
     const update = (t = 0) => { c.save(); c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; draw(c, t, cv.width, cv.height); c.restore(); tex.needsUpdate = true; };
-    update(0); return {mesh: m, canvas: cv, ctx: c, tex, update};
+    update(0); SCREENS.push(m); return {mesh: m, canvas: cv, ctx: c, tex, update};
+  }
+  // Hidden-text check (Ziv 2026-12-15: "no more covered text"): every frame, each visible in-scene screen/card/sign is sampled on a 5×3 grid;
+  // a ray from the camera to each sample must not hit another visible, solid object first, and the screen must not be cut by the frame edge.
+  // Results go to window.OCC = [{t, name, hid, cut}] — tools/render.py `occ` mode turns them into a QA FAIL.
+  const SCREENS = []; window.OCC = [];
+  const occRay = new THREE.Raycaster(), occV = new THREE.Vector3();
+  const shown = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  const solid = o => { const ms = Array.isArray(o.material) ? o.material : [o.material]; return ms.some(mm => mm && mm.visible !== false && mm.colorWrite !== false && (!mm.transparent || mm.opacity > .35)); };
+  function occCheck(t) {
+    // cards drawn on top (depthTest off) can cover other screens: collect their projected rectangles first
+    const tops = SCREENS.filter(c => c.material && c.material.depthTest === false && shown(c)).map(c => { c.geometry.computeBoundingBox(); const b = c.geometry.boundingBox, xs = [], ys = [];
+      for (const X of [b.min.x, b.max.x]) for (const Y of [b.min.y, b.max.y]) for (const Z of [b.min.z, b.max.z]) { const q = c.localToWorld(new THREE.Vector3(X, Y, Z)).project(cam); xs.push(q.x); ys.push(q.y); }
+      return {c, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)}; });
+    for (const m of SCREENS) {
+      if (!shown(m) || !m.material || m.material.depthTest === false && !m.userData.occCut) { if (!shown(m)) continue; }
+      m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; let hid = 0, cut = 0, inside = 0, n = 0;
+      const sz = bb.getSize(new THREE.Vector3()); const ax = ['x', 'y', 'z'].sort((p, q) => sz[q] - sz[p]);   // two biggest axes = the screen plane
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+        const L = bb.min.clone(); L[ax[0]] += sz[ax[0]] * (.1 + .2 * i); L[ax[1]] += sz[ax[1]] * (.2 + .3 * j); L[ax[2]] += sz[ax[2]] * .5;
+        const P = m.localToWorld(L.clone()); occV.copy(P).project(cam); n++;
+        if (occV.z > 1 || Math.abs(occV.x) > 1 || Math.abs(occV.y) > 1) { cut++; continue; }
+        inside++;
+        if (tops.some(r => r.c !== m && r.c.renderOrder >= (m.renderOrder || 0) && occV.x > r.x0 && occV.x < r.x1 && occV.y > r.y0 && occV.y < r.y1 && (m.material.depthTest !== false || r.c.renderOrder > (m.renderOrder || 0)))) { hid++; continue; }
+        if (m.material.depthTest === false) continue;            // drawn on top: can't be covered, only cut
+        const d = P.distanceTo(cam.position); occRay.set(cam.position, P.clone().sub(cam.position).normalize()); occRay.far = d - .004;
+        const hits = occRay.intersectObject(scene, true);
+        if (hits.some(h => h.object !== m && h.object.isMesh && shown(h.object) && solid(h.object) && !SCREENS.includes(h.object))) hid++;
+      }
+      if (inside === 0) continue;                                 // fully off screen = not shown, fine
+      const px = (() => { const a = m.localToWorld(bb.min.clone()).project(cam), b = m.localToWorld(bb.max.clone()).project(cam); return Math.abs(a.x - b.x) * 540; })();
+      if (px < 40) continue;                                      // too small to read anyway
+      if (hid || cut) window.OCC.push({t: +t.toFixed(2), name: m.name || m.parent?.name || 'card', hid: hid / n, cut: cut / n});
+    }
   }
 
   const hookEnd = opts.hookEnd ?? ((S[1] ?? 4) + 0.6);
@@ -295,6 +328,8 @@ export async function studio(opts = {}) {
     if (r.fov) { cam.fov = r.fov; } else cam.fov = 55;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     if (r.overlay) r.overlay(t);
+    if (window.__occ) occCheck(t);
+    if (window.__occOnly) return true;
     hook.style.opacity = 1 - sm(hookEnd - 0.4, hookEnd, t);
     let fl = 0; for (let i = 1; i < S.length - 1; i++) fl += 0.22 * Math.max(0, 1 - Math.abs(t - S[i]) * 9); flash.style.opacity = r.noFlash ? 0 : fl;
     if (opts.outro === 'card') {

@@ -49,6 +49,19 @@ def main():
                 t0 = time.time(); pg.evaluate(f"renderAt({ts})")
                 pg.screenshot(path=os.path.join(o.epdir, "frames", f"fr_{ts}.jpg"), type="jpeg", quality=92)
                 print(ts, round(time.time() - t0, 2))
+        elif o.mode == "occ":   # hidden-text QA (Ziv 2026-12-15): step the whole timeline at 10 fps without drawing
+            tl = json.load(open(os.path.join(o.epdir, "timeline.json"))); end = o.b if o.b is not None else tl["end"]
+            pg.evaluate("window.__occ=true; window.__occOnly=true; window.OCC=[]")
+            t = o.a
+            while t < end: pg.evaluate(f"renderAt({t})"); t += .1
+            occ = pg.evaluate("window.OCC"); bad = {}
+            for r in occ:
+                k = (r["name"], "covered" if r["hid"] > 0 else "cut by the frame edge")
+                if (r["hid"] > 0) or r["cut"] > .15: bad.setdefault(k, []).append(r["t"])
+            json.dump(occ, open(os.path.join(o.epdir, "occ.json"), "w"))
+            if not bad: print("PASS  hidden text              no screen/card/sign covered or cut")
+            for (n, why), ts in bad.items(): print(f"FAIL  hidden text              '{n}' {why} at {ts[0]:.1f}-{ts[-1]:.1f}s ({len(ts)} checks)")
+            b.close(); srv.shutdown(); sys.exit(1 if bad else 0)
         elif o.mode == "sfx":
             json.dump(pg.evaluate("window.SFX"), open(os.path.join(o.epdir, "sfx.json"), "w"))
             print("sfx cues written")
