@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// People v2 round 2 (Ziv 15.12): stronger beard, expressions, baby, role outfits (doctor coat, courier). t 1 = doctor · nurse · courier · t 2 = baby + mom · t 3.0–3.7 = dad's 8 expressions
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, restPose, setExpression} from '/engine/lib/people.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const pl = (w, h, c, pos, rx = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({color: c, roughness: .9})); m.material.userData.real = true; m.position.set(...pos); m.rotation.x = rx; m.receiveShadow = true; scene.add(m); };
+pl(40, 40, 0xe9e4dc, [0, 0, 0], -Math.PI / 2); pl(40, 8, 0xd8d2c8, [0, 4, -2]);
+const M = async (n, x, z = 0) => { const o = (await st.model(n)).object; scene.add(o); o.position.set(x, 0, z); return o; };
+const doc = restPose(await M('people/mannequin-walk', -.85)), nurse = restPose(await M('people/mannequin-walk', 0)), cour = await M('people/mannequin-walk', .85); restPose(cour); cour.rotation.y = -.5;
+const mom = restPose(await M('people/mannequin-walk', 6)), baby = await M('people/mannequin-baby', 6.55);
+const dad = restPose(await M('people/mannequin-walk', 12));
+scene.updateMatrixWorld(true);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(0, .9, 0), exposure: .72});
+const key = new THREE.DirectionalLight(0xfff1e0, 1.4); key.position.set(4, 4, 6); scene.add(key); key.target.position.set(6, .9, 0); scene.add(key.target);
+dressPerson(doc, 'doctor'); dressPerson(nurse, 'nurse'); dressPerson(cour, 'courier'); dressPerson(mom, 'mom'); dressPerson(baby, 'baby'); dressPerson(dad, 'dad');
+const bb = new THREE.Box3().setFromObject(baby); baby.position.y += .55 - bb.min.y; baby.rotation.y = -.3;
+const stool = new THREE.Mesh(new THREE.BoxGeometry(.45, .55, .4), new THREE.MeshStandardMaterial({color: 0xb88a5a, roughness: .7})); stool.material.userData.real = true; stool.position.set(6.55, .275, 0); scene.add(stool);
+const MOODS = ['smile', 'happy', 'calm', 'neutral', 'surprised', 'worried', 'sad', 'angry'];
+st.frame(t => {
+  let v;
+  if (t < 1.5) v = [[0, 1.1, 6.0], [0, .85, 0]];
+  else if (t < 2.5) { const h = baby.getObjectByName('head').getWorldPosition(new THREE.Vector3()); v = [[h.x + .1, h.y + .55, h.z + .75], [h.x, h.y, h.z]]; }
+  else if (t >= 4) { const h = dad.getObjectByName('headMesh').getWorldPosition(new THREE.Vector3()); setExpression(dad, t < 4.05 ? 'smile' : 'happy'); v = [[h.x + .12, h.y + .04, h.z + .7], [h.x, h.y - .03, h.z]]; }
+  else { setExpression(mom, MOODS[Math.round((t - 3) * 10)] || 'smile'); const h = mom.getObjectByName('headMesh').getWorldPosition(new THREE.Vector3()); v = [[h.x + .12, h.y + .04, h.z + .7], [h.x, h.y - .03, h.z]]; }
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: 40};
+});
+st.ready();
+</script></body></html>
