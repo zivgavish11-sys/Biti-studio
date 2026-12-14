@@ -1,0 +1,76 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP048-blooddraw — autonomous blood-draw machine: near-infrared + ultrasound + Doppler. pro-v3 studio warm (ep023–036 light), NEW set: buildings/drawClinic48 + robots/veinBot48 + people/patientArm48 (media kit, not an Aletta replica).
+// Ziv 9.12: hook 3 line, SCREEN TEXT "מפחדים מבדיקת דם?" (Ziv 10.12). Keyword CTA 'וריד' (DM = Vitestro's own video). No Biti on screen. No blood outside the tubes. 94.5% always with 'כשנמצא וריד מתאים'.
+// Phrases: 0-1 hook | 2-3 then it sticks. alone | 4 how? | 5-6 arm in the cradle, button | 7-10 near-infrared → vein = dark line | 11-13 ultrasound depth + path | 14-15 flow → not the artery
+//          16-19 needle in, tubes fill, needle out | 20 TWIST | 21-23 move → needle detaches, stops | 24-25 no suitable vein → no attempt | 26-30 Dutch trial | 31-35 2026 US approval, staff supervises | 36-37 keyword
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {seatPatient, skinX, veinShow, nirSweep, probe, needle, detach, cuff, tubes, flow, drawStatus, drawNIR, drawUS, drawDoppler, drawTrial, drawFDA} from '/engine/props/fx-ep048.js';
+const st = await studio({look: 'hero', episode: 48, fog: .001, outro: 'card', outroAt: 36,
+  hook: ['מפחדים', 'מבדיקת <span class="pill">דם?</span>'], hookEnd: 3.4,
+  keys: ['הווריד', 'לבד.', 'איך?', 'כפתור.', 'אדום', 'בולע', 'כהה.', 'אולטרסאונד', 'בעורק.', 'נכנסת.', 'החשוב:', 'מתנתקת,', 'מנסה.', 'בהולנד,', 'מתאים,', 'הראשונה,', 'אישור', 'ומשגיח', 'וריד,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "וריד"';
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/drawClinic48'); room.updateMatrixWorld(true);
+const dev = await M('robots/veinBot48'); dev.position.copy(S(room, 'deviceSpot'));
+const arm = await M('people/patientArm48');
+const pat = await M('people/mannequin-sit'); seatPatient(pat, dev, arm);
+const staff = await M('people/mannequin-walk'); staff.position.copy(S(room, 'staffSpot')); staff.rotation.y = -Math.PI * .7;
+scene.updateMatrixWorld(true);
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const SS = {state: 'ready'}, scr = st.screen(dev.getObjectByName('screen'), (c, t, W, H) => drawStatus(c, t, W, H, SS), {light: .4});
+st.screen(room.getObjectByName('monScreen'), (c, t, W, H) => { c.fillStyle = '#1d2530'; c.fillRect(0, 0, W, H); c.fillStyle = '#33415a'; for (let i = 0; i < 5; i++) c.fillRect(W * .08, H * (.15 + i * .15), W * (.6 - (i % 2) * .2), H * .06); });
+const NI = {u: 0}, ni = cardOn(.3, .19, (c, t, W, H) => drawNIR(c, t, W, H, NI));
+const US = {k: 0}, us = cardOn(.26, .2, (c, t, W, H) => drawUS(c, t, W, H, US));
+const DP = {k: 0}, dp = cardOn(.26, .18, (c, t, W, H) => drawDoppler(c, t, W, H, DP));
+const TR = {k: 0}, tr = cardOn(.5, .32, (c, t, W, H) => drawTrial(c, t, W, H, TR));
+const FD = {k: 0}, fd = cardOn(.6, .2, (c, t, W, H) => drawFDA(c, t, W, H, FD));
+const sweep = nirSweep(scene, dev, arm), fl = flow(scene, arm);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [pat, staff], focus: V(.5, .9, 0), exposure: .62});
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  const C = S(dev, 'creaseSpot');
+  // hook (0–3.7): the machine already scans, then the needle goes in on "דוקרת. לבד."
+  const hookScan = t < 2.7, hookStick = t >= 2.7 && t < 4.6;
+  SS.state = t < 2.7 ? 'scan' : t < A[7] - .1 ? (t < 4.3 ? 'go' : 'ready') : t < A[16] ? 'scan' : t < B[19] ? 'fill' : t < A[24] ? (t > A[22] ? 'stop' : 'fill') : t < B[25] + .2 ? 'novein' : 'done'; scr.update(t);
+  const nirU = hookScan ? sm(.2, 2.5, t) : sm(A[8], B[8], t);
+  sweep.set(nirU, hookScan || (t > A[8] - .1 && t < B[8] + .2) ? 1 : 0);
+  veinShow(arm, hookScan ? sm(.6, 2.2, t) : t > A[9] && t < B[19] ? 1 : t >= 2.7 && t < 4.3 ? 1 : 0);
+  const xk = win(t, A[11] - .1, B[15] + .2, .35); skinX(arm, xk); veinShow(arm, win(t, A[14] - .1, B[15] + .2, .3), 'artery');
+  probe(dev, win(t, A[12] - .2, B[15] + .2, .35)); fl.set(t > A[14] && t < B[15] + .2 ? 1 : 0, t);
+  cuff(dev, win(t, A[16] - .3, B[19], .3));
+  const car = dev.getObjectByName('needleCarriage');
+  if (t > A[22] - .1 && t < B[23] + .4) { needle(dev, 1); detach(dev, sm(A[22], A[22] + .5, t)); }
+  else { car.rotation.z = .35; needle(dev, hookStick ? sm(3.2, 3.9, t) * (1 - sm(4.2, 4.6, t)) : t > A[17] - .2 && t < A[19] ? sm(A[17] - .2, B[17], t) : t >= A[19] && t < B[19] + .3 ? 1 - sm(A[19], B[19], t) : t > A[21] && t < A[22] ? 1 : 0); }
+  tubes(dev, t > A[18] - .1 ? [sm(A[18], B[18] + .3, t), sm(A[18] + .4, B[19], t), t > A[31] ? 1 : 0] : 0);
+  NI.u = sm(A[8], B[10] - .5, t); ni.update(t); ni.mesh.visible = t > A[8] - .1 && t < B[10] + .2; ni.mesh.position.copy(C).add(V(-.1, .38, .25)); ni.mesh.lookAt(C.clone().add(V(.05, .6, 1.4)));
+  US.k = sm(A[12] + .2, B[13], t); us.update(t); us.mesh.visible = t > A[12] && t < A[14] - .05; us.mesh.position.copy(C).add(V(-.12, .34, .22)); us.mesh.lookAt(C.clone().add(V(.15, .55, 1.2)));
+  DP.k = sm(A[14], B[15] - .3, t); dp.update(t); dp.mesh.visible = t > A[14] - .05 && t < B[15] + .3; dp.mesh.position.copy(C).add(V(-.12, .34, .22)); dp.mesh.lookAt(C.clone().add(V(.15, .55, 1.2)));
+  TR.k = sm(A[26], B[30] - .5, t); tr.update(t); tr.mesh.visible = t > A[26] - .1 && t < B[30] + .3; tr.mesh.position.copy(C).add(V(-.35, .85, .2)); tr.mesh.lookAt(C.clone().add(V(.05, .95, 1.6)));
+  FD.k = sm(A[31], A[32] + .3, t); fd.update(t); fd.mesh.visible = t > A[31] - .1 && t < B[35] + .3; fd.mesh.position.copy(C).add(V(.35, .62, .3)); fd.mesh.lookAt(C.clone().add(V(.5, .75, 1.75)));
+  // ---- camera ----
+  const EYE = [[1.9, 1.5, 2.3], [.2, .82, 0]];
+  const WIDE = [[C.x + .9, C.y + 1.1, C.z + 2.4], [C.x - .05, C.y + .35, C.z]];
+  const NIR = [[C.x + .05, C.y + .6, C.z + 1.4], [C.x - .06, C.y + .25, C.z + .1]];
+  const USV = [[C.x + .15, C.y + .55, C.z + 1.2], [C.x - .07, C.y + .24, C.z + .1]];
+  const NEED = [[C.x + .5, C.y + .35, C.z + .75], [C.x + .08, C.y + .1, C.z - .05]];
+  const STOP = [[C.x + .45, C.y + .4, C.z + .8], [C.x + .08, C.y + .12, C.z]];
+  const TRI = [[C.x + .05, C.y + .95, C.z + 1.6], [C.x - .3, C.y + .7, C.z + .15]], FDV = [[C.x + .5, C.y + .75, C.z + 1.75], [C.x + .3, C.y + .5, C.z + .25]];
+  const [cp, ct] = camPath(t, [k(0, EYE), k(3.3, EYE), k(4.0, NEED), k(4.4, NEED), k(A[4] + .1, WIDE), k(B[6], WIDE), k(A[7] + .3, NIR), k(B[10], NIR), k(A[11] + .3, USV), k(B[15], USV),
+    k(A[16] + .3, NEED), k(B[19], NEED), k(A[20] + .2, WIDE), k(A[21] + .3, STOP), k(B[23], STOP), k(A[24] + .2, NIR), k(B[25], NIR), k(A[26] + .3, TRI), k(B[30], TRI), k(A[31] + .3, FDV), k(B[35], FDV), k(A[36] + .2, EYE), k(END, EYE)]);
+  PL.update(t, ct);
+  return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(S(dev, 'cradle'), 'עריסה', A[5], B[5] + .2, -170, 220);
+    tag(S(dev, 'button'), 'כפתור', A[6], B[6] + .3, 170, 220);
+    tag(S(staff, 'head'), 'איש צוות משגיח', A[34], B[35] + .2, -120, -160);
+  }};
+});
+st.ready();
+</script></body></html>
