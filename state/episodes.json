@@ -1,5 +1,5 @@
 {
- "next_episode": 46,
+ "next_episode": 47,
  "episodes": [
   {
    "n": 1,
@@ -653,6 +653,26 @@
     "keyword": null
    },
    "posted": "scheduled Buffer 2026-12-16 18:00 Israel IG 6b1aa8d110743a008f028763 / FB 6b1aa8d159c3064330a43580 / TikTok 6b1aa8d259c3064330a43581 (Ziv pre-approved 10.12). 51.2 s, QA pass. Voice = line-1 clip + main take. | 13.12: re-rendered without flicker stripes (cyclorama z-fight fix), Buffer video asset replaced on all 3 posts (6b1dfc5875ca88f1d01c19ad), same audio + caption, QA stripe check pass."
+  },
+  {
+   "n": 46,
+   "slug": "ep046-qtrobot",
+   "title": "רובוט שעוזר בטיפול בילדים עם אוטיזם?",
+   "date": "2026-12-17",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "רצף"
+   },
+   "posted": "scheduled Buffer 2026-12-17 18:00 Israel IG 6b201a45b8cec1aefa9f1cc1 / FB 6b201a461dbe0d41261ccedf / TikTok 6b201a46b8cec1aefa9f1cc6 (Ziv OK 14.12). 51.3 s, QA pass. Voice: 'כמו נפנוף ידיים' cut (factcheck). DM: Luxembourg paper (orbilu)."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
