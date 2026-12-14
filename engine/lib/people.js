@@ -42,9 +42,13 @@ export function dressPerson(p, preset) {
   const rc = new THREE.Raycaster(); h.updateMatrixWorld(true);
   const SF = (x, y, dz = .015) => { const o = h.localToWorld(F(x, y, 3)), d = h.localToWorld(F(x, y, 0)).sub(o).normalize(); rc.set(o, d); const hit = rc.intersectObject(h, true)[0];
     if (!hit) return F(x, y, .9); const L = h.worldToLocal(hit.point.clone()); L.z += dz * R; return L; };
-  if (P.beard) { const bm = mat(new THREE.Color(P.hair).lerp(new THREE.Color(P.skin), .25).getHex(), .95);
-    add(new THREE.SphereGeometry(R * 1.035, 28, 16, Math.PI * .14, Math.PI * .72, Math.PI * .6, Math.PI * .34), bm, F(0, 0, 0));            // full short beard on jaw + chin
-    add(new THREE.CapsuleGeometry(R * .06, R * .34, 4, 8), bm, F(0, -.19, .97)).rotation.z = Math.PI / 2;                                      // moustache
+  if (P.beard) { const bm = mat(new THREE.Color(P.hair).lerp(new THREE.Color(P.skin), .2).getHex(), .95), B_ = R * 1.03;
+    const sec = (p0, pl, t0, tl) => add(new THREE.SphereGeometry(B_, 32, 18, Math.PI * p0, Math.PI * pl, Math.PI * t0, Math.PI * tl), bm, F(0, 0, 0));
+    // real beard: jaw + chin below the lower lip, cheeks on the sides up to the sideburns — the lips stay free (Ziv 15.12)
+    sec(.08, .84, .665, .28);                 // chin + under the jaw
+    sec(.08, .3, .55, .16); sec(.62, .3, .55, .16);   // left / right cheeks (front around the mouth stays skin)
+    add(new THREE.CapsuleGeometry(R * .045, R * .3, 4, 8), bm, F(0, -.205, .985)).rotation.z = Math.PI / 2;                                   // moustache above the upper lip
+    for (const sx of [-1, 1]) { const c_ = add(new THREE.CapsuleGeometry(R * .045, R * .2, 4, 8), bm, F(sx * .24, -.37, .93)); c_.rotation.z = sx * .25; }   // corners: moustache → chin
     for (const sx of [-1, 1]) add(new THREE.CapsuleGeometry(R * .08, R * .3, 4, 8), bm, F(sx * .88, -.1, .25)).rotation.x = .2; }            // sideburns
   // face (expression-ready): eyes, brows, 7 mouths — switch with setExpression(p, 'smile' | 'happy' | 'sad' | 'surprised' | 'worried' | 'angry' | 'neutral' | 'calm')
   const browM = mat(P.hairStyle === 'bald' || P.hairStyle === 'bun' ? 0x9a948c : P.hair, .7), lip = mat(0x7a3d36, .5), mouthIn = mat(0x5a2423, .6);
