@@ -6,3 +6,5 @@ Sources: spectrum.ieee.org/blood-draw-robot-vitestro-aletta · wusf.org/text/hea
 2. · "פוחדים מבדיקת דם?" · "אם אתם פוחדים מבדיקות דם, אל תעבירו את הסרטון הזה." (series format)
 3. x-ray: vein lights up under the skin on an ultrasound screen · "היא רואה את הווריד" · "לפני שהיא דוקרת, המכונה הזאת רואה לכם את הווריד מתחת לעור."
 4. counter 94.5% · "94.5% בניסיון הראשון" · "ביותר מאלף שש מאות אנשים, הרובוט הזה מצא וריד כבר בניסיון הראשון, ברוב המקרים."
+
+✅ Ziv 14.12: script OK; CTA "כתבו וריד, ונשלח לכם סרטון של המכונה בפעולה." DM = Vitestro official video (homepage Vimeo, Ziv watched it: "מעולה"): https://player.vimeo.com/video/1152241746 . cta.keyword = "וריד".
