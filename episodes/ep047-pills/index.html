@@ -70,6 +70,7 @@ st.frame(t => {
   else [cp, ct] = camPath(t, [k(0, KIT), k(A[2] + .2, PILE), k(B[7], PILE), k(A[8] + .3, SIZE), k(B[10], SIZE), k(A[11] + .3, LOAD), k(B[13], LOAD),
     k(A[14] + .1, SIZE), k(A[15] + .2, FRONT), k(A[17] + .2, FRONT), k(A[18] + .2, XR), k(B[19], XR), k(A[20] + .2, KIT), k(A[25] + .2, LOCK), k(B[29], LOCK), k(A[30] + .2, KIT), k(END, KIT)]);
   PL.update(t, ct);
+  st.renderer.toneMappingExposure *= 1 - .8 * (1 - sm(1.2, 2.6, t));   // QA glare @0–1 s
   return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
     const PJ = v => st.proj(v);
     const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
