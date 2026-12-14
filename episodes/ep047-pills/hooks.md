@@ -5,3 +5,5 @@ Facts (herohealth.com/our-product): up to 90-day supply of 10 medications; pour 
 2. · "סבא שלכם לוקח הרבה כדורים?" · "אם סבא או סבתא שלכם לוקחים הרבה תרופות, אל תעבירו את הסרטון הזה." (series format)
 3. phone buzzing in the grandchild's pocket: "סבא לא לקח את הכדור" · "הנכד מקבל הודעה" · "סבא שכח את הכדור. והטלפון שלכם כבר יודע."
 4. x-ray of the box: pills sliding through channels into one cup · "מה קורה בפנים?" · "בתוך הקופסה הזאת, כדורים מתמיינים לבד, לכוס אחת."
+
+✅ Ziv 14.12: script OK; keyword CTA "כתבו תרופות, ונשלח לכם מה לבדוק לפני שקונים קופסה כזאת." (DM = short fact-checked checklist: how many meds, family alert, lock, where to buy — Hero US-only, monthly subscription). cta.keyword = "תרופות".

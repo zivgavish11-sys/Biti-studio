@@ -14,6 +14,8 @@ Biti episodes only: 1) ideas, 2) script, 3) build, publishing of videos. Never t
 
 - **No Biti on screen (Ziv 2026-12-09, from ep038):** "אני לא רוצה יותר את ביטי על המסך, היא מפריעה" — no bitiOrb / orbRig in any shot (hook, middle, end card). Overrides every 'Biti on screen' rule below. Biti stays the voice only. CTA tag biti: [].
 
+- **Every episode ends with a keyword CTA (Ziv 2026-12-14, from ep046 — overrides "only when it fits" and every "תעקבו" ending below):** the last spoken line (also on screen and at the end of the caption) is "כתבו <מילה>, ונשלח לכם <מה>" instead of "עוד הסברים כאלה? תעקבו." Ziv: comment-driving endings work better than the follow line. Propose the keyword + what we send with each script; the DM content (link/list) goes through the fact-checker before recording. End card keeps the Follow button as a visual only. Tag `cta.keyword` in episodes.json.
+
 ## Fact-check before Ziv records (Ziv 2026-11-08)
 **Order (Ziv 2026-11-20):** send Ziv the script text FIRST; only after he approves it, fire the fact-checker, apply its fixes, then send the final TTS text for recording.
 The fact-checker has no schedule — you call it. Right after you commit `episodes/epNNN-slug/script.txt` (before sending the TTS text to Ziv), fire it:
