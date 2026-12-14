@@ -6,6 +6,7 @@
 // Phrases: 0-1 hook | 2-3 then it sticks. alone | 4 how? | 5-6 arm in the cradle, button | 7-10 near-infrared → vein = dark line | 11-13 ultrasound depth + path | 14-15 flow → not the artery
 //          16-19 needle in, tubes fill, needle out | 20 TWIST | 21-23 move → needle detaches, stops | 24-25 no suitable vein → no attempt | 26-30 Dutch trial | 31-35 2026 US approval, staff supervises | 36-37 keyword
 import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
 import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
 import {seatPatient, skinX, veinShow, nirSweep, probe, needle, detach, cuff, tubes, flow, drawStatus, drawNIR, drawUS, drawDoppler, drawTrial, drawFDA} from '/engine/props/fx-ep048.js';
 const st = await studio({look: 'hero', episode: 48, fog: .001, outro: 'card', outroAt: 36,
@@ -35,6 +36,26 @@ const US = {k: 0}, us = cardOn(.26, .2, (c, t, W, H) => drawUS(c, t, W, H, US));
 const DP = {k: 0}, dp = cardOn(.26, .18, (c, t, W, H) => drawDoppler(c, t, W, H, DP));
 const TR = {k: 0}, tr = cardOn(.5, .32, (c, t, W, H) => drawTrial(c, t, W, H, TR));
 const FD = {k: 0}, fd = cardOn(.6, .2, (c, t, W, H) => drawFDA(c, t, W, H, FD));
+// Card v2 demo (Ziv 15.12, point 2): ?cards=v2
+const CV2 = new URLSearchParams(location.search).get('cards') === 'v2';
+const nirDraw = (c, t, r) => { const {x, y, w, h, p} = r, u = NI.u;
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#e9c9b4'); g.addColorStop(1, '#d9b39b'); c.fillStyle = g; c.fillRect(x, y, w, h);   // skin
+  const sx = x + w * (1 - u); c.save(); c.beginPath(); c.rect(sx, y, x + w - sx, h); c.clip();
+  c.fillStyle = 'rgba(40,30,70,.18)'; c.fillRect(sx, y, x + w - sx, h);
+  c.strokeStyle = '#2a2140'; c.lineCap = 'round'; c.lineWidth = 4.2 * p; c.beginPath(); c.moveTo(x + w + 4 * p, y + h * .66); c.bezierCurveTo(x + w * .7, y + h * .58, x + w * .45, y + h * .42, x - 4 * p, y + h * .3); c.stroke(); c.restore();
+  c.fillStyle = 'rgba(122,100,255,.9)'; c.fillRect(sx - .6 * p, y, 1.2 * p, h); c.fillStyle = 'rgba(122,100,255,.22)'; c.fillRect(sx, y, 7 * p, h);
+  c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = '#1b1e24'; c.font = `700 ${6.2 * p}px Rubik`; c.globalAlpha = Math.min(1, u * 2);
+  c.fillText('הווריד = קו כהה', x + w - 3 * p, y + h - 4 * p); c.globalAlpha = 1; };
+const usDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.fillStyle = '#07080b'; c.fillRect(x, y, w, h); const cx = x + w * .58, cy = y - 8 * p;
+  c.save(); c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, h * 1.15, Math.PI * .3, Math.PI * .7); c.closePath(); c.clip();
+  for (let i = 0; i < 1800; i++) { const px_ = x + (i * 97.3) % w, py = y + (i * 61.7 + i * i * .013) % h; c.fillStyle = `rgba(210,215,225,${.07 + ((i * 7) % 10) / 45})`; c.fillRect(px_, py, 1 * p, .6 * p); }
+  c.fillStyle = '#020203'; c.beginPath(); c.ellipse(cx, y + h * .5, 8 * p, 5.5 * p, 0, 0, 7); c.fill(); c.restore();
+  const a = US.k; c.globalAlpha = a; c.strokeStyle = '#8ea6ff'; c.lineWidth = .8 * p; c.beginPath(); c.ellipse(cx, y + h * .5, 10.5 * p, 7.5 * p, 0, 0, 7); c.stroke();
+  c.setLineDash([1.6 * p, 1.4 * p]); c.beginPath(); c.moveTo(x + 4 * p, y + h * .5); c.lineTo(cx - 11 * p, y + h * .5); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#8ea6ff'; for (let i = 0; i <= 4; i++) c.fillRect(x + 3 * p, y + h * (.12 + i * .19), 2.5 * p, .45 * p);
+  c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = '#ffffff'; c.font = `700 ${6.4 * p}px Rubik`; c.fillText('עומק', cx - 13 * p, y + h * .5 - 2 * p); c.globalAlpha = 1; };
+const NI2 = CV2 ? glassCard(st, {w: .3, h: .2, title: 'אינפרה אדום', draw: nirDraw}) : null;
+const US2 = CV2 ? glassCard(st, {w: .28, h: .21, title: 'אולטרסאונד', draw: usDraw}) : null;
 const sweep = nirSweep(scene, dev, arm), fl = flow(scene, arm);
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [pat, staff], focus: V(.5, .9, 0), exposure: .62});
 const k = (t, s) => [t, V(...s[0]), V(...s[1])];
@@ -54,7 +75,11 @@ st.frame(t => {
   else { car.rotation.z = .35; needle(dev, hookStick ? sm(3.2, 3.9, t) * (1 - sm(4.2, 4.6, t)) : t > A[17] - .2 && t < A[19] ? sm(A[17] - .2, B[17], t) : t >= A[19] && t < B[19] + .3 ? 1 - sm(A[19], B[19], t) : t > A[21] && t < A[22] ? 1 : 0); }
   tubes(dev, t > A[18] - .1 ? [sm(A[18], B[18] + .3, t), sm(A[18] + .4, B[19], t), t > A[31] ? 1 : 0] : 0);
   NI.u = sm(A[8], B[10] - .5, t); ni.update(t); ni.mesh.visible = t > A[8] - .1 && t < B[10] + .2; ni.mesh.position.copy(C).add(V(-.1, .38, .25)); ni.mesh.lookAt(C.clone().add(V(.05, .6, 1.4)));
-  US.k = sm(A[12] + .2, B[13], t); us.update(t); us.mesh.visible = t > A[12] && t < A[14] - .05; us.mesh.position.copy(C).add(V(-.12, .34, .22)); us.mesh.lookAt(C.clone().add(V(.15, .55, 1.2)));
+  if (CV2) { const FCm = C.clone().add(V(.05, .6, 1.4)), VT = S(arm, 'veinTarget');
+    NI.u = sm(A[8], B[10] - .5, t); ni.mesh.visible = false; NI2.set(t, {show: win(t, A[8] - .1, B[10] + .2, .3), pos: C.clone().add(V(-.17, .36, .22)), face: FCm, target: VT});
+    US.k = sm(A[12] + .2, B[13], t); us.mesh.visible = false; US2.set(t, {show: win(t, A[12], A[14] - .05, .3), pos: C.clone().add(V(-.09, .36, .2)), face: C.clone().add(V(.15, .55, 1.2)), target: S(dev, 'probeTip')}); }
+  else {
+  US.k = sm(A[12] + .2, B[13], t); us.update(t); us.mesh.visible = t > A[12] && t < A[14] - .05; us.mesh.position.copy(C).add(V(-.12, .34, .22)); us.mesh.lookAt(C.clone().add(V(.15, .55, 1.2))); }
   DP.k = sm(A[14], B[15] - .3, t); dp.update(t); dp.mesh.visible = t > A[14] - .05 && t < B[15] + .3; dp.mesh.position.copy(C).add(V(-.12, .34, .22)); dp.mesh.lookAt(C.clone().add(V(.15, .55, 1.2)));
   // trial card: no count-up, never show a partial %
   TR.k = 1; tr.update(t); tr.mesh.visible = t > A[28] - .1 && t < B[30] + .3; tr.mesh.position.copy(C).add(V(-.35, .85, .2)); tr.mesh.lookAt(C.clone().add(V(.05, .95, 1.6)));
@@ -72,6 +97,7 @@ st.frame(t => {
   PL.update(t, ct);
   st.renderer.toneMappingExposure *= 1 - .8 * (1 - sm(1.2, 2.6, t));   // QA glare @0–1 s
   return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    if (CV2) { NI2.leader(t2); US2.leader(t2); }
     const PJ = v => st.proj(v);
     const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
     tag(S(dev, 'cradle'), 'עריסה', A[5], B[5] + .2, -170, 220);
