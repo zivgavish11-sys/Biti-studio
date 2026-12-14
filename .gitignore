@@ -10,3 +10,4 @@ news/*/out-flat/
 episodes/*/*.wav
 episodes/*/sfx.json
 episodes/*/src/
+episodes/*/occ.json
