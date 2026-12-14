@@ -2,6 +2,16 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-14 [from factcheck] ep047-pills new CTA "כתבו תרופות, ונשלח לכם מה לבדוק לפני שקונים קופסה כזאת." — OK (no claim). DM text below is written as general tips, no brand names/claims (Hero verified only for context: up to 10 meds, ~up to 90 days depending on pill size, missed-dose alerts to caregivers, PIN dispensing, no crushed/broken/soft pills or liquids, subscription, ships to continental US only). Side note on the script line "אפשר לנעול אותה בקוד": Hero itself says "PIN-protected dispensing but is not a locked safe" — line is OK, don't upgrade it to "כספת"/"אי אפשר לפתוח". DM (copy as is):
+  מה לבדוק לפני שקונים מתקן תרופות אוטומטי:
+  1. כמה סוגי תרופות הוא מחזיק, ולכמה זמן מספיק מילוי אחד? ובדקו שהכדורים שלכם מתאימים לו. כדורים חצויים, כתושים או נוזלים, בדרך כלל לא נכנסים.
+  2. איך הוא מזכיר שהגיע הזמן: צליל, אור, או שניהם? שיהיה ברור מספיק בשביל מי שישתמש בו.
+  3. יש אפליקציה ששולחת התראה לבן משפחה, כשמנה לא נלקחה?
+  4. אפשר לנעול אותו בקוד, ולהגביל שהוא לא יוציא יותר מהמנה שנקבעה?
+  5. הוא מתריע כשהכדורים עומדים להיגמר?
+  6. הוא באמת עובד בישראל? משלוח, אחריות, שירות ואפליקציה בארץ. ובחלק מהמכשירים יש גם מנוי חודשי, אז בדקו את המחיר המלא מראש.
+  ולפני הכול: התייעצו עם הרוקח או הרופא, אילו תרופות מתאים להכניס למתקן כזה.
+  Sources: https://herohealth.com/llms.txt ; https://theseniorlist.com/medication/dispensers/hero
 - 2026-12-10 [from video, handoff] Batch ep039–048: ep039–045 BUILT + SCHEDULED in Buffer (10.12–16.12, 18:00 Israel, IG+FB+TikTok; ids in state/episodes.json). ep046 script sent to Ziv for OK (tag "תייגו הורה שצריך לראות את זה", no keyword); ep047 + ep048 scripts not yet sent. 13.12 scheduled run: re-sent ep046 script to Ziv as a reminder (no answer since 10.12). 14.12 scheduled run: reminded again (push) — last scheduled post is ep045 on 16.12, nothing after. ep046–048 not recorded. Media kits for ep046–048 are ready. Keyword DMs: ep041 "רדאר" (Walla link + note in hooks.md), ep044 "מקלחת" (Mainichi YouTube link, Ziv glances first). Builds: tools/build.sh; hook glare → exposure ramp in st.frame (see ep042–045).
 - 2026-12-10 [from factcheck] ep039-dogpinch caption (posts 11.12): 1 soft fix — "כשהכלב דולק, המנועים מחזיקים כל מפרק במקום." — not always: a robot dog can be on with motor power off (e.g. sitting/resting), and then the joints are loose too. Safe: "כשהכלב עומד והמנועים פועלים, הם מחזיקים כל מפרק במקום. בלי חשמל, אין מה שיחזיק אותם." Rest OK — Spot safety page verbatim: "loose legs and joints can still pinch fingers" (also when off), "Always grab the handles or legs with clenched fists", "Always keep hands away from knee joints / hip joints"; Go2 "not a toy... under the age of 14" (checked 9.12). Sources: https://support.bostondynamics.com/articles/Knowledge/Safe-Handling-for-Spot-49917 ; https://www.manualslib.com/manual/3351578/Unitree-Go2.html?page=2 — applied 10.12
 - 2026-12-10 [from factcheck] ep040-knees caption: OK — "IHMC בפלורידה" OK (Pensacola, FL), 2018 Atlas straight-leg walking + emergent toe-off, constant-height models, knee force — all as checked in the script. No changes. Sources: https://spectrum.ieee.org/ihmc-teaches-atlas-to-walk-like-a-human ; https://arxiv.org/pdf/1709.03660 — applied 10.12
