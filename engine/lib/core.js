@@ -29,7 +29,27 @@ export function camKF(t, kfs) {
 }
 /** camPath: smooth continuous camera through keyframes [[t,[pos],[target]],...] (Catmull-Rom, never stops at a keyframe).
  *  Hero look (Ziv 2026-11-08, like grouper.explains): one world, the camera flies from object to object with constant zoom in/out instead of scene cuts. */
+// Camera never freezes (Ziv 2026-12-15, grouper reference): any hold (two equal keyframes, or before the first / after the last one)
+// becomes a slow push-in (~8%) + small orbit (alternating direction), and a soft hand-held 'breathing' runs on top all the time.
+// Turn off per episode with window.CAM_STILL = true (only if Ziv asks).
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('still')) window.CAM_STILL = true;   // before/after demos
+function liveKF(kfs) {
+  if (kfs.__live) return kfs.__live; const out = kfs.map(k => [k[0], V(...k[1]), V(...k[2])]); let sgn = 1;
+  const drift = (cp, ct, dt, s) => { const a = s * Math.min(.14, .035 * dt), off = cp.clone().sub(ct); off.applyAxisAngle(V(0, 1, 0), a); off.multiplyScalar(1 - Math.min(.1, .028 * dt)); return ct.clone().add(off).add(V(0, -.012 * dt * (off.length() / 3), 0)); };
+  for (let i = 0; i < out.length - 1; i++) { const [t0, p0, c0] = out[i], [t1, p1, c1] = out[i + 1]; const dt = t1 - t0;
+    if (dt > .35 && p0.distanceTo(p1) < .03 && c0.distanceTo(c1) < .03) { out[i + 1][1] = drift(p0, c0, dt, sgn); sgn = -sgn; } }
+  const L = out[out.length - 1]; out.push([L[0] + 6, drift(L[1], L[2], 6, sgn), L[2].clone()]);
+  const F = out[0]; out.unshift([F[0] - 3, drift(F[1], F[2], 3, -1), F[2].clone()]);
+  try { Object.defineProperty(kfs, '__live', {value: out, enumerable: false}); } catch (e) {}
+  return out;
+}
 export function camPath(t, kfs) {
+  if (typeof window !== 'undefined' && window.CAM_STILL) return camPathRaw(t, kfs);
+  const [cp, ct] = camPathRaw(t, liveKF(kfs)); const d = cp.distanceTo(ct);
+  const br = V(Math.sin(t * .53) + .5 * Math.sin(t * 1.31 + 2), .7 * Math.sin(t * .41 + 1), .5 * Math.sin(t * .29 + 4)).multiplyScalar(.006 * d);   // hand-held breathing
+  return [cp.add(br), ct];
+}
+function camPathRaw(t, kfs) {
   const n = kfs.length; if (t <= kfs[0][0]) return [V(...kfs[0][1]), V(...kfs[0][2])]; if (t >= kfs[n - 1][0]) return [V(...kfs[n - 1][1]), V(...kfs[n - 1][2])];
   let i = 0; while (i < n - 2 && t > kfs[i + 1][0]) i++;
   const h = kfs[i + 1][0] - kfs[i][0], u = (t - kfs[i][0]) / h;
