@@ -18,6 +18,9 @@ ffmpeg -v error -y -i "$EP/voice.mp3" -i "$EP/music.wav" -filter_complex \
  "[0:a]aresample=44100,pan=stereo|c0=c0|c1=c0,asplit=2[v][sc];[1:a]volume=0.14[m];[m][sc]sidechaincompress=threshold=0.03:ratio=4:attack=60:release=800[md];[v]apad=whole_dur=$END[vp];[vp][md]amix=inputs=2:duration=longest:normalize=0,atrim=0:$END,alimiter=limit=0.95,loudnorm=I=-15:TP=-1.5:LRA=11" \
  -ar 44100 -c:a aac -b:a 192k "$OUT/mix.m4a"
 
+echo "== hidden-text check (Ziv 2026-12-15)"
+python3 tools/render.py occ "$EP" --port 8769 | grep -v "^console" || { echo "HIDDEN TEXT — fix the scene before building (see $EP/occ.json)"; exit 3; }
+
 echo "== video render (2 parallel halves)"
 python3 tools/render.py video "$EP" "$OUT/a.mp4" --from 0 --to "$HALF" --port 8771 > "$OUT/a.log" 2>&1 & PA=$!
 python3 tools/render.py video "$EP" "$OUT/b.mp4" --from "$HALF" --port 8772 > "$OUT/b.log" 2>&1 & PB=$!

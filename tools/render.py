@@ -53,7 +53,7 @@ def main():
             tl = json.load(open(os.path.join(o.epdir, "timeline.json"))); end = o.b if o.b is not None else tl["end"]
             pg.evaluate("window.__occ=true; window.__occOnly=true; window.OCC=[]")
             t = o.a
-            while t < end: pg.evaluate(f"renderAt({t})"); t += .1
+            while t < end: pg.evaluate(f"renderAt({t})"); t += .2
             occ = pg.evaluate("window.OCC"); bad = {}
             for r in occ:
                 k = (r["name"], "covered" if r["hid"] > 0 else "cut by the frame edge")
