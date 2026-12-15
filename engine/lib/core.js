@@ -311,6 +311,7 @@ export async function studio(opts = {}) {
       return {c, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys)}; });
     for (const m of SCREENS) {
       if (!shown(m) || !m.material || m.material.depthTest === false && !m.userData.occCut) { if (!shown(m)) continue; }
+      if (m.userData.noText) continue;                            // a picture with no words (robot face, emotion card icons) — the hidden-text rule is about text
       m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; let hid = 0, cut = 0, inside = 0, n = 0;
       const sz = bb.getSize(new THREE.Vector3()); const ax = ['x', 'y', 'z'].sort((p, q) => sz[q] - sz[p]);   // two biggest axes = the screen plane
       for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {

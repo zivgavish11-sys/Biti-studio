@@ -9,18 +9,18 @@ import * as THREE from 'three';
 const ACC = '#8ea6ff';
 const ease = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x));
 
-export function glassCard(st, {w = .34, h = .24, title = '', draw = null, px = 1024} = {}) {
+export function glassCard(st, {w = .34, h = .24, title = '', draw = null, px = 1024, name = ''} = {}) {
   const pad = .07;                                   // canvas margin for the shadow
   const S = st.screen([w * (1 + 2 * pad), h * (1 + 2 * pad * w / h)], (c, t, W, H) => paint(c, t, W, H), {light: 1, px});
   const m = S.mesh;
-  m.material = new THREE.MeshBasicMaterial({map: S.tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false});
-  m.renderOrder = 20; st.scene.add(m);
+  m.material = new THREE.MeshBasicMaterial({map: S.tex, transparent: true, depthTest: false, depthWrite: true, toneMapped: false});   // depthWrite: post passes (AO/DOF) see the card, not the set behind it
+  m.renderOrder = 20; m.name = name || 'card:' + title; st.scene.add(m);
   let state = {show: 0, target: null};
   function paint(c, t, W, H) {
     c.clearRect(0, 0, W, H);
     const mx = W * pad / (1 + 2 * pad), my = mx, x = mx, y = my, cw = W - 2 * mx, ch = H - 2 * my, p = cw / 100, rad = 7 * p;
     c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 5 * p; c.shadowOffsetY = 1.6 * p;
-    c.fillStyle = 'rgba(16,20,36,.97)'; c.beginPath(); c.roundRect(x, y, cw, ch, rad); c.fill(); c.restore();
+    c.fillStyle = 'rgba(16,20,36,1)'; c.beginPath(); c.roundRect(x, y, cw, ch, rad); c.fill(); c.restore();
     const g = c.createLinearGradient(0, y, 0, y + ch * .45); g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = g; c.beginPath(); c.roundRect(x, y, cw, ch, rad); c.fill();            // glass sheen on top
     c.strokeStyle = ACC; c.globalAlpha = .9; c.lineWidth = .7 * p; c.beginPath(); c.roundRect(x + .35 * p, y + .35 * p, cw - .7 * p, ch - .7 * p, rad); c.stroke(); c.globalAlpha = 1;
@@ -51,4 +51,12 @@ export function glassCard(st, {w = .34, h = .24, title = '', draw = null, px = 1
       c.restore();
     },
   };
+}
+
+/** cardFrom(st, {w, h, title, fn, state}) — re-skins an older flat card (draw fn (c, t, W, H, state) made for a w×h st.screen) as a Card v2 glass card
+ *  (Ziv 2026-12-15): same content inside the clean content area, glass frame + big title + leader around it. Size is chosen so the content keeps its aspect. */
+export function cardFrom(st, {w, h, title = '', fn, state = {}, px = 1024, scale = 1}) {
+  w *= scale; h *= scale;
+  const W2 = w * 1.08, contentW = W2 * .9, H2 = contentW * h / w + .22 * W2;   // glassCard content = 90% of the width, title row + margins = 22%
+  return glassCard(st, {w: W2, h: H2, title, px, draw: (c, t, r) => { c.save(); c.translate(r.x, r.y); fn(c, t, r.w, r.h, state); c.restore(); }});
 }

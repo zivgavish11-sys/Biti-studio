@@ -7,6 +7,8 @@
 //          14 how? | 15-16 dose time: lights + beeps | 17-19 one button → sorts → dose out | 20 TWIST | 21-24 missed → family phone alert, far away | 25-27 lock code + limit | 28-29 low alert | 30-31 keyword
 import {proLook} from '/engine/lib/look-pro.js';
 import {presenter, flyIn} from '/engine/lib/present.js';
+import {cardFrom} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
 import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
 import {xray, lid, doseLight, press, spin, levels, pillDrop, pour, bottlePile, drawClock, drawWeek, drawDose, drawAlert, drawLock, drawLow, drawFill} from '/engine/props/fx-ep047.js';
 const st = await studio({look: 'hero', episode: 47, fog: .001, outro: 'card', outroAt: 30,
@@ -27,23 +29,24 @@ const bot0 = (await st.model('everyday/pillBottle47')).object; bottlePile(S(kit,
 const hb = bot0.clone(true); scene.add(hb);
 scene.updateMatrixWorld(true);
 const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.material.transparent = true; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
-st.screen(kit.getObjectByName('clockFace'), (c, t, W, H) => drawClock(c, t, W, H, {h: 20, m: 0}));
+st.screen(kit.getObjectByName('clockFace'), (c, t, W, H) => drawClock(c, t, W, H, {h: 20, m: 0})).mesh.userData.noText = true;   // analog clock, no words
 const DS = {state: 'wait'}, scr = st.screen(box.getObjectByName('screen'), (c, t, W, H) => drawDose(c, t, W, H, DS), {light: .4});
 const AL = {k: 0}, ph = st.screen(phone.getObjectByName('screen'), (c, t, W, H) => drawAlert(c, t, W, H, AL), {light: .4});
 st.screen(desk.getObjectByName('monScreen'), (c, t, W, H) => { c.fillStyle = '#1d2530'; c.fillRect(0, 0, W, H); c.fillStyle = '#33415a'; for (let i = 0; i < 6; i++) c.fillRect(W * .08, H * (.15 + i * .12), W * (.5 + (i % 3) * .1), H * .05); });
-const WK = {k: 0}, wk = cardOn(.5, .32, (c, t, W, H) => drawWeek(c, t, W, H, WK));
-const FL = {k: 0}, fl = cardOn(.36, .22, (c, t, W, H) => drawFill(c, t, W, H, FL));
-const LK = {k: 0}, lk = cardOn(.22, .3, (c, t, W, H) => drawLock(c, t, W, H, LK));
-const LW = {k: 0}, lw = cardOn(.22, .3, (c, t, W, H) => drawLow(c, t, W, H, LW));
+const WK = {k: 0}, wk = cardFrom(st, {scale: .72, w: .5, h: .32, title: 'קל להתבלבל', fn: drawWeek, state: WK});   // Card v2 (Ziv 15.12)
+const FL = {k: 0}, fl = cardFrom(st, {scale: .56, w: .36, h: .22, title: 'מילוי אחד', fn: drawFill, state: FL});
+const LK = {k: 0}, lk = cardFrom(st, {scale: .85, w: .22, h: .3, title: 'קוד', fn: drawLock, state: LK});
+const LW = {k: 0}, lw = cardFrom(st, {scale: .85, w: .22, h: .3, title: 'התראה', fn: drawLow, state: LW});
 const LV = [.8, .6, .9, .7, .5, .85, .65, .75, .55, .9];
 box.updateMatrixWorld(true); const TOP = S(box, 'chuteTop').add(V(0, .17, 0));
 const drop = pillDrop(scene, box), pr = pour(scene, TOP.clone().add(V(.04, .1, .02)), TOP.clone().add(V(0, -.04, 0)));
 const ringL = new THREE.PointLight(0x8ea6ff, 0, .8, 2); scene.add(ringL);
-let PR = null; const PRES = new URLSearchParams(location.search).get('present') === '1';   // demo (Ziv 15.12): presentation move
+let PR = null; const PRES = new URLSearchParams(location.search).get('present') !== '0';   // default ON since the 15.12 re-build   // demo (Ziv 15.12): presentation move
 const BOXREST = box.position.clone();
-const FLY = new URLSearchParams(location.search).get('fly') === '1';   // demo (Ziv 15.12): flyIn like grouper's eye — the phone slides in beside the box, then leaves with the camera
+const FLY = new URLSearchParams(location.search).get('fly') !== '0';   // default ON since the 15.12 re-build (Ziv approved flyIn)   // demo (Ziv 15.12): flyIn like grouper's eye — the phone slides in beside the box, then leaves with the camera
 const ph2 = phone.clone(true); ph2.scale.multiplyScalar(1.6); ph2.visible = false; scene.add(ph2); let PH2REST = null;
-const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [elder, kidP], focus: V(0, 1, 0), exposure: .62});
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .62});
+dressPerson(elder, 'grandpa'); dressPerson(kidP, 'mom');   // people style D (Ziv 15.12), after proLook
 const k = (t, s) => [t, V(...s[0]), V(...s[1])];
 st.frame(t => {
   if (PRES) { PR = PR || presenter(box, {lift: .2, yaw: .55, tilt: -.12}); PR.set(t, {k: win(t, A[14] - .3, B[19] + .4, .55), toward: BOXREST.clone().add(V(.35, .3, 1.5))}); }
@@ -51,6 +54,7 @@ st.frame(t => {
   const WB = [[Bt.x - .2, Bt.y + .3, Bt.z + 1.7], [Bt.x - .22, Bt.y + .08, Bt.z]], WB2 = [[Bt.x - .3, Bt.y + .26, Bt.z + 1.5], [Bt.x - .24, Bt.y + .08, Bt.z]];
   if (FLY) { if (!PH2REST) { PH2REST = Bt.clone().add(V(-.3, .02, .55)); ph2.rotation.set(-.12, Math.atan2(WB[0][0] - PH2REST.x, WB[0][2] - PH2REST.z) + .38, .06); }
     flyIn(ph2, st.cam, win(t, A[21] + .1, A[23] + 1.1, .75), {side: 'left', dist: .9, spin: .9, rest: PH2REST}); if (ph2.visible) PH = S(ph2, 'screen'); }
+  setExpression(elder, t > A[5] - .2 && t < B[7] + .3 ? 'worried' : t > A[19] && t < B[19] + 1 ? 'happy' : 'calm');
   const lowK = sm(A[28], B[29], t); levels(box, LV.map((v, i) => i === 3 ? v * (1 - .85 * lowK) : v));
   DS.state = t > A[25] && t < B[27] + .3 ? 'lock' : t > A[15] - .1 && t < A[18] + .6 ? 'now' : t > A[18] + .6 && t < B[19] + .6 ? 'done' : 'wait'; scr.update(t);
   const ringOn = (t > A[15] - .1 && t < A[17] + .3) || t < 2.5 ? 1 : 0;
@@ -59,17 +63,16 @@ st.frame(t => {
   const xk = win(t, A[18] - .1, B[19] + .2, .35); xray(box, xk); spin(box, t > A[18] ? Math.floor(sm(A[18], B[18], t) * 4) * 2 : 0, .15); drop.set(sm(A[18] + .3, B[19], t));
   const lk0 = win(t, A[11] - .1, B[13] + .2, .35); lid(box, lk0); hb.visible = t > A[11] && t < B[13]; hb.position.copy(TOP).add(V(.1, .1, .02)); hb.rotation.set(0, 0, 2.2);
   pr.set(sm(A[11] + .4, B[12], t) * (t < B[13] ? 1 : 0));
-  WK.k = sm(A[2], B[7] - .5, t); wk.update(t); wk.mesh.visible = t > A[2] - .1 && t < B[7] + .3; wk.mesh.position.copy(P0).add(V(-.08, .3, -.15)); wk.mesh.lookAt(P0.clone().add(V(.5, .7, 1.2)));
-  FL.k = sm(A[12], B[13], t); fl.update(t); fl.mesh.visible = t > A[12] - .1 && t < B[13] + .3; fl.mesh.position.copy(Bt).add(V(-.3, .2, .05)); fl.mesh.lookAt(Bt.clone().add(V(.25, .35, 1.1)));
+  WK.k = sm(A[2], B[7] - .5, t); wk.set(t, {show: win(t, A[2] - .1, B[7] + .1, .3), pos: P0.clone().add(V(-.01, .24, -.1)), face: P0.clone().add(V(.5, .7, 1.2)), target: P0.clone().add(V(0, .06, 0))});
+  FL.k = sm(A[12], B[13], t); fl.set(t, {show: win(t, A[12] - .1, B[13] + .3, .3), pos: Bt.clone().add(V(-.2, .2, .1)), face: Bt.clone().add(V(.25, .35, 1.1)), target: TOP});
   AL.k = sm(A[22], A[22] + .6, t); ph.update(t);
-  LK.k = sm(A[26], A[26] + .6, t); lk.update(t); LW.k = sm(A[28], A[28] + .6, t); lw.update(t);
-  lk.mesh.visible = t > A[26] - .1 && t < B[29] + .3; lw.mesh.visible = t > A[28] - .1 && t < B[29] + .3;
-  lk.mesh.position.copy(Bt).add(V(-.24, .12, .05)); lw.mesh.position.copy(Bt).add(V(.24, .12, .05)); [lk, lw].forEach(o => o.mesh.lookAt(Bt.clone().add(V(.2, .25, 1.65))));
+  LK.k = sm(A[26], A[26] + .6, t); LW.k = sm(A[28], A[28] + .6, t); const LF = Bt.clone().add(V(.2, .25, 1.65));
+  lk.set(t, {show: win(t, A[26] - .1, B[29] + .3, .3), pos: Bt.clone().add(V(-.2, .16, .06)), face: LF, target: Bt}); lw.set(t, {show: win(t, A[28] - .1, B[29] + .3, .3), pos: Bt.clone().add(V(.2, .16, .06)), face: LF, target: S(box, 'screen')});
   // ---- camera ----
   const KIT = [[1.75, 1.55, 2.2], [-.35, .95, -.6]];
   const PILE = [[P0.x + .5, 1.25, P0.z + .95], [P0.x, .95, P0.z - .05]];
   const SIZE = [[Bt.x + .85, Bt.y + .4, Bt.z + 1.25], [Bt.x, Bt.y + .02, Bt.z]];
-  const LOAD = [[Bt.x + .3, Bt.y + .35, Bt.z + .85], [Bt.x - .05, Bt.y + .08, Bt.z]];
+  const LOAD = [[Bt.x + .2, Bt.y + .38, Bt.z + 1.05], [Bt.x - .12, Bt.y + .1, Bt.z]];   // wider: room for the Card v2 on the left
   const FRONT = [[Bt.x + .18, Bt.y + .12, Bt.z + .7], [Bt.x, Bt.y + .02, Bt.z]];
   const XR = [[Bt.x + .45, Bt.y + .22, Bt.z + .65], [Bt.x, Bt.y - .02, Bt.z - .05]];
   const LOCK = [[Bt.x + .2, Bt.y + .25, Bt.z + 1.65], [Bt.x, Bt.y + .1, Bt.z]];
@@ -81,6 +84,7 @@ st.frame(t => {
   PL.update(t, ct);
   st.renderer.toneMappingExposure *= 1 - .8 * (1 - sm(1.2, 2.6, t));   // QA glare @0–1 s
   return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
+    wk.leader(t2); fl.leader(t2); lk.leader(t2); lw.leader(t2);
     const PJ = v => st.proj(v);
     const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
     tag(S(box, 'screen'), 'בגודל מכונת קפה', A[9], B[9] + .3, -170, -260);
