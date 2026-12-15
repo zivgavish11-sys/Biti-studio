@@ -42,7 +42,7 @@ box.updateMatrixWorld(true); const TOP = S(box, 'chuteTop').add(V(0, .17, 0));
 const drop = pillDrop(scene, box), pr = pour(scene, TOP.clone().add(V(.04, .1, .02)), TOP.clone().add(V(0, -.04, 0)));
 const ringL = new THREE.PointLight(0x8ea6ff, 0, .8, 2); scene.add(ringL);
 let PR = null; const PRES = new URLSearchParams(location.search).get('present') !== '0';   // default ON since the 15.12 re-build   // demo (Ziv 15.12): presentation move
-const BOXREST = box.position.clone();
+const BOXREST = box.position.clone(); box.updateMatrixWorld(true); const BT0 = S(box, 'button');
 const FLY = new URLSearchParams(location.search).get('fly') !== '0';   // default ON since the 15.12 re-build (Ziv approved flyIn)   // demo (Ziv 15.12): flyIn like grouper's eye — the phone slides in beside the box, then leaves with the camera
 const ph2 = phone.clone(true); ph2.scale.multiplyScalar(1.6); ph2.visible = false; scene.add(ph2); let PH2REST = null;
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(0, 1, 0), exposure: .62});
@@ -52,7 +52,7 @@ st.frame(t => {
   if (PRES) { PR = PR || presenter(box, {lift: .2, yaw: .55, tilt: -.12}); PR.set(t, {k: win(t, A[14] - .3, B[19] + .4, .55), toward: BOXREST.clone().add(V(.35, .3, 1.5))}); }
   const Bt = S(box, 'button'), P0 = S(kit, 'pileSpot'); let PH = S(phone, 'screen');
   const WB = [[Bt.x - .2, Bt.y + .3, Bt.z + 1.7], [Bt.x - .22, Bt.y + .08, Bt.z]], WB2 = [[Bt.x - .3, Bt.y + .26, Bt.z + 1.5], [Bt.x - .24, Bt.y + .08, Bt.z]];
-  if (FLY) { if (!PH2REST) { PH2REST = Bt.clone().add(V(-.3, .02, .55)); ph2.rotation.set(-.12, Math.atan2(WB[0][0] - PH2REST.x, WB[0][2] - PH2REST.z) + .38, .06); }
+  if (FLY) { if (!PH2REST) { const B0 = BT0, W0 = B0.clone().add(V(-.2, .3, 1.7)); PH2REST = B0.clone().add(V(-.3, .02, .55)); ph2.rotation.set(-.12, Math.atan2(W0.x - PH2REST.x, W0.z - PH2REST.z) + .38, .06); }   // from the box AT REST (chunked renders may start mid-presentation)
     flyIn(ph2, st.cam, win(t, A[21] + .1, A[23] + 1.1, .75), {side: 'left', dist: .9, spin: .9, rest: PH2REST}); if (ph2.visible) PH = S(ph2, 'screen'); }
   setExpression(elder, t > A[5] - .2 && t < B[7] + .3 ? 'worried' : t > A[19] && t < B[19] + 1 ? 'happy' : 'calm');
   const lowK = sm(A[28], B[29], t); levels(box, LV.map((v, i) => i === 3 ? v * (1 - .85 * lowK) : v));

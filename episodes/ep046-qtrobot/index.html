@@ -44,7 +44,7 @@ const cuesDraw = (c, t, r) => { const {x, y, w, h, p} = r, cx = x + w / 2, cy = 
     c.font = `700 ${6 * p}px Rubik`; const tw = c.measureText(L[i]).width + 6 * p; c.fillStyle = i === 2 ? '#f0502a' : '#2b3350'; c.beginPath(); c.roundRect(px - tw / 2, py - 5 * p, tw, 10 * p, 5 * p); c.fill(); c.fillStyle = '#ffffff'; c.fillText(L[i], px, py + .3 * p); } };
 const cues = glassCard(st, {w: .5, h: .44, title: 'הרבה מידע בבת אחת', draw: cuesDraw});
 const RP = {n: 1}, rep = cardFrom(st, {w: .5, h: .5, title: 'צפוי', fn: drawRepeat, state: RP});
-const SD = {k: 0}, stud = cardFrom(st, {w: .6, h: .39, title: 'מה גילו', fn: drawStudy, state: SD});
+const SD = {k: 0}, stud = cardFrom(st, {scale: .8, w: .6, h: .39, title: 'מה גילו', fn: drawStudy, state: SD});
 const HM = {k: 0}, hm = cardFrom(st, {scale: .88, w: .6, h: .3, title: 'עכשיו בבית', fn: drawHome, state: HM});
 const gaze = dash(scene), tri = triangle(scene), ring = steadyRing(scene);
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(0, .8, 0), exposure: .62});
@@ -71,7 +71,7 @@ st.frame(t => {
   ring.set(FC, win(t, A[11] - .1, B[11] + .3, .25) + win(t, A[16], B[18], .3) * .7, t, V(1.0, 1.55, 2.9));
   RP.n = t < A[15] ? 1 : 1 + sm(A[15], B[18], t) * 5.5; rep.set(t, {show: win(t, A[15] + .15, B[18] + .3, .3), pos: FC.clone().add(V(.42, -.02, .1)), face: V(.8, 1.05, 2.15), target: FC});
   tri.set(TH, FC, KH, t > A[21] - .2 && t < B[22] + .4 ? sm(A[21] - .2, B[21] + .3, t) : 0);
-  SD.k = sm(A[23] + .2, A[26], t); stud.set(t, {show: win(t, A[23] - .1, B[26] + .3, .3), pos: V(.15, 1.33, .6), face: V(.72, 1.33, 2.0)});
+  SD.k = sm(A[23] + .2, A[26], t); stud.set(t, {show: win(t, A[23] - .1, B[26] + .3, .3), pos: V(.2, 1.27, .65), face: V(.72, 1.33, 2.0)});
   HM.k = sm(A[28], B[29], t); const H2 = S(bot2, 'faceSpot'); hm.set(t, {show: win(t, A[27], B[29] + .3, .3), pos: H2.clone().add(V(-.33, .24, .22)), face: V(8.6, 1.3, 2.05), target: H2});
   // ---- camera ----
   const EYE = [[1.7, 1.5, 2.3], [-.15, .68, .1]];
