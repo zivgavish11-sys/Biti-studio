@@ -6,7 +6,7 @@
 // Phrases: 0-1 hook | 2-4 ten meds, different hours, every day | 5-7 easy to mix up: forget / twice | 8-10 US robotic box, coffee-maker size | 11-13 fill once, up to 10 meds, 3 months
 //          14 how? | 15-16 dose time: lights + beeps | 17-19 one button → sorts → dose out | 20 TWIST | 21-24 missed → family phone alert, far away | 25-27 lock code + limit | 28-29 low alert | 30-31 keyword
 import {proLook} from '/engine/lib/look-pro.js';
-import {presenter} from '/engine/lib/present.js';
+import {presenter, flyIn} from '/engine/lib/present.js';
 import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
 import {xray, lid, doseLight, press, spin, levels, pillDrop, pour, bottlePile, drawClock, drawWeek, drawDose, drawAlert, drawLock, drawLow, drawFill} from '/engine/props/fx-ep047.js';
 const st = await studio({look: 'hero', episode: 47, fog: .001, outro: 'card', outroAt: 30,
@@ -41,11 +41,16 @@ const drop = pillDrop(scene, box), pr = pour(scene, TOP.clone().add(V(.04, .1, .
 const ringL = new THREE.PointLight(0x8ea6ff, 0, .8, 2); scene.add(ringL);
 let PR = null; const PRES = new URLSearchParams(location.search).get('present') === '1';   // demo (Ziv 15.12): presentation move
 const BOXREST = box.position.clone();
+const FLY = new URLSearchParams(location.search).get('fly') === '1';   // demo (Ziv 15.12): flyIn like grouper's eye — the phone slides in beside the box, then leaves with the camera
+const ph2 = phone.clone(true); ph2.scale.multiplyScalar(1.6); ph2.visible = false; scene.add(ph2); let PH2REST = null;
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [elder, kidP], focus: V(0, 1, 0), exposure: .62});
 const k = (t, s) => [t, V(...s[0]), V(...s[1])];
 st.frame(t => {
   if (PRES) { PR = PR || presenter(box, {lift: .2, yaw: .55, tilt: -.12}); PR.set(t, {k: win(t, A[14] - .3, B[19] + .4, .55), toward: BOXREST.clone().add(V(.35, .3, 1.5))}); }
-  const Bt = S(box, 'button'), P0 = S(kit, 'pileSpot'), PH = S(phone, 'screen');
+  const Bt = S(box, 'button'), P0 = S(kit, 'pileSpot'); let PH = S(phone, 'screen');
+  const WB = [[Bt.x - .2, Bt.y + .3, Bt.z + 1.7], [Bt.x - .22, Bt.y + .08, Bt.z]], WB2 = [[Bt.x - .3, Bt.y + .26, Bt.z + 1.5], [Bt.x - .24, Bt.y + .08, Bt.z]];
+  if (FLY) { if (!PH2REST) { PH2REST = Bt.clone().add(V(-.3, .02, .55)); ph2.rotation.set(-.12, Math.atan2(WB[0][0] - PH2REST.x, WB[0][2] - PH2REST.z) + .38, .06); }
+    flyIn(ph2, st.cam, win(t, A[21] + .1, A[23] + 1.1, .75), {side: 'left', dist: .9, spin: .9, rest: PH2REST}); if (ph2.visible) PH = S(ph2, 'screen'); }
   const lowK = sm(A[28], B[29], t); levels(box, LV.map((v, i) => i === 3 ? v * (1 - .85 * lowK) : v));
   DS.state = t > A[25] && t < B[27] + .3 ? 'lock' : t > A[15] - .1 && t < A[18] + .6 ? 'now' : t > A[18] + .6 && t < B[19] + .6 ? 'done' : 'wait'; scr.update(t);
   const ringOn = (t > A[15] - .1 && t < A[17] + .3) || t < 2.5 ? 1 : 0;
@@ -70,9 +75,9 @@ st.frame(t => {
   const LOCK = [[Bt.x + .2, Bt.y + .25, Bt.z + 1.65], [Bt.x, Bt.y + .1, Bt.z]];
   const PHW = [[PH.x + .5, PH.y + .65, PH.z + .9], [PH.x - .05, PH.y + .1, PH.z - .1]], PHC = [[PH.x + .12, PH.y + .32, PH.z + .18], [PH.x, PH.y, PH.z]];
   let cp, ct;
-  if (t > A[21] - .05 && t < A[25] - .05) [cp, ct] = camPath(t, [k(A[21] - .05, PHW), k(A[22] + .1, PHC), k(B[24], PHC)]);
+  if (!FLY && t > A[21] - .05 && t < A[25] - .05) [cp, ct] = camPath(t, [k(A[21] - .05, PHW), k(A[22] + .1, PHC), k(B[24], PHC)]);
   else [cp, ct] = camPath(t, [k(0, KIT), k(A[2] + .2, PILE), k(B[7], PILE), k(A[8] + .3, SIZE), k(B[10], SIZE), k(A[11] + .3, LOAD), k(B[13], LOAD),
-    k(A[14] + .1, PRES ? [[BOXREST.x + .75, BOXREST.y + .5, BOXREST.z + 1.55], [BOXREST.x, BOXREST.y + .26, BOXREST.z]] : SIZE), k(A[15] + .2, FRONT), k(A[17] + .2, FRONT), k(A[18] + .2, XR), k(B[19], XR), k(A[20] + .2, KIT), k(A[25] + .2, LOCK), k(B[29], LOCK), k(A[30] + .2, KIT), k(END, KIT)]);
+    k(A[14] + .1, PRES ? [[BOXREST.x + .75, BOXREST.y + .5, BOXREST.z + 1.55], [BOXREST.x, BOXREST.y + .26, BOXREST.z]] : SIZE), k(A[15] + .2, FRONT), k(A[17] + .2, FRONT), k(A[18] + .2, XR), k(B[19], XR), k(A[20] + .2, KIT), ...(FLY ? [k(A[21] + .2, WB), k(B[22], WB2), k(A[23] + .7, FRONT), k(B[24], FRONT)] : []), k(A[25] + .2, LOCK), k(B[29], LOCK), k(A[30] + .2, KIT), k(END, KIT)]);
   PL.update(t, ct);
   st.renderer.toneMappingExposure *= 1 - .8 * (1 - sm(1.2, 2.6, t));   // QA glare @0–1 s
   return {cp, ct, fov: 44, noFlash: true, overlay: t2 => {
@@ -82,7 +87,7 @@ st.frame(t => {
     tag(Bt, 'כפתור אחד', A[17], B[17] + .3, 180, 220);
     tag(S(box, 'carousel'), 'ממיינת לבד', A[18] + .2, B[18] + .3, -180, -230);
     tag(S(box, 'cup'), 'המנה', A[19], B[19] + .3, 170, 200);
-    tag(PH, 'המנה של 20:00 לא נלקחה', A[22] + .3, B[24] + .2, 0, -300);
+    tag(PH, 'המנה של 20:00 לא נלקחה', A[22] + .3, FLY ? A[23] + .3 : B[24] + .2, 0, -300);
   }};
 });
 st.ready();
