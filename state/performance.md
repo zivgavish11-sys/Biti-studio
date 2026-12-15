@@ -241,3 +241,23 @@ Sources: IG via Metricool (reconnected 10.12: views, reach, avg watch, 3s rate, 
 IG 52 (12-09) · TikTok 62 (12-08) · FB 54 (12-10) ≈ 168 (review #9 ≈148, IG stale then). Recent pace ≈2-3/day; ~10/day needed for 1,000 by end of Feb 2027. FB flat since 12-06 (surge was ep032/033).
 ### Still open
 Send-line test (ep038-041) and light test (ep037-040): next review. Carousel 3/week verdict: first review after 17.12.
+
+## Review 2026-12-15 (#11, analytics — send-line test + family breakout)
+Sources: IG via Metricool (views, reach, shares, saves, avg watch, 3s rate, followers); TikTok/FB via Buffer (metrics stamped 14.12 / 15.12); followers via Metricool. IG follows per reel only from Ziv's screenshots.
+| Episode | Caption CTA | IG views (reach) | IG 3s / avg watch | IG shares / saves | TikTok views / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #38 jailbreak | send line | 1317 (1135) | 65% / 25.7 s | 0/3 | 354 / 0 | 546 | final |
+| #39 dogpinch | send line | 1376 (1173) | 68% / 18.7 s | 0/5 | 182 / 0 | 356 | final |
+| #40 knees | send line | 1646 (1439) | 59% / 25.6 s | 0/4 | 1174 / 0 | 1322 | final; best TikTok of the period |
+| #41 fallradar | send + tag + keyword | **86,889 (69,549)** | 67% / 21.6 s | **1501/767** | 184 / 0 | 5348 | 317 IG comments (Buffer), 82 follows @~2 d (Ziv) |
+| #42 elliq | tag | **4649 (4025)** | 55% / 15.2 s | 18/18 | 239 / 0 | 4247 | ~47 h; grandparents topic |
+| #43 paro | tag | 164 (117) | 62% / 10.9 s | 0/1 | – | 627 | ~23 h, FRESH, re-check |
+| carousels 12-08, 12-10, 12-13 | – | 28, 18, 24 | – | 0/0 | 109, 126, 122 | 6, 1, 2 | 0 follows |
+### Followers
+IG 52 (12-09) → 60 (12-11) → 135 (12-12) → 175 (12-13, +55 / -1). TikTok 65 (12-11). FB 54 (12-10) → 70 (12-14). Total ≈ 310 (review #10 ≈168). To 1,000 by end of Feb 2027 ≈ 9/day.
+### Findings
+- Send-line test (ep038–041): 0 IG shares on ep038–040 (~4,300 views), same as ep032–034/036. The line alone does not move shares. ep041 is mixed (send + tag + keyword + family hook) so it proves nothing about the line.
+- IG: the two top reels of the period are about grandparents (ep041, ep042). ep033 (grandma, 1,234) shows the topic alone is not enough.
+- TikTok does not react to the family topics (184, 239); ep040 (tech mechanism) got 1174. Small sample.
+- New-follower fit check: 1 unfollow so far (to 12-13); follower / non-follower split needs Ziv's screenshots. Verdict after ep048 + 48 h.
+- Carousel 3/week news test was replaced on 13.12 by 3 columns; compare columns early Jan.
