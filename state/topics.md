@@ -115,3 +115,10 @@
 - 9.12 Batch (10): ברכיים כפופות · כלב צובט · רדאר Vayyar · ElliQ · Paro · מכונת כביסה לבני אדם · עיסוי Aescape · QTrobot · מכשיר תרופות Hero · רובוט דם Vitestro. Reel 1 = ep039 dogpinch.
 - 9.12 Hype ideas sent: 1X NEO deliveries started (headline ~2.12.2026 'remote expert support'; light ring when a human controls; $20k) · Sunday Memo (glove-trained, home beta late 2026) · Unitree R1 $5,900. Recommended NEO first. Sources: startupfortune.com (22.10.2026), robottoday.com (8.12.2026), robotsforthat.com/for/humanoid.
 - 9.12 Ziv: NEO = carousel only (10.12), no reel.
+
+## Batch 16.12 (ep049–). Ideas rounds 16.12:
+- Round 1: [שלך] הליכון רובוטי בולם בירידה (RT.1) · [שלך] מצלמת טביעה בבריכה (Coral, ישראלי) · [אחר] יד ביונית (Hero Arm) · [אחר] מיטה שהופכת לכיסא גלגלים (Resyone)
+- Round 2: [שלך] משאבת אינסולין סגורה · [שלך] שלד רובוטי לטיול (Hypershell) · [אחר] נחש רובוטי בהריסות (CMU) · [אחר] למה לרובוט קשה לפתוח דלת
+- Round 3: [שלך] כורסת עיסוי וילדים · [שלך] בלימת חירום מול ילד · [אחר] רחפן עם דפיברילטור · [אחר] רובוט חבלן / חפץ חשוד
+- PICKED: ep049 poolcam · ep050 bionichand (hook: איבד את היד בקרב) · ep051 insulin · ep052 exobelt (crazy visual around the hiker) · ep053 rubblesnake (hook: בטיל האיראני הבא) · ep054 AED drone · ep055 bomb robot. Ziv wants war/Israel-relevant hooks.
+- Rejected (not picked): הליכון רובוטי · מיטה-כיסא גלגלים · פתיחת דלת · כורסת עיסוי · בלימת חירום מול ילד
