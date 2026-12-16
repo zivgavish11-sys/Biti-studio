@@ -1,0 +1,1 @@
+- 2026-12-16 [from boss] NEW (Ziv approved): learning loop — see the new section near the top of your doc. Create/seed state/lessons/milestone.md on your next run.
