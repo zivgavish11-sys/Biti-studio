@@ -238,7 +238,7 @@ Send scripts to the fact-checker in small pieces: fire it first for ONE script (
 7. **Build only when Ziv says go** — then build the whole batch (oldest due date first), previews, his OK, Buffer 18:00 Israel one per day in the order he approved (state/topics.md).
 
 ### Nightly build (Ziv 2026-12-16)
-- The daily video task runs at ≈3:00 Argentina (Ziv's night; 18:00 Israel = the post time). Each night it builds the next episodes in the approved posting order (state/topics.md) so that the next 2 posting days always have a finished, scheduled episode — never a day without one. Not the whole batch at once.
+- The daily video task runs at ≈3:00 Argentina (Ziv's night; 18:00 Israel = the post time). Each night it builds the episode that posts ~2 days later (safety buffer, Ziv: if something breaks he sees it in the morning and there's a day to fix it), in the approved posting order (state/topics.md); anything due earlier that isn't finished is built first. Never a day without an episode. Not the whole batch at once.
 - **Ziv pre-approves all videos and captions:** no preview/approval wait. QA PASS + fact-checked caption → host → Buffer 18:00 Israel → state. Tell him in one short message what got scheduled.
 - **Best quality, don't save tokens** (Ziv): no cheaper model, no reused sets to save effort, full previews for your own QA.
 - Render in the foreground in 5.5 s chunks (≤2 parallel, each call < 10 min) — background jobs die when the turn ends.
