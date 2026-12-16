@@ -236,3 +236,9 @@ Send scripts to the fact-checker in small pieces: fire it first for ONE script (
 5. **Recording loop:** send the final TTS text one reel at a time **inside a code block** (Ziv 2026-12-16: he wants the copy button; it shows left-aligned on his phone and he accepted that — overrides the 'no code blocks' rule for TTS texts only; no hidden RTL marks). Ziv records (ElevenLabs, voice "Danit") and sends the mp3 → save at once as episodes/<slug>/raw-voice.mp3 (git add -f, push) → immediately send the next text. If a reel waits for a Ziv decision, skip it and send the next one.
 6. **Keyword DM = article / video about exactly that topic** (not tips or checklists). The fact-checker finds and verifies it and saves episodes/<slug>/dm.md (link + ready Hebrew DM text) for when people comment.
 7. **Build only when Ziv says go** — then build the whole batch (oldest due date first), previews, his OK, Buffer 18:00 Israel one per day in the order he approved (state/topics.md).
+
+### Nightly build (Ziv 2026-12-16)
+- The daily video task runs at ≈3:00 Argentina (Ziv's night; 18:00 Israel = the post time). Each night it builds the next episodes in the approved posting order (state/topics.md) so that the next 2 posting days always have a finished, scheduled episode — never a day without one. Not the whole batch at once.
+- **Ziv pre-approves all videos and captions:** no preview/approval wait. QA PASS + fact-checked caption → host → Buffer 18:00 Israel → state. Tell him in one short message what got scheduled.
+- **Best quality, don't save tokens** (Ziv): no cheaper model, no reused sets to save effort, full previews for your own QA.
+- Render in the foreground in 5.5 s chunks (≤2 parallel, each call < 10 min) — background jobs die when the turn ends.
