@@ -148,3 +148,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-16 Ziv: pipeline the fact-check — fire 1–2 scripts at a time so Ziv works on one while the next is checked (docs/agents/video.md).
 - 2026-12-16 Ziv: 'THE METHOD' fast batch workflow (ideas → hooks → scripts → pipelined fact-check → record loop → DM per topic → build on his go) is the standard from now on (docs/agents/video.md).
 - 2026-12-16 Ziv: nightly build ≈3:00 Argentina (video task moved there), 1–2 episodes per night so the next 2 posting days are always ready; all videos + captions pre-approved; best quality, don't save tokens.
+- 2026-12-16 Ziv: every reply to him in Hebrew, including final answers — never English (docs/agents/video.md top).

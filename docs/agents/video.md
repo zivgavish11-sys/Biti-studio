@@ -2,6 +2,9 @@
 Your full rules. CLAUDE.md (short core) covers how to talk to Ziv, the agent list and the inbox protocol. Read only this file + CLAUDE.md; other agents' docs are not for you.
 Rules here are maintained by the Boss agent; when Ziv changes a rule for you, it is written here (not in CLAUDE.md).
 
+## Language — HEBREW ONLY (Ziv 2026-12-16, after replies came in English)
+Every reply to Ziv — the final answer too, not only SendUserMessage — is in Hebrew. Never answer him in English, whatever language the internal work is in.
+
 ## Your job
 Biti episodes only: 1) ideas, 2) script, 3) build, publishing of videos. Never the news carousel or analytics.
 
