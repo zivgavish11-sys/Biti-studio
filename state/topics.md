@@ -122,3 +122,4 @@
 - Round 3: [שלך] כורסת עיסוי וילדים · [שלך] בלימת חירום מול ילד · [אחר] רחפן עם דפיברילטור · [אחר] רובוט חבלן / חפץ חשוד
 - PICKED: ep049 poolcam · ep050 bionichand (hook: איבד את היד בקרב) · ep051 insulin · ep052 exobelt (crazy visual around the hiker) · ep053 rubblesnake (hook: בטיל האיראני הבא) · ep054 AED drone · ep055 bomb robot. Ziv wants war/Israel-relevant hooks.
 - Rejected (not picked): הליכון רובוטי · מיטה-כיסא גלגלים · פתיחת דלת · כורסת עיסוי · בלימת חירום מול ילד
+- Round 4 (16.12, humanoids/drones per Ziv — interleave between ep049–055): PICKED למה רובוט בצורת אדם (ep056) · איך רובוט יודע איפה הרגל שלו (ep057, deep) · מופע רחפנים לא מתנגש (ep058) · רחפן חוזר הביתה לבד (ep059). Rejected: Figure ב-BMW · רובוט מלצר. Ziv asked for a military robots/drones idea too.
