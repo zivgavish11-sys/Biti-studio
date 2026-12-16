@@ -224,3 +224,6 @@ In step 6 above: "pinned comment" now means the question line at the end of the 
 
 ### Keyword DM = about the product (Ziv 2026-12-16)
 The DM we send for a keyword CTA is a link to an article (or video) about the robot / tech product in the episode — not general tips, checklists or "questions for the doctor". CTA line: "כתבו <מילה>, ונשלח לכם כתבה על <המוצר>." The link goes through the fact-checker.
+
+### Never keep Ziv waiting — pipeline the fact-check (Ziv 2026-12-16)
+Send scripts to the fact-checker in small pieces: fire it first for ONE script (two at most), and send that script to Ziv as soon as it's checked; while he records it, fire the next one(s). Never fire the whole batch at once and make him wait for all of it. Same idea for every step: always have the next thing ready for him.

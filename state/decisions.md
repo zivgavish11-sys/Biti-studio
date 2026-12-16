@@ -145,3 +145,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-15 (Ziv → video): people = style D (dressed, simple face + hair, expressions) via engine/lib/people.js; cast boy/girl/teen/mom/dad/grandma/grandpa/doctor/nurse/courier/therapist/baby; every new role gets fitting clothes/items per video (no brand logos). docs/agents/video.md; media told.
 - 2026-12-15 (Ziv → video): flyIn approved (side object slides in from the frame edge for one line and leaves with the camera push-in, like grouper's eye; demo ep047 ?fly=1). Re-build of ep046–048 with all 15.12 upgrades scheduled for 15.12 01:00 Argentina time (Ziv is in Argentina). docs/agents/video.md.
 - 2026-12-16 Ziv: keyword DM = link to an article/video about the episode's tech product, not tips/checklists (docs/agents/video.md).
+- 2026-12-16 Ziv: pipeline the fact-check — fire 1–2 scripts at a time so Ziv works on one while the next is checked (docs/agents/video.md).
