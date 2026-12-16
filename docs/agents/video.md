@@ -221,3 +221,6 @@ In step 6 above: "pinned comment" now means the question line at the end of the 
 - `state/` — episodes.json, topics.md, performance.md.
 - `engine/news/index.html` + `tools/news.py` + `news/YYYYMMDD/spec.json` — daily news carousel.
 - Heavy outputs (`out/`, `frames/`) are git-ignored; never commit mp4 files.
+
+### Keyword DM = about the product (Ziv 2026-12-16)
+The DM we send for a keyword CTA is a link to an article (or video) about the robot / tech product in the episode — not general tips, checklists or "questions for the doctor". CTA line: "כתבו <מילה>, ונשלח לכם כתבה על <המוצר>." The link goes through the fact-checker.
