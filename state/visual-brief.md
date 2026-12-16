@@ -107,3 +107,8 @@ Image sent: sheet of showcase-ep032..037 frame 0s.
 3. Daylight interiors graded as late afternoon (low warm sun through the window, long shadows, darker walls) instead of white noon light — my daylight check frames came out milky; this keeps the deep colours Ziv approved on 22.11.
 Image sent: engine/props/showcase-ep038 fr_2 (cat inside the litter drum, beams red).
 - 2026-12-10 (Ziv): human-scale silhouette next to big machines (aircraft, trucks) in carousels — "בינתיים לא". Don't re-offer soon.
+
+## Proposals sent 2026-12-16 (run 29, battery dock + 1920 theatre stage + typewriter) — waiting for Ziv's OK
+1. 20.12 myths carousel: battery slide → pro/batteryDock (humanoid backed into a charge station, low bars) instead of a second x-ray humanoid; "where the word robot comes from" slide → buildings/theatreStage + everyday/typewriter (R.U.R. 1920) instead of a second humanoid. (Recommended to news via inbox.)
+2. Series signature for "שוברים סטיגמות": every myth slide shows its object as a dark silhouette (rim light only) next to the orange "?", and the truth slide right after shows the same object fully lit — a reveal beat followers learn.
+Image sent: engine/props/showcase-run29 ?v=2 (stage + typewriter).

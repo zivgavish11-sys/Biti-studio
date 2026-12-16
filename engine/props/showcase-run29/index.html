@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-16 run 29 — ?v=1 battery dock + humanoid backed in · ?v=2 theatre stage (R.U.R.) + typewriter downstage
+// Render: python3 tools/render.py frames engine/props/showcase-run29 1   (add ?v=2 via V env → see below)
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+const v = +(new URLSearchParams(location.search).get('v') || window.SHOWV || 1);
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async n => { const o = (await st.model(n)).object; scene.add(o); return o; };
+let cp, ct, robots = [];
+if (v === 1) {
+  const d = await M('pro/batteryDock'); d.rotation.y = .5;
+  const h = await M('pro/humanoid'); scene.updateMatrixWorld(true);
+  const ds = d.getObjectByName('dockSpot').getWorldPosition(new THREE.Vector3()); h.position.set(ds.x + .35, 0, ds.z + .2); h.rotation.y = .5 + Math.PI;
+  robots = [d, h]; cp = V(2.4, 1.7, 3.6); ct = V(.2, 1.0, .3);
+} else {
+  const s = await M('buildings/theatreStage'); const t = await M('everyday/typewriter'); t.position.set(.6, .975, 1.4); t.rotation.y = -.35; t.scale.setScalar(2.2);
+  robots = [s, t]; cp = V(1.5, 3.2, 11); ct = V(0, 2.6, 0);
+}
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots, people: [], focus: ct, exposure: v === 1 ? .62 : .85});
+st.frame(tt => { PL.update(tt, ct); return {cp, ct, noFlash: true, fov: 40}; });
+st.ready();
+</script></body></html>

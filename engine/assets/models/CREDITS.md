@@ -59,3 +59,4 @@
 - Run 26 (2026-12-10): buildings/drawClinic48, robots/veinBot48, people/patientArm48 (kit-ep048.js) — in-house (Media pro), original designs (the blood-draw machine is not a copy of any product), no logos, CC0.
 - Run 27 (2026-12-12): everyday/laundryBasketFull, everyday/towelHeld, everyday/towelStack (kit-news27.js) + home-humanoid pose set engine/props/poses-soft.js — in-house (Media pro), original designs, no logos, CC0.
 - Run 28 (2026-12-14): pro/dogArm, pro/quadrupedArm (kit-pro.js) — in-house (Media pro), original generic design (not a copy of any robot-dog arm product), no logos, CC0.
+- Run 29 (2026-12-16): pro/batteryDock, buildings/theatreStage, everyday/typewriter (kit-news29.js) — in-house (Media pro), original generic designs (dock is not a copy of any vendor's station), no logos, no text, CC0.

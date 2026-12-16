@@ -194,6 +194,11 @@ What visual assets we have, where, license, and what they fit. Credits: engine/a
   **Reels:** `applyPose(robot, name, k)` blends rest → preset (call every frame, k 0..1; grip curls fingers) · `attachHeld(robot, item, POSES[name]._hold)` parents a held item between the palms.
   **everyday/laundryBasketFull** (.54×.38×.28 m light blue-grey slotted plastic, heaped clothes, sleeve + sock over the rim; 'handleL/R', 'gripSpot') · **everyday/towelHeld** (.56×.5 hanging towel with folds, light blue band; 'gripSpot' = held corners) · **everyday/towelStack** (4 folded towels; 'topSpot').
 
+- **Run 29 (2026-12-16) — myths carousel 20.12 + general** `engine/props/kit-news29.js`, CC0, no text/logos. Check: engine/props/showcase-run29 (?v=1 dock + humanoid · ?v=2 stage + typewriter; render with QUERY=v=2).
+  **pro/batteryDock** (humanoid battery-swap / charge station, 1.9 m column): 'chargePlate' (4 pins) at back height 1.2 m, icon-only charge bars **'bar0..4'** (hide top bars = low), side 'rack' with **'battery0..2'** + led0..2, **'swapBattery'** (pack in hand, hide if not needed), floor plate with yellow stripes, 'cable'. Spots dockSpot (robot backs in, z .9), handSpot. Pair: pro/humanoid at dockSpot, ry π+dock ry. → "robots need charging/battery" stories, warehouse/home humanoid uptime.
+  **buildings/theatreStage** (1920s stage, opening 7×4.5 m, floor at .95 m): proscenium (cream + gold), red velvet **'curtainL/R'** half open (.position.x to close), 'valance', board floor, footlight hoods (matte), brick factory 'backdrop' + 'gear' relief (R.U.R. 1920). Spots stageSpot, audienceSpot (9 m out). → history of the word "robot", robots in culture/theatre.
+  **everyday/typewriter** (1920s manual, .42 m wide; scale ×2 for a hero on the stage): 'carriage' (.position.x slides) with platen + blank 'paper', 'basket', 4 key rows, 'spacebar'. → writers, the origin of ideas, old vs new.
+
 ## HDRI (engine/assets/hdri/, Poly Haven CC0)
 - moonless_golf_1k.hdr — night sky; moodier, deeper image-based light for outdoor night scenes (tested on ep005: less washed-out stone).
 - venice_sunset_1k.hdr — warm sunset; for "future/hopeful" endings.
