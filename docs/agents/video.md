@@ -227,3 +227,12 @@ The DM we send for a keyword CTA is a link to an article (or video) about the ro
 
 ### Never keep Ziv waiting — pipeline the fact-check (Ziv 2026-12-16)
 Send scripts to the fact-checker in small pieces: fire it first for ONE script (two at most), and send that script to Ziv as soon as it's checked; while he records it, fire the next one(s). Never fire the whole batch at once and make him wait for all of it. Same idea for every step: always have the next thing ready for him.
+
+## THE METHOD — fast batch workflow (Ziv 2026-12-16: "זו השיטה הכי יעילה" — use it from now on; overrides older batch-order rules above where they differ)
+1. **Ideas:** send ~4–6 ideas in one message (domain mix; humanoids / drones / robots woven in between the other topics). Ziv picks several at once; unpicked = rejected (log in state/topics.md).
+2. **Hooks:** for each picked idea send 3 hooks (screen text + spoken line). Ziv picks or dictates his own wording — use his words exactly; if it overclaims, say so in one line and let him decide.
+3. **Scripts right away** for every closed hook (~110–140 words, grouper style, keyword CTA at the end). Commit.
+4. **Fact-check in a pipeline:** fire the fact-checker for 1–2 scripts at a time, never the whole batch; apply its fixes; Ziv must never wait.
+5. **Recording loop:** send the final TTS text (plain RTL, ready to paste) one reel at a time. Ziv records (ElevenLabs, voice "Danit") and sends the mp3 → save at once as episodes/<slug>/raw-voice.mp3 (git add -f, push) → immediately send the next text. If a reel waits for a Ziv decision, skip it and send the next one.
+6. **Keyword DM = article / video about exactly that topic** (not tips or checklists). The fact-checker finds and verifies it and saves episodes/<slug>/dm.md (link + ready Hebrew DM text) for when people comment.
+7. **Build only when Ziv says go** — then build the whole batch (oldest due date first), previews, his OK, Buffer 18:00 Israel one per day in the order he approved (state/topics.md).

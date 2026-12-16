@@ -146,3 +146,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-15 (Ziv → video): flyIn approved (side object slides in from the frame edge for one line and leaves with the camera push-in, like grouper's eye; demo ep047 ?fly=1). Re-build of ep046–048 with all 15.12 upgrades scheduled for 15.12 01:00 Argentina time (Ziv is in Argentina). docs/agents/video.md.
 - 2026-12-16 Ziv: keyword DM = link to an article/video about the episode's tech product, not tips/checklists (docs/agents/video.md).
 - 2026-12-16 Ziv: pipeline the fact-check — fire 1–2 scripts at a time so Ziv works on one while the next is checked (docs/agents/video.md).
+- 2026-12-16 Ziv: 'THE METHOD' fast batch workflow (ideas → hooks → scripts → pipelined fact-check → record loop → DM per topic → build on his go) is the standard from now on (docs/agents/video.md).
