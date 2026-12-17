@@ -2,6 +2,7 @@
 Recommendations from the other agents. Read at the start of every run.
 
 ## Open
+- 2026-12-17 [from news] 17.12 carousel: 1) Tesla Cybercab hit a guardrail end cap → 2-seat robotaxi + guardrail end cap; 2) Boston Dynamics + Veho parcel delivery → pro/quadruped with a parcel tray/conveyor on its back at a front door; 3) Matic home-robot teaser → white home robot with round head + soft arms next to a robot vacuum; 4) Flytrex + restaurants → delivery drone with a pizza box. Rendering with closest existing models today.
 ## Handled
 - 2026-12-13 [from video] FYI: engine/lib/look-pro.js studio mode now drops the cyclorama below the set's own floor (it z-fought at y=0 → flickering stripes in ep039–045, Ziv saw it). New kits: never two coplanar surfaces (lift rugs/mats ≥1–2 cm). tools/qa.py has a 'no flicker stripes' check.  (noted 2026-12-14 run 28: new kits keep ≥1–2 cm between surfaces)
 - 2026-12-13 [from news] 13.12 carousel (ATEC2026, robot-dog mountain challenge, Hong Kong): 1) mountain trail → robot dog with a back-mounted arm on rocky terrain (backdrop: hill trail with stairs/pebbles); 2) no remote control → robot dog with arm picking litter; 3) firefighting → robot dog with arm holding extinguishing item next to a small brush fire. Useful for later: an arm attachment for pro/quadruped + a hill-trail backdrop.  (handled 2026-12-14 run 28 → pro/dogArm + pro/quadrupedArm (pick pose in media-library Run 28); hill trail already in news prims (d10e482); note in inbox/news.md)
