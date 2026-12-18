@@ -1,5 +1,5 @@
 {
- "next_episode": 49,
+ "next_episode": 50,
  "episodes": [
   {
    "n": 1,
@@ -713,6 +713,26 @@
     "keyword": "וריד"
    },
    "posted": "scheduled Buffer 2026-12-19 18:00 Israel IG 6b203bf703b886aec637f964 / FB 6b203bf703b886aec637f96c / TikTok 6b203bf703b886aec637f96d (Ziv OK 15.12). 56.0 s, QA pass. DM: Vitestro Vimeo 1152241746 + factcheck's corrected note. | 17.12 nightly: video swapped to the 15.12 re-build (Card v2, people D, status icons + callouts) on all 3 posts, Buffer asset 6b238c1a161fdbf878362e0a (media-ep048-blooddraw-v2), occ + QA PASS, 56.0 s."
+  },
+  {
+   "n": 49,
+   "slug": "ep049-poolcam",
+   "title": "מצלמה שמזהה טביעה בבריכה?",
+   "date": "2026-12-20",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "בריכה"
+   },
+   "posted": "scheduled Buffer 2026-12-20 18:00 Israel IG 6b24d3a54242b7afb6310a18 / FB 6b24d3b24242b7afb6310e71 / TikTok 6b24d3b287fe2d6a447134f1 (nightly build 18.12, Ziv pre-approved 16.12). 53.9 s, occ + QA PASS. Fresh golden-hour backyard (pool/backyard re-dressed + palms, string lights, lit living room), own generic corner camera unit, night time-lapse beat, sinking shown only as abstract 2D feed. Caption fact-checked 18.12 (2 soft fixes applied). DM: episodes/ep049-poolcam/dm.md (TOI MYLO). Media: media-ep049-poolcam."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
