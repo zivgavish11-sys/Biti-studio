@@ -1,0 +1,260 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP049-poolcam — AI pool camera that spots drowning (Coral, Israeli). pro-v3 outdoor (ep023–036 light), golden hour + a night time-lapse beat.
+// FRESH world: pool/backyard re-dressed (white plaster + travertine, palms, string lights, float ring, lit living room behind the glass door) — not ep023's daytime yard.
+// Our own generic corner unit (not a MYLO/Manta replica): box + small solar top on the coping corner, stalk down the pool wall, camera head under the water.
+// Ziv 16.12: SCREEN "ככה תצילו את הילד בקיץ הבא". Keyword CTA 'בריכה' (DM = TOI article on MYLO). No Biti on screen. Sinking shown only as an abstract 2D feed (no 3D body on the floor).
+// Phrases: 0 hook | 1-2 a drowning child doesn't scream | 3-5 body fights to breathe, no air, no strength to wave | 6 how do you know in time? | 7-8 corner unit, camera under water
+//          9-10 watches all the time, day + night | 11-12 AI detects every person + tracks | 13-15 swims, moves, comes up to breathe | 16-18 sinks / doesn't move too long → danger
+//          19-21 alarm in the house + phone | 22 the important part | 23-26 alert on pool ENTRY — a toddler nobody noticed | 27-28 developed in Israel, Coral | 29-31 doesn't replace you, adult watching | 32-33 keyword
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {presenter, flyIn} from '/engine/lib/present.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {poolWater} from '/engine/props/fx-pool.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const st = await studio({look: 'hero', episode: 49, fog: .001, outro: 'card', outroAt: 32,
+  hook: ['ככה תצילו את <span class="pill">הילד</span>', 'בקיץ הבא'], hookEnd: 4.3,
+  keys: ['צועק.', 'לנשום,', 'לצעוק,', 'לעזרה.', 'בזמן?', 'קטן,', 'מתחת', 'ובלילה.', 'מלאכותית', 'התנועה', 'לנשום.', 'לקרקעית,', 'מסוכן.', 'אזעקה', 'לטלפון', 'החשוב:', 'נכנס', 'קטן,', 'בישראל,', 'מחליף', 'הזמן.', 'בריכה,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "בריכה"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+// ---------------- WORLD ----------------
+const yard = await M('pool/backyard'); yard.updateMatrixWorld(true);
+const N = n => yard.getObjectByName(n);
+// re-dress (fresh look vs ep023): white Tel-Aviv plaster, pale travertine deck, darker teal tiles, light-wood deck strip
+const recol = (name, hex, rough) => { const o = N(name); if (!o) return; o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(hex); if (rough != null) m.material.roughness = rough; m.material.userData.real = true; } }); };
+recol('wall', 0xe6dfd4, .92); recol('parapet', 0xe4e0d8); recol('deck', 0xc8b79c, .85); recol('coping', 0xf3efe6, .7); recol('tileBand', 0x1f5f7a, .3); recol('woodDeck', 0xc29a6b, .7);
+recol('gardenWallL', 0xe9e4da); recol('gardenWallR', 0xe9e4da); recol('olive', 0x6f7d55); N('olive').visible = false;
+N('outdoorShower').visible = false;
+const dg = N('doorGlass'); dg.material = dg.material.clone(); dg.material.opacity = .22; dg.material.color.setHex(0x9fb4c0); dg.material.userData.real = true;   // see into the living room
+// palms instead of the olive (fresh skyline)
+for (const [x, z, s, ry] of [[-6.1, 4.9, 1.0, .3], [6.2, -4.6, 1.15, 1.7], [-6.3, -4.2, .9, 2.6]]) { const p = await st.prop('outdoor/PalmTree_1', {h: 5.4 * s, x, z, ry}); }
+// lit living room behind the sliding glass door (z < −6.3): floor, walls, ceiling, sofa, floor lamp, mom, alarm hub on the side wall
+const IN = new THREE.Group(); scene.add(IN);
+box(4.6, .04, 3.6, R(0xb89b7a, .6), -2.1, .02, -8.1, IN); box(4.6, 3.0, .1, R(0xefe6d8, .95), -2.1, 1.5, -9.9, IN);
+box(.1, 3.0, 3.6, R(0xe8dfd0, .95), -4.4, 1.5, -8.1, IN); box(.1, 3.0, 3.6, R(0xe8dfd0, .95), .2, 1.5, -8.1, IN); box(4.6, .08, 3.6, R(0xf4efe7, .95), -2.1, 3.0, -8.1, IN);
+const sofa = await st.prop('home/loungeSofa', {fit: [2.2, .9], x: -2.6, z: -9.3, ry: 0}); const lamp = await st.prop('home/lampRoundFloor', {h: 1.6, x: -3.9, z: -9.4});
+const hub = new THREE.Group(); hub.position.set(-1.0, 1.55, -7.15); IN.add(hub);   // inner wall pier right of the door, faces −x… placed on a small panel facing the garden
+{ const pier = box(.5, 3.0, .3, R(0xe8dfd0, .95), 0, 0, 0, hub); pier.position.set(.05, -.05, -.05); pier.visible = false;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(.085, .09, .045, 32), R(0xf6f6f4, .35)); body.rotation.x = Math.PI / 2; body.castShadow = true; hub.add(body);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.07, .009, 10, 40), R(0x8ea6ff, .5)); ring.position.z = .025; ring.name = 'hubRing'; hub.add(ring);
+  const grill = new THREE.Mesh(new THREE.CircleGeometry(.045, 24), R(0x9aa0a8, .8)); grill.position.z = .024; hub.add(grill); }
+const wallPanel = box(.5, .5, .06, R(0xefe6d8, .95), -1.0, 1.55, -7.22, IN);   // the hub sits on a free-standing wall panel next to the door, facing the glass
+const hubWaves = []; for (let i = 0; i < 3; i++) { const w = new THREE.Mesh(new THREE.TorusGeometry(.1, .006, 8, 48), R(0xf0502a, .55, 0, {transparent: true, opacity: 0, depthWrite: false})); w.position.set(-1.0, 1.55, -7.12); scene.add(w); hubWaves.push(w); }
+const mom = await M('people/mannequin-walk'); mom.position.set(-2.3, .04, -7.6); mom.rotation.y = -.25; mom.getObjectByName('phone').visible = false;
+const roomL = new THREE.PointLight(0xffd2a0, 0, 9, 1.6); roomL.position.set(-2.2, 2.6, -8.2); scene.add(roomL); roomL.userData.keep = true;
+const lampL = new THREE.PointLight(0xffc488, 0, 5, 1.8); lampL.position.set(-3.9, 1.55, -9.3); scene.add(lampL);
+// string lights on the pergola beam + wall lamp (practical night sources)
+const bulbs = []; { const bm = R(0xfff1d6, .5); for (let i = 0; i < 9; i++) { const x = -3.7 + i * .45, y = 2.62 - .1 * Math.sin(i / 8 * Math.PI); const b = new THREE.Mesh(new THREE.SphereGeometry(.035, 12, 8), bm.clone()); b.position.set(x, y, -4.72); scene.add(b); bulbs.push(b); }
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bulbs.map(b => b.position.clone().add(V(0, .04, 0)))), 60, .004, 6), R(0x222222, .6)); scene.add(wire); }
+const stringL = new THREE.PointLight(0xffd9a8, 0, 7, 1.6); stringL.position.set(-2, 2.3, -4.4); scene.add(stringL);
+const pL = [0, 1].map(i => { const l = new THREE.PointLight(0xbfe8ff, 0, 7, 1.4); l.position.copy(W3(N('poolLight' + i) || N('water'))); l.position.y = Math.max(l.position.y, -1.1); scene.add(l); return l; });
+// pool toys: float ring + ball (fresh dressing)
+const ringT = new THREE.Mesh(new THREE.TorusGeometry(.32, .1, 14, 36), R(0xff8a5c, .45)); ringT.rotation.x = Math.PI / 2; ringT.position.set(3.05, -.1, 2.45); scene.add(ringT);
+{ [0, 1, 2, 3].map(i => { const s = new THREE.Mesh(new THREE.TorusGeometry(.32, .102, 14, 6, Math.PI / 6), R(0xffffff, .45)); s.rotation.z = i * Math.PI / 2; ringT.add(s); }); }
+const ball = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), R(0x4fa3e0, .5)); ball.position.set(4.4, .12, 5.4); scene.add(ball);
+const towel = box(.6, .02, 1.1, R(0x5aa6c8, .9), 5.55, .41, 1.25); towel.rotation.x = 0;
+
+// ---------- the device: our generic corner unit ----------
+const CORNER = V(-3.98, .05, 2.98), DIR = V(1, 0, -1).normalize();   // inner basin corner (x −4, z 3); faces into the pool diagonally
+const eye = new THREE.Group(); eye.name = 'poolEye'; eye.position.copy(CORNER); eye.rotation.y = Math.atan2(DIR.x, DIR.z); scene.add(eye);
+const EM = {white: R(0xf4f5f3, .35), grey: R(0x2c3036, .5), solar: R(0x1b2c4a, .25, .3), cell: R(0x3c5a8c, .3, .2), lens: R(0x05070a, .08, .2), glass: R(0x0c141c, .05, .1), acc: R(0x8ea6ff, .5)};
+{ const RB = (w, h, d, r, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m); o.position.set(x, y, z); o.rotation.x = rx; o.castShadow = o.receiveShadow = true; eye.add(o); return o; };
+  RB(.17, .075, .15, .03, EM.white, 0, .04, -.15);                       // small rounded unit on the coping
+  RB(.15, .012, .12, .005, EM.solar, 0, .082, -.155, -.18);              // small solar top
+  for (let i = 0; i < 3; i++) RB(.002, .013, .11, .001, EM.cell, -.04 + i * .04, .084, -.155, -.18);
+  RB(.05, .022, .1, .01, EM.white, 0, .015, -.06);                        // arm over the edge
+  const stalk = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, .52, 16), EM.white); stalk.position.set(0, -.24, .0); stalk.castShadow = true; eye.add(stalk);
+  const head = new THREE.Group(); head.name = 'camHead'; head.position.set(0, -.5, .03); head.rotation.x = .18; eye.add(head);
+  const hb = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .08, 28), EM.white); hb.rotation.x = Math.PI / 2; hb.castShadow = true; head.add(hb);
+  const ln = new THREE.Mesh(new THREE.SphereGeometry(.036, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), EM.glass); ln.rotation.x = Math.PI / 2; ln.position.z = .04; head.add(ln);
+  const pupil = new THREE.Mesh(new THREE.CircleGeometry(.014, 20), EM.lens); pupil.position.z = .077; head.add(pupil);
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(.04, .005, 8, 36), EM.acc); rg.position.z = .041; rg.name = 'eyeRing'; head.add(rg);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(.006, 10, 8), EM.acc.clone()); led.position.set(.055, .08, -.09); led.name = 'unitLed'; eye.add(led); }
+const lensPos = () => W3(eye.getObjectByName('camHead')).add(DIR.clone().multiplyScalar(.1));
+// view cone (what the camera covers), faint matte light blue
+const cone = new THREE.Mesh(new THREE.ConeGeometry(2.4, 7.5, 40, 1, true), new THREE.MeshBasicMaterial({color: 0x8ea6ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide}));
+cone.geometry.translate(0, -3.75, 0); cone.geometry.rotateX(-Math.PI / 2); scene.add(cone); cone.renderOrder = 3;
+
+// ---------- people ----------
+const kid = await M('people/mannequin-childTread');      // hook: the drowning child (vertical, silent)
+const dad = await M('people/mannequin-tread');           // swimmer
+const girl = await M('people/mannequin-childTread');     // second swimmer (tracked)
+const tod = await M('people/mannequin-child');           // toddler walking to the steps
+const mom2 = await M('people/mannequin-walk'); mom2.getObjectByName('phone').visible = false;   // end: the adult watching
+const kid2 = await M('people/mannequin-childTread');     // end: kids playing safely
+[kid, dad, girl, kid2].forEach(p => { const ph = p.getObjectByName('phone'); if (ph) ph.visible = false; });
+scene.updateMatrixWorld(true);
+
+// ---------- cards (Card v2) ----------
+const FEED = {k: 0, red: 0};
+const feedDraw = (c, t, r) => { const {x, y, w, h, p} = r, k = FEED.k, red = FEED.red;
+  const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#0f4a63'); g.addColorStop(1, '#0a2f42'); c.fillStyle = g; c.fillRect(x, y, w, h);   // underwater
+  c.fillStyle = 'rgba(255,255,255,.07)'; for (let i = 0; i < 6; i++) c.fillRect(x + w * (.1 + i * .16), y, 1.2 * p, h);   // light rays
+  c.fillStyle = '#0b2533'; c.fillRect(x, y + h * .86, w, h * .14); c.fillStyle = 'rgba(142,166,255,.35)'; c.fillRect(x, y + h * .86, w, .5 * p);      // floor
+  const fig = (fx, fy, ang, col) => { c.save(); c.translate(fx, fy); c.rotate(ang); c.fillStyle = col; c.beginPath(); c.arc(0, -9 * p, 3.2 * p, 0, 7); c.fill(); c.beginPath(); c.roundRect(-2.6 * p, -5.5 * p, 5.2 * p, 11 * p, 2.4 * p); c.fill(); c.fillRect(-2.4 * p, 5 * p, 1.8 * p, 7 * p); c.fillRect(.6 * p, 5 * p, 1.8 * p, 7 * p); c.restore(); };
+  const bx = (cx, cy, bw, bh, col, lab) => { c.strokeStyle = col; c.lineWidth = .9 * p; const L = 3 * p; c.beginPath();
+    for (const [sx, sy, dx, dy] of [[cx - bw / 2, cy - bh / 2, 1, 1], [cx + bw / 2, cy - bh / 2, -1, 1], [cx - bw / 2, cy + bh / 2, 1, -1], [cx + bw / 2, cy + bh / 2, -1, -1]]) { c.moveTo(sx + dx * L, sy); c.lineTo(sx, sy); c.lineTo(sx, sy + dy * L); } c.stroke();
+    c.font = `700 ${5.4 * p}px Rubik`; c.direction = 'rtl'; c.textAlign = 'center'; const tw = c.measureText(lab).width + 3 * p; c.fillStyle = col; c.beginPath(); c.roundRect(cx - tw / 2, cy - bh / 2 - 7.5 * p, tw, 6.6 * p, 1.6 * p); c.fill(); c.fillStyle = '#06121c'; c.fillText(lab, cx, cy - bh / 2 - 2.4 * p); };
+  // swimmer near the surface: moving, comes up to breathe (blue box)
+  const sx = x + w * (.2 + .25 * ((t * .12) % 1)), sy = y + h * .2 + Math.sin(t * 3) * 1.2 * p; fig(sx, sy, Math.PI / 2.2, '#d9e7ef'); bx(sx, sy, 26 * p, 12 * p, '#8ea6ff', 'שוחה');
+  // second person: goes down to the floor, stops moving → box turns red (abstract figure only)
+  const d = sm(0, .45, k), fx = x + w * .68, fy = y + h * (.3 + .48 * d); const col = red > .5 ? '#f0502a' : '#8ea6ff';
+  fig(fx, fy, d * Math.PI / 2.4, '#d9e7ef'); bx(fx, fy, 18 * p + 8 * p * d, 22 * p - 9 * p * d, col, red > .5 ? 'סכנה' : 'אדם');
+  // "time without movement" bar (no numbers — the threshold is the system's)
+  const bw = w * .42, bxx = x + w * .06, byy = y + h * .93; c.globalAlpha = sm(.45, .55, k); c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.roundRect(bxx, byy, bw, 4 * p, 2 * p); c.fill();
+  const f = sm(.5, .95, k); c.fillStyle = f > .9 ? '#f0502a' : '#8ea6ff'; c.beginPath(); c.roundRect(bxx + bw * (1 - f), byy, bw * f, 4 * p, 2 * p); c.fill();
+  c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.font = `700 ${5 * p}px Rubik`; c.fillText('בלי תזוזה', bxx + bw, byy - 2 * p); c.globalAlpha = 1; };
+const FC = glassCard(st, {w: .5, h: .42, title: 'מה המצלמה רואה', draw: feedDraw});
+const icon = (c, cx, cy, s, kind, col) => { c.strokeStyle = col; c.fillStyle = col; c.lineWidth = s * .09; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (kind === 'bell') { c.beginPath(); c.moveTo(cx - s * .38, cy + s * .25); c.quadraticCurveTo(cx - s * .38, cy - s * .45, cx, cy - s * .45); c.quadraticCurveTo(cx + s * .38, cy - s * .45, cx + s * .38, cy + s * .25); c.closePath(); c.fill(); c.beginPath(); c.arc(cx, cy + s * .36, s * .1, 0, 7); c.fill(); }
+  if (kind === 'house') { c.beginPath(); c.moveTo(cx - s * .45, cy); c.lineTo(cx, cy - s * .42); c.lineTo(cx + s * .45, cy); c.stroke(); c.strokeRect(cx - s * .32, cy, s * .64, s * .42); } };
+const alarmDraw = (c, t, r) => { const {x, y, w, h, p} = r; const pulse = .5 + .5 * Math.sin(t * 12);
+  icon(c, x + w * .78, y + h * .5, h * .7, 'house', '#ffffff');
+  for (let i = 0; i < 3; i++) { c.strokeStyle = `rgba(240,80,42,${(1 - i * .28) * (.55 + .45 * pulse)})`; c.lineWidth = 1.6 * p; c.beginPath(); c.arc(x + w * .78, y + h * .55, h * (.42 + i * .16), Math.PI * .75, Math.PI * 1.25); c.stroke(); }
+  c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillStyle = '#f0502a'; c.font = `700 ${11 * p}px Rubik`; c.fillText('אזעקה!', x + w * .55, y + h * .5); };
+const AC = glassCard(st, {w: .36, h: .2, title: 'בתוך הבית', draw: alarmDraw});
+const notif = (c, x, y, w, h, p, title, body) => { c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.roundRect(x, y, w, h, 5 * p); c.fill();
+  c.fillStyle = '#f0502a'; c.beginPath(); c.roundRect(x + w - 15 * p, y + h / 2 - 6 * p, 12 * p, 12 * p, 3 * p); c.fill(); icon(c, x + w - 9 * p, y + h / 2, 9 * p, 'bell', '#ffffff');
+  c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'alphabetic'; c.fillStyle = '#111318'; c.font = `700 ${7.2 * p}px Rubik`; c.fillText(title, x + w - 19 * p, y + h * .45);
+  c.fillStyle = '#4a4f58'; c.font = `500 ${5.8 * p}px Rubik`; c.fillText(body, x + w - 19 * p, y + h * .82); };
+const PH = {msg: 0};
+const phoneDraw = (c, t, r) => { const {x, y, w, h, p} = r; notif(c, x + 2 * p, y + h * .12, w - 4 * p, h * .76, p, PH.msg ? 'מישהו נכנס לבריכה' : 'סכנה בבריכה!', PH.msg ? 'עכשיו · מצלמת הבריכה' : 'מישהו לא זז מתחת למים'); };
+const PC = glassCard(st, {w: .5, h: .2, title: 'בטלפון שלכם', draw: phoneDraw});
+const ilDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffffff'; c.font = `700 ${15 * p}px Rubik`; c.fillText('Coral', x + w / 2, y + h * .36);
+  c.fillStyle = '#8ea6ff'; c.font = `700 ${9.5 * p}px Rubik`; c.fillText('פותח בישראל', x + w / 2, y + h * .78); };
+const IC = glassCard(st, {w: .32, h: .22, title: 'מי פיתח', draw: ilDraw});
+
+// ---------- look + fx ----------
+const water = poolWater(yard, {amp: .011, caustics: .26});
+const SUN0 = V(-.55, .5, .45).normalize();   // late afternoon from the left: warm lit facade, long side shadows
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(-1.5, 0, 1.5), sun: [SUN0.x, SUN0.y, SUN0.z], exposure: .5, vig: .22, env: .26, fill: .16, sunI: 2.6});
+PL.sky.material.uniforms.turbidity.value = 7; PL.sky.material.uniforms.rayleigh.value = 2.2; PL.sky.material.uniforms.mieCoefficient.value = .006;
+const hemi = (() => { let h = null; scene.traverse(o => { if (o.isHemisphereLight) h = o; }); return h; })();
+const skyU = PL.sky.material.uniforms; const env0 = scene.environmentIntensity, fill0 = hemi ? hemi.intensity : .2;
+dressPerson(kid, 'boy'); dressPerson(dad, 'dad'); dressPerson(girl, 'girl'); dressPerson(tod, {skin: 0xf0cbb0, shirt: 0x7cc576, pants: 0x3d5a80, shoes: 0xf2f2f2, hair: 0x8a5a34, hairStyle: 'short'});
+dressPerson(mom, 'mom'); dressPerson(mom2, {skin: 0xe2b694, shirt: 0x2f8f83, pants: 0xe9e4da, shoes: 0x5a4034, hair: 0x3b2a20, hairStyle: 'long'}); dressPerson(kid2, 'boy');
+tod.scale.setScalar(.62);
+const PR = presenter(eye, {lift: .12, yaw: 0, tilt: 0, scale: 1.0});
+const uwFog = new THREE.Fog(0x1a6a84, .8, 11), airFog = scene.fog;
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const pose = (p, o) => { for (const [n, r] of Object.entries(o)) { const j = p.getObjectByName(n); if (j) j.rotation.set(...r); } };
+const WY = -.12;
+
+st.frame(t => {
+  // ---- time of day: golden hour → night (16.9–18.3) → back (18.3–19.1) ----
+  const night = sm(A[10] + .25, A[10] + .75, t) * (1 - sm(B[10] + .1, A[11] + .45, t));
+  const sd = SUN0.clone().lerp(V(-.75, -.25, .25), night).normalize(); skyU.sunPosition.value.copy(sd);
+  PL.sun.intensity = 2.6 * (1 - .93 * night); PL.sun.color.setHex(0xffc995).lerp(new THREE.Color(0xaebfff), night);
+  scene.environmentIntensity = env0 * (1 - .8 * night); if (hemi) hemi.intensity = fill0 * (1 - .5 * night);
+  pL.forEach(l => { l.intensity = 30 * night; l.distance = 10; }); stringL.intensity = 6 * night + .0; bulbs.forEach(b => { b.material.emissive = b.material.emissive || new THREE.Color(); b.material.emissive.setHex(0xffd9a8); b.material.emissiveIntensity = .15 + .85 * night; });
+  roomL.intensity = 4 + 6 * night; lampL.intensity = 2 + 3 * night;
+  // ---- water ----
+  water.update(t, {disturb: t < A[11] ? [kid.position.x, kid.position.z, 1] : t < A[23] ? [dad.position.x, dad.position.z, .8] : [tod.position.x, tod.position.z + .4, win(t, A[23], B[26], .4)]});
+  // ---- hook child (0 – 13.3): vertical, head back, arms pressing down at the surface, silent bob ----
+  const kidOn = t < A[8] + .6; kid.visible = kidOn;
+  if (kidOn) { const bob = .045 * Math.sin(t * 5.2) + .02 * Math.sin(t * 2.1); kid.position.set(-2.0, WY - 1.12 + bob, 1.75); kid.rotation.y = .25;
+    const pr = .25 * Math.sin(t * 5.2);
+    pose(kid, {shoulderL: [.15, 0, 1.25 + pr], shoulderR: [.15, 0, -1.25 - pr], elbowL: [-.25, 0, 0], elbowR: [-.25, 0, 0], head: [-.38, 0, 0], hipL: [.35 + .2 * Math.sin(t * 4), 0, 0], hipR: [.3 - .2 * Math.sin(t * 4), 0, 0], kneeL: [.5, 0, 0], kneeR: [.45, 0, 0]});
+    setExpression(kid, 'worried'); }
+  // ---- swimmers: dad (crawl across) + girl (treading, then swims) — 13.3 → 31 ----
+  const swimOn = t > A[8] && t < A[20]; dad.visible = girl.visible = swimOn;
+  if (swimOn) {
+    const u = sm(A[11] + .3, B[15] + 1.2, t); const dx = -1.2 + 3.6 * u, breathe = win(t, A[15] - .1, B[15] + .2, .2);
+    dad.position.set(dx, WY - .12, .35); dad.rotation.set(Math.PI / 2 - .12 - .25 * breathe, Math.PI / 2, 0, 'YXZ');
+    const ph = t * 3.4; pose(dad, {shoulderL: [-Math.PI + (ph % (2 * Math.PI)), 0, .1], shoulderR: [-Math.PI + ((ph + Math.PI) % (2 * Math.PI)), 0, -.1], elbowL: [-.3, 0, 0], elbowR: [-.3, 0, 0], kneeL: [.08, 0, 0], kneeR: [.08, 0, 0], head: [-.25 - .5 * breathe, .4 * breathe, 0], hipL: [.25 * Math.sin(t * 8), 0, 0], hipR: [-.25 * Math.sin(t * 8), 0, 0]});
+    setExpression(dad, 'calm');
+    const gu = sm(A[12], B[12] + .8, t); girl.position.set(1.4 - 1.5 * gu, WY - 1.12 + .03 * Math.sin(t * 2.6), 2.2 - .5 * gu); girl.rotation.y = -1.9;
+    pose(girl, {shoulderL: [.4 * Math.sin(t * 2.6), 0, .7], shoulderR: [-.4 * Math.sin(t * 2.6), 0, -.7], elbowL: [-.6, 0, 0], elbowR: [-.6, 0, 0], hipL: [.4 * Math.sin(t * 2.6), 0, 0], hipR: [-.4 * Math.sin(t * 2.6), 0, 0], kneeL: [.6, 0, 0], kneeR: [.6, 0, 0]});
+    setExpression(girl, 'happy'); }
+  // ---- toddler (35.4 → 44): walks from the garden to the shallow steps, first foot on the step on "נכנס לבריכה" ----
+  const todOn = t > A[22] - .2 && t < A[27] + .5; tod.visible = todOn;
+  if (todOn) { const P0 = V(5.6, 0, 5.0), P1 = V(4.35, 0, 2.55); const wu = sm(A[22] - .2, A[23] + 1.4, t), step = sm(A[23] + 1.5, A[23] + 2.1, t);
+    tod.position.copy(P0).lerp(P1, wu); tod.position.x -= .38 * step; tod.position.y = -.18 * step; tod.rotation.y = Math.atan2(P1.x - P0.x, P1.z - P0.z) - .5 * step;
+    const sw = Math.sin(t * 7) * (wu < 1 ? .45 : .15); pose(tod, {hipL: [sw, 0, 0], hipR: [-sw, 0, 0], kneeL: [Math.max(0, -sw) * .6, 0, 0], kneeR: [Math.max(0, sw) * .6, 0, 0], shoulderL: [-sw * .6, 0, .25], shoulderR: [sw * .6, 0, -.25]});
+    setExpression(tod, 'happy'); }
+  // ---- end: mom watching at the edge + kids playing safely (44.9 → end) ----
+  const endOn = t > A[28]; mom2.visible = kid2.visible = endOn;
+  if (endOn) { mom2.position.set(-1.0, 0, 3.75); mom2.rotation.y = Math.PI - .35; pose(mom2, {head: [.28, 0, 0], shoulderL: [.1, 0, .1], shoulderR: [.1, 0, -.1]}); setExpression(mom2, 'calm');
+    kid2.position.set(-1.6, WY - 1.12 + .03 * Math.sin(t * 2.4), 1.7); kid2.rotation.y = .6; pose(kid2, {shoulderL: [-.5 - .4 * Math.sin(t * 3), 0, .4], shoulderR: [.3, 0, -1.0], elbowL: [-.4, 0, 0], head: [.05, 0, 0]}); setExpression(kid2, 'happy'); }
+  // mom inside: looks at the hub when the alarm sounds
+  const alarm = win(t, A[20], B[21] + .3, .2); mom.rotation.y = -.25 + 1.15 * sm(A[20] + .2, A[20] + .7, t); setExpression(mom, alarm > .5 ? 'surprised' : 'calm');
+  pose(mom, {head: [0, .3 * alarm, 0]});
+  const hr = scene.getObjectByName('hubRing'); hr.material.color.setHex(alarm > .1 && Math.sin(t * 14) > 0 ? 0xf0502a : 0x8ea6ff);
+  hubWaves.forEach((w, i) => { const ph = ((t * 1.4 + i / 3) % 1); w.scale.setScalar(1 + ph * 3); w.material.opacity = alarm * (1 - ph) * .8; w.visible = alarm > .01; });
+  // device: presented on "מכשיר קטן" and on "פותח בישראל"; LED + ring turn red when it alerts
+  const camN = t; const presK = Math.max(win(t, A[7] - .1, A[8] + .1, .5), win(t, A[27] - .2, B[28] + .3, .5));
+  const alertOn = (t > A[18] && t < B[21] + .3) || (t > A[23] + 1.9 && t < B[26]);
+  eye.getObjectByName('eyeRing').material.color.setHex(alertOn && Math.sin(t * 12) > -.2 ? 0xf0502a : 0x8ea6ff);
+  eye.getObjectByName('unitLed').material.color.setHex(alertOn ? 0xf0502a : 0x8ea6ff);
+  // ---- camera ----
+  const L0 = lensPos();
+  const EYE0 = [[-1.25, 1.55, 4.75], [-2.3, .15, 2.0]];
+  const KID1 = [[-1.15, .55, 4.1], [-2.0, .02, 1.85]], KID2 = [[-1.55, .32, 3.35], [-2.0, .05, 1.8]], KID3 = [[-.95, .45, 3.55], [-2.0, -.08, 1.8]];
+  const WIDE = [[1.6, 4.3, 8.4], [-2.3, -.4, 1.9]];
+  const DEV = [[-3.05, .42, 4.05], [-3.95, .1, 3.0]];
+  const UW = [[-3.0, -.5, 1.9], [-3.9, -.45, 2.9]];
+  const POV = [[L0.x + .18, -.38, L0.z - .05], [1.2, -.75, -.2]];
+  const TL = [[2.6, 2.6, 7.4], [-1.0, -.2, 1.0]];
+  const AIV = [[-3.7, .95, 3.75], [-.4, -.35, 1.0]];
+  const dX = tt => -1.2 + 3.6 * sm(A[11] + .3, B[15] + 1.2, tt);
+  const SW = tt => [[dX(tt) + 1.5, 2.3, 5.1], [dX(tt) + .95, -.25, .35]];
+  const FEEDV = [[-2.6, .25, 4.3], [-3.75, -.2, 2.8]];
+  const DOOR = [[-1.3, 1.45, -3.2], [-1.75, 1.3, -7.3]];
+  const PHV = [[-1.3, 1.45, -3.6], [-1.5, 1.35, -6.6]];
+  const GARDEN = [[6.6, 2.2, 8.2], [4.4, .1, 3.0]];
+  const TOD = [[3.0, 1.75, 6.3], [4.3, .25, 2.9]];
+  const ILV = [[-2.6, .75, 4.6], [-3.95, .3, 3.0]];
+  const MOMV = [[1.0, 1.75, 7.6], [-1.3, .55, 2.8]];
+  const kf = [k(0, EYE0), k(2.2, EYE0), k(2.75, KID1), k(B[3], KID1), k(A[4] + .2, KID2), k(B[4] + .1, KID2), k(A[5] + .25, KID3), k(B[5], KID3), k(A[6] + .3, WIDE), k(B[6] + .2, WIDE),
+    k(A[7] + .3, DEV), k(B[7], DEV), k(A[8] + .35, UW), k(B[8], UW), k(A[9] + .3, POV), k(A[10] + .1, POV), k(A[10] + .55, TL), k(B[10] + .2, TL),
+    k(A[11] + .35, AIV), k(B[12], AIV), k(A[13] + .25, SW(A[13] + .25)), k(B[15], SW(B[15])), k(A[16] + .3, FEEDV), k(B[18], FEEDV),
+    k(A[20] + .1, DOOR), k(B[20], DOOR), k(A[21] + .15, PHV), k(B[21], PHV), k(A[22] + .2, GARDEN), k(A[23] + .6, GARDEN), k(A[23] + 1.6, TOD), k(B[26], TOD),
+    k(A[27] + .25, ILV), k(B[28], ILV), k(A[29] + .25, MOMV), k(B[31], MOMV), k(A[32] + .2, EYE0), k(END, EYE0)];
+  const [cp, ct] = camPath(t, kf);
+  PR.set(t, {k: presK, toward: null});
+  // view cone from the lens
+  const lp = lensPos(), coneK = Math.max(win(t, A[9], A[10] + .3, .35), win(t, A[11], B[12] + .2, .35));
+  cone.position.copy(lp); cone.lookAt(lp.clone().add(DIR.clone().add(V(0, -.12, 0)))); cone.material.opacity = .07 * coneK; cone.visible = coneK > .01;
+  // under water? → water fog
+  scene.fog = cp.y < WY - .02 ? uwFog : airFog;
+  // cards
+  FEED.k = sm(A[16], B[17] + .2, t); FEED.red = t > A[18] ? 1 : 0;
+  const vp = (po, to, d, r = 0, u = 0) => { const c0 = V(...po), dir = V(...to).sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  FC.set(t, {show: win(t, A[16] + .1, B[18] - .1, .3), pos: vp(...FEEDV, 1.75, .12, .12), face: V(...FEEDV[0]), target: null});
+  AC.set(t, {show: win(t, A[20] + .1, B[20] - .05, .3), pos: vp(...DOOR, 1.9, -.2, .3), face: V(...DOOR[0]), target: V(-1.0, 1.55, -7.12)});
+  PH.msg = t > A[22] ? 1 : 0;
+  PC.set(t, {show: Math.max(win(t, A[21] + .1, B[21] + .4, .3), win(t, A[24], B[26] + .2, .3)), pos: t < A[22] ? vp(...PHV, 2.2, .05, .28) : vp(...TOD, 2.2, .24, .45), face: t < A[22] ? V(...PHV[0]) : V(...TOD[0]), target: null});
+  IC.set(t, {show: win(t, A[27] + .2, B[28] + .3, .3), pos: vp(...ILV, 1.9, .05, .32), face: V(...ILV[0]), target: null});
+  // 3D phone flies in next to the card (the phone alert)
+  // (3D phone dropped: it read as a dark slab behind the card — the phone alert lives on the Card v2)
+  PL.update(t, ct);
+  st.renderer.toneMappingExposure *= (1 - .72 * night) * (1 - .5 * (1 - sm(1.3, 2.8, t)))   /* QA glare @0–1 s: open a bit darker, settle by 2.6 s */;   // QA glare @0–1 s
+  return {cp, ct, fov: cp.y < WY ? 52 : 46, noFlash: true, overlay: t2 => {
+    AC.leader(t2);
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    // hook: no scream, no wave
+    if (kidOn) { const hd = W3(kid.getObjectByName('head')).add(V(0, .12, 0)); tag(hd, 'אין אוויר', A[4], B[4] + .2, -170, -200); tag(W3(kid.getObjectByName('elbowL')), 'אין כוח לנופף', A[5], B[5] + .2, 150, 260); }
+    tag(eye.localToWorld(V(0, .06, -.15)), 'בפינת הבריכה', A[7] + .2, B[7] + .2, 150, -230);
+    tag(lensPos(), 'מצלמה מתחת למים', A[8] + .3, B[8] + .2, -40, -260);
+    // AI: a box on every person in the water (light blue), the swimmer is "שוחה"
+    if (swimOn && t > A[11] && t < B[15] + .3) { const al = win(t2, A[11] + .2, B[15] + .2, .25);
+      const bD = st.bbox(dad.position.x + .95, dad.position.y - .2, dad.position.z, 1.75, .5, .55), bG = st.bbox(girl.position.x, girl.position.y + .55, girl.position.z, .45, .75, .45);
+      st.detBox(bD, t > A[13] ? 'שוחה' : 'אדם', '#8ea6ff', al); st.detBox(bG, 'אדם', '#8ea6ff', al * sm(A[11] + .6, A[11] + 1, t2)); }
+    // entry alert: the toddler's first step into the water
+    if (todOn && t > A[23] + 1.9) { const bT = st.bbox(tod.position.x, tod.position.y, tod.position.z, .45, .95, .45); st.detBox(bT, 'נכנס לבריכה!', '#f0502a', win(t2, A[23] + 1.9, B[26] + .1, .2)); }
+    tag(W3(mom2.getObjectByName('head')).add(V(0, .2, 0)), 'מבוגר שמסתכל', A[30], B[31] + .2, 120, -190);
+  }};
+});
+st.ready();
+</script></body></html>
