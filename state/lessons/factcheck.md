@@ -9,3 +9,4 @@
 
 ## יומן (חדש למטה)
 - 2026-12-17 seeded taste from past log/decisions. Run news/20261217: worked — official release beat press paraphrase on Spot timeline; WebFetch of unseen URLs fails unattended → search first, then fetch result links.
+- 2026-12-18 ep049 caption: worked — reused 12-16 verified sources, fast run; watch relative words like "החדש"/"עכשיו" for products years old.
