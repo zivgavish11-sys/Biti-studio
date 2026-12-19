@@ -1,0 +1,364 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP056-humanshape — why build robots in human shape? pro-v3 studio light (warm), evening.
+// FRESH world: an Israeli two-storey private house, open ground floor at dusk — oak stair along the back wall (left), front door (centre), kitchen with high open shelves (right),
+// living corner with a big window. Home humanoid = pro/humanoidSoft (generic, no brand). Wheeled robot = pro/serviceRobot (generic).
+// Ziv 16.12: SCREEN "למה רובוט בנוי דווקא בצורת אדם?". Keyword CTA 'אדם' (DM = IEEE Spectrum + Figure Go-Big). No Biti on screen.
+// Phrases: 0-1 hook (robot steps in through the front door) | 2-4 wheels: cheaper, more stable | 5-8 look around: stairs, door handles, high shelves
+//          9-10 the whole house is built for a human body | 11 wheels stuck at the first step | 12-13 legs climb it | 14-19 hands, fingers, cup / screwdriver / rag
+//          20 the crazy part | 21-24 to teach a robot: many examples → millions of videos of people doing chores | 25-27 a body like ours learns from them more easily
+//          28-30 not decoration — the shortest way into your home | 31-33 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {walker, legIK} from '/engine/props/fx-ep040.js';
+import {applyPose} from '/engine/props/poses-soft.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const st = await studio({look: 'hero', episode: 56, fog: .001, outro: 'card', outroAt: 31,
+  hook: ['למה רובוט בנוי', 'דווקא בצורת <span class="pill">אדם</span>?'], hookEnd: 3.8,
+  keys: ['הזאת?', 'זול', 'יציב', 'מסביב.', 'מדרגות.', 'ידיות', 'גבוהים.', 'תוכנן', 'נתקע', 'רגליים,', 'הידיים.', 'אצבעות,', 'כלים', 'המטורף:', 'דוגמאות.', 'מיליוני', 'מקוות,', 'שלנו,', 'בקלות.', 'קישוט.', 'קצרה,', 'אדם,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "אדם"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.DBG = location.search.includes('dbg');
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 24) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+// ---------------- WORLD: the house ----------------
+const MAT = {plaster: R(0xefe9df, .93), plaster2: R(0xe6ded2, .93), oak: R(0xb98a5a, .55), oakDark: R(0x8e6440, .6), floor: R(0xcfb48e, .5), steel: R(0x202326, .45, .6),
+  white: R(0xf4f2ee, .5), stone: R(0xd9d3c9, .35), cab: R(0x5f7466, .55), glass: R(0xbcd3dc, .05, 0, {transparent: true, opacity: .18, depthWrite: false}), brass: R(0xb89055, .35, .8)};
+const BW = -4.1;                                         // back wall plane (inner face at −4.03)
+box(11.6, .1, 8.4, MAT.floor, .3, -.05, 0);              // oak floor (top y 0)
+// back wall with the door opening (x .7–1.7, h 2.2)
+box(5.7, 3.1, .14, MAT.plaster, -2.65, 1.55, BW);         // x −4.8..0.2 (behind the stair)
+box(.5, 6.0, .14, MAT.plaster, .45, 3.0, BW);           // x .2..0.7
+box(1.0, 3.8, .14, MAT.plaster, 1.2, 4.1, BW);           // over the door
+box(4.4, 6.0, .14, MAT.plaster, 3.9, 3.0, BW);          // x 1.7..6.1 (kitchen)
+box(5.7, 2.9, .14, MAT.plaster2, -2.65, 4.55, BW);         // stairwell: two storeys high on the left
+box(.14, 5.9, 8.4, MAT.plaster2, -5.5, 2.95, 0);         // left wall (window cut by a glass pane — see below)
+box(.14, 6.0, 4.2, MAT.plaster, 6.1, 3.0, -2.0);        // right wall (kitchen side)
+// big window in the left wall: frame + glass, dusk outside
+const winG = new THREE.Group(); winG.position.set(-5.42, 1.55, .6); scene.add(winG);
+{ const fr = R(0x2a2d31, .4, .3); box(.08, .08, 2.6, fr, 0, 1.05, 0, winG); box(.08, .08, 2.6, fr, 0, -1.05, 0, winG); box(.08, 2.18, .08, fr, 0, 0, -1.3, winG); box(.08, 2.18, .08, fr, 0, 0, 1.3, winG); box(.08, 2.18, .06, fr, 0, 0, 0, winG); }
+// the window is a real hole: hide the wall part behind it by a dusk "view" plane placed just inside the wall (painted canvas)
+const duskTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#24345a'); g.addColorStop(.55, '#6a6f8f'); g.addColorStop(.8, '#d99a6c'); g.addColorStop(1, '#3a3330'); x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#1d1f22'; for (let i = 0; i < 9; i++) { const cx = i * 64 + 20, r = 40 + (i * 37) % 30; x.beginPath(); x.arc(cx, 430 - (i % 3) * 14, r, 0, 7); x.fill(); }   // garden trees
+  x.fillRect(0, 440, 512, 72); x.fillStyle = 'rgba(255,214,160,.85)'; for (const [a, b] of [[90, 418], [300, 425], [430, 410]]) { x.beginPath(); x.arc(a, b, 3, 0, 7); x.fill(); }   // garden lamps
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const viewM = new THREE.MeshBasicMaterial({map: duskTex, toneMapped: true}); viewM.userData.real = true;
+{ const v = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 2.1), viewM); v.position.set(-5.425, 1.55, .6); v.rotation.y = Math.PI / 2; scene.add(v); }
+// outside the front door: a dusk garden view (path + lamp)
+{ const v = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 3.4), viewM); v.position.set(1.2, 1.6, -7.6); scene.add(v);
+  box(1.2, .04, 3.4, R(0x9a948a, .9), 1.2, -.02, -5.8); box(4.5, .06, 3.6, R(0x3e4a33, .95), 1.2, -.05, -5.8);   // stone path on grass
+  const lampP = cyl(.03, .7, MAT.steel, 2.1, .35, -6.4); const lampH = box(.12, .12, .12, R(0xfff1d6, .5, 0, {emissive: 0xffd9a8, emissiveIntensity: .8}), 2.1, .74, -6.4); }
+// front door: frame + oak leaf (opens inward, hinge on the left) + lever handle (both sides)
+const doorG = new THREE.Group(); doorG.position.set(.72, 0, BW + .07); scene.add(doorG);
+{ const fr = R(0x2b2724, .5); box(.06, 2.2, .18, fr, -.03, 1.1, 0, scene).position.set(.69, 1.1, BW); box(.06, 2.2, .18, fr, 0, 1.1, 0).position.set(1.73, 1.1, BW); box(1.1, .06, .18, fr, 0, 0, 0).position.set(1.21, 2.22, BW); }
+const leaf = new THREE.Group(); doorG.add(leaf);
+box(.96, 2.16, .05, R(0x7a5636, .55), .48, 1.08, 0, leaf);
+for (let i = 0; i < 4; i++) box(.9, .008, .052, R(0x5e4128, .6), .48, .5 + i * .42, 0, leaf);
+const handle = new THREE.Group(); handle.position.set(.86, 1.02, .045); leaf.add(handle);
+{ const rose = cyl(.032, .015, MAT.brass, 0, 0, 0, handle); rose.rotation.x = Math.PI / 2; const lev = box(.13, .022, .022, MAT.brass, -.06, 0, .03, handle); const neck = cyl(.01, .03, MAT.brass, 0, 0, .018, handle); neck.rotation.x = Math.PI / 2; }
+const doorOpen = t => -1.35 * (1 - sm(3.4, 4.4, t)) - 1.35 * sm(42.2, 43.0, t);   // open at the start (robot walks in), closes off-screen, opens again for the end shot
+// stair: 16 risers × .18 along the back wall, going up to the left (bottom riser at x −.35)
+const STEP = {n: 16, rise: .18, run: .26, x0: -.35, z0: -4.03, w: 1.2};
+const treadX = k => STEP.x0 - STEP.run * (k - 1) - STEP.run / 2;      // centre of tread k (1..16)
+for (let k = 1; k <= STEP.n; k++) {
+  const x = STEP.x0 - STEP.run * (k - .5), h = k * STEP.rise;
+  box(STEP.run, h - .03, STEP.w, MAT.white, x, (h - .03) / 2, STEP.z0 + STEP.w / 2);
+  box(STEP.run + .02, .03, STEP.w + .01, MAT.oak, x - .01, h - .015, STEP.z0 + STEP.w / 2);
+}
+const TOP = STEP.x0 - STEP.run * STEP.n;                 // −4.51
+box(Math.abs(-5.43 - TOP), .2, 2.3, MAT.white, (TOP - 5.43) / 2, 2.78, -2.88);   // upper landing slab (top 2.88)
+box(Math.abs(-5.43 - TOP), .03, 2.3, MAT.oak, (TOP - 5.43) / 2, 2.895, -2.88);
+// slim steel balusters + a slanted handrail on the open side
+{ const zR = STEP.z0 + STEP.w + .03; for (let k = 2; k <= STEP.n; k += 2) cyl(.012, .95, MAT.steel, treadX(k), k * STEP.rise + .475, zR, scene, 10);
+  const p0 = V(treadX(1) + .1, STEP.rise + .95, zR), p1 = V(treadX(STEP.n), STEP.n * STEP.rise + .95, zR); const L = p0.distanceTo(p1);
+  const rail = cyl(.022, L, MAT.oakDark, 0, 0, 0, scene, 12); rail.position.copy(p0).lerp(p1, .5); rail.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
+  cyl(.012, .95, MAT.steel, TOP - .05, 2.88 + .475, -1.76, scene, 10); const r2 = cyl(.022, 1.0, MAT.oakDark, TOP - .05, 3.83, -2.26); r2.rotation.x = Math.PI / 2; }
+// upstairs hint: a picture + wall lamp on the landing wall
+box(.7, .5, .03, R(0x3a3330, .8), -5.0, 4.0, BW + .09); box(.6, .4, .035, R(0xe9dcc6, .9), -5.0, 4.0, BW + .095);
+// kitchen: lower run on the back wall, counter, high open shelves, fridge, island + pendants
+const KX0 = 2.0, KX1 = 6.03;
+box(KX1 - KX0, .86, .62, MAT.cab, (KX0 + KX1) / 2, .43, -3.72);
+box(KX1 - KX0 + .02, .05, .66, MAT.stone, (KX0 + KX1) / 2, .885, -3.7);
+for (let i = 0; i < 6; i++) box(.006, .78, .005, R(0x4a5c51, .6), KX0 + .6 + i * .6, .45, -3.405);   // door gaps
+const sink = box(.5, .02, .38, R(0x9aa0a6, .25, .7), 3.0, .914, -3.72); const tap = cyl(.012, .3, R(0xc9ccd0, .2, .9), 3.0, 1.06, -3.92);
+box(KX1 - KX0, .02, .5, R(0xdad3c8, .4), (KX0 + KX1) / 2, 1.2, -4.02);              // backsplash tile line (lifted off the wall)
+for (const y of [1.72, 2.12]) box(KX1 - KX0 - .4, .04, .3, MAT.oak, (KX0 + KX1) / 2 + .2, y, -3.86);   // HIGH open shelves
+const shelfItems = new THREE.Group(); scene.add(shelfItems);
+{ const cols = [0xf1ede4, 0x8ea6ff, 0xc9a77c, 0x6d8a74, 0xe8e2d8, 0xd47f5a];
+  for (let i = 0; i < 11; i++) { const x = KX0 + .45 + i * .32, top = i % 2 ? 1.74 : 2.14; const m = R(cols[i % cols.length], .5);
+    if (i % 3 === 0) { for (let j = 0; j < 4; j++) { const p = cyl(.11, .012, m, x, top + .006 + j * .013, -3.86, shelfItems, 28); } }          // plate stack
+    else if (i % 3 === 1) { cyl(.05, .16 + (i % 4) * .03, R(0xdfe8ea, .1, 0, {transparent: true, opacity: .55}), x, top + .09, -3.86, shelfItems); cyl(.051, .02, MAT.oakDark, x, top + .19 + (i % 4) * .03, -3.86, shelfItems); }   // glass jar
+    else { const b = new THREE.Mesh(new THREE.SphereGeometry(.09, 24, 12, 0, 7, Math.PI / 2, Math.PI / 2), m); b.position.set(x, top + .1, -3.86); b.castShadow = true; shelfItems.add(b); } } }
+const fridge = box(.8, 2.0, .7, R(0xdfe1e2, .3, .5), 5.6, 1.0, -3.0);
+// island (kitchen centre)
+const ISL = {x0: 2.5, x1: 4.9, z0: -1.95, z1: -1.2, top: .93};
+box(ISL.x1 - ISL.x0 - .08, .88, ISL.z1 - ISL.z0 - .08, R(0xe9e4db, .7), (ISL.x0 + ISL.x1) / 2, .44, (ISL.z0 + ISL.z1) / 2);
+box(ISL.x1 - ISL.x0, .05, ISL.z1 - ISL.z0, MAT.stone, (ISL.x0 + ISL.x1) / 2, ISL.top - .025, (ISL.z0 + ISL.z1) / 2);
+const stools = []; for (let i = 0; i < 3; i++) { const s = await st.prop('home/stoolBar', {h: .72, x: ISL.x0 + .55 + i * .7, z: ISL.z1 + .38, ry: Math.PI}); stools.push(s); }
+const pend = []; for (let i = 0; i < 3; i++) { const x = ISL.x0 + .5 + i * .7; cyl(.004, .9, MAT.steel, x, 2.65, -1.58, scene, 6);
+  const sh = new THREE.Mesh(new THREE.ConeGeometry(.15, .18, 28, 1, true), R(0x2a2d31, .5, .2, {side: THREE.DoubleSide})); sh.position.set(x, 2.13, -1.58); scene.add(sh);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.045, 16, 10), R(0xfff1d6, .5, 0, {emissive: 0xffd9a8, emissiveIntensity: .9})); bulb.position.set(x, 2.06, -1.58); scene.add(bulb);
+  const L = new THREE.PointLight(0xffcf96, 2.2, 4.5, 1.7); L.position.set(x, 1.98, -1.58); scene.add(L); pend.push(L); }
+// living corner: sofa against the left wall facing the room, rug, coffee table, floor lamp, plant, low shelf
+const rug = box(3.0, .012, 2.2, R(0xd8cfc0, .95), -2.8, .012, .8);
+const sofa = await st.prop('home/loungeSofaLong', {fit: [2.4, .95], x: -4.85, z: .7, ry: Math.PI / 2});
+const ctab = await st.prop('home/tableCoffee', {fit: [1.1, .6], x: -3.2, z: .75, ry: Math.PI / 2});
+const flamp = await st.prop('home/lampRoundFloor', {h: 1.65, x: -4.95, z: 2.35});
+const plant = await st.prop('home/pottedPlant', {h: 1.1, x: -4.95, z: -.85});
+const shelfLow = await st.prop('home/bookcaseOpenLow', {fit: [1.4, .35], x: 2.7, z: 1.6 + 1.2, ry: 0}); 
+const lampL = new THREE.PointLight(0xffc488, 2.5, 5, 1.8); lampL.position.set(-4.9, 1.6, 2.35); scene.add(lampL);
+const hallL = new THREE.PointLight(0xffd2a0, 1.6, 4.5, 1.7); hallL.position.set(1.2, 2.6, -3.3); scene.add(hallL);
+// wall sconces along the stair (practical light)
+for (const x of [-1.6, -3.4]) { const s = box(.14, .22, .06, R(0xf6efe2, .5, 0, {emissive: 0xffd9a8, emissiveIntensity: .5}), x, 1.95 + (-.35 - x) / .26 * .18 * .55, BW + .1); const l = new THREE.PointLight(0xffcf96, 1.2, 3.2, 1.8); l.position.copy(s.position).add(V(0, 0, .25)); scene.add(l); }
+
+// ---------------- robots + people ----------------
+const H1 = await M('pro/humanoidSoft');                  // the hero: walks in, climbs the stair
+const HB = await M('pro/humanoidSoft');                  // kitchen robot: hands + learning
+const H3 = await M('pro/humanoidSoft');                  // end shot: steps in through the door (echo of frame 0 for the loop)
+const WR = await M('pro/serviceRobot');                  // wheeled robot
+const mom = await M('people/mannequin-walk'); const ph = mom.getObjectByName('phone'); if (ph) ph.visible = false;
+const hBox = o => { const b = new THREE.Box3().setFromObject(o); return b.max.y - b.min.y; };
+[H1, HB, H3].forEach(h => h.scale.setScalar(1.72 / hBox(h)));
+{ const s = .98 / hBox(WR); WR.scale.setScalar(s); }
+scene.updateMatrixWorld(true);
+// held items
+const mug = await M('home/mug'); { const s = .11 / hBox(mug); mug.scale.setScalar(s); }
+const SD = new THREE.Group(); scene.add(SD);   // screwdriver
+{ const hd = new THREE.Mesh(new THREE.CylinderGeometry(.017, .02, .1, 18), R(0xf2b233, .45)); hd.rotation.z = Math.PI / 2; hd.position.x = .05; SD.add(hd);
+  const sh = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .12, 10), R(0xc9ccd0, .25, .9)); sh.rotation.z = Math.PI / 2; sh.position.x = -.06; SD.add(sh); SD.traverse(m => m.castShadow = true); }
+const rag = new THREE.Mesh(new RoundedBoxGeometry(.22, .025, .16, 3, .01), R(0x5aa6c8, .95)); rag.castShadow = true; scene.add(rag);
+const rag2 = new THREE.Mesh(new RoundedBoxGeometry(.18, .025, .13, 3, .01), R(0xe8c45c, .95)); rag2.castShadow = true; scene.add(rag2);
+const P_MUG = V(3.47, ISL.top, -1.74), P_SD = V(3.22, ISL.top + .02, -1.55), P_RAG = V(4.08, ISL.top + .013, -1.52);
+
+// ---------------- video tiles (people doing house chores) ----------------
+const CHORES = ['dishes', 'sweep', 'fold', 'wipe', 'cook', 'basket', 'door', 'plant'];
+const choreTex = (kind, seed) => { const c = document.createElement('canvas'); c.width = 192; c.height = 128; const x = c.getContext('2d');
+  const bg = ['#e9dfcf', '#d8e2e6', '#e6d6c6', '#dfe6d8'][seed % 4]; x.fillStyle = bg; x.fillRect(0, 0, 192, 128);
+  x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 92, 192, 36);                               // floor
+  const skin = ['#d9a983', '#c58f6a', '#e8bf9c'][seed % 3], shirt = ['#4d6e8f', '#c96a4a', '#2f8f83', '#7a6a55'][seed % 4];
+  const P = (hx, hy, armA, armB, lean = 0) => { x.save(); x.translate(hx, hy); x.rotate(lean); x.lineCap = 'round';
+    x.strokeStyle = '#2f3440'; x.lineWidth = 9; x.beginPath(); x.moveTo(-5, 34); x.lineTo(-7, 62); x.moveTo(5, 34); x.lineTo(7, 62); x.stroke();      // legs
+    x.fillStyle = shirt; x.beginPath(); x.roundRect(-11, -2, 22, 38, 8); x.fill();                                                                     // body
+    x.strokeStyle = shirt; x.lineWidth = 7; x.beginPath(); x.moveTo(0, 4); x.lineTo(armA[0], armA[1]); x.lineTo(armB[0], armB[1]); x.stroke();          // arm
+    x.fillStyle = skin; x.beginPath(); x.arc(0, -12, 10, 0, 7); x.fill(); x.restore(); };
+  if (kind === 'dishes') { x.fillStyle = '#9aa0a6'; x.fillRect(70, 70, 80, 10); x.fillStyle = '#ffffff'; x.beginPath(); x.ellipse(110, 64, 16, 6, 0, 0, 7); x.fill(); P(70, 38, [22, 24], [38, 26]); }
+  if (kind === 'sweep') { x.strokeStyle = '#8e6440'; x.lineWidth = 4; x.beginPath(); x.moveTo(118, 40); x.lineTo(132, 104); x.stroke(); x.fillStyle = '#c9a77c'; x.fillRect(122, 100, 22, 8); P(96, 38, [18, 18], [24, 30], .1); }
+  if (kind === 'fold') { x.fillStyle = '#8e6440'; x.fillRect(60, 76, 90, 8); x.fillStyle = '#8ea6ff'; x.fillRect(84, 66, 34, 10); x.fillStyle = '#f2c14e'; x.fillRect(88, 58, 28, 8); P(66, 36, [20, 22], [34, 30]); }
+  if (kind === 'wipe') { x.fillStyle = '#d9d3c9'; x.fillRect(60, 74, 100, 8); x.fillStyle = '#5aa6c8'; x.fillRect(104, 68, 20, 6); P(78, 36, [22, 24], [36, 32]); }
+  if (kind === 'cook') { x.fillStyle = '#2f3440'; x.fillRect(80, 74, 70, 10); x.fillStyle = '#555'; x.beginPath(); x.ellipse(112, 70, 20, 6, 0, 0, 7); x.fill(); x.strokeStyle = '#8e6440'; x.lineWidth = 3; x.beginPath(); x.moveTo(98, 44); x.lineTo(108, 66); x.stroke(); P(72, 36, [18, 16], [26, 8]); }
+  if (kind === 'basket') { x.fillStyle = '#b9c7d3'; x.beginPath(); x.roundRect(90, 58, 40, 24, 4); x.fill(); P(84, 34, [22, 22], [26, 28]); }
+  if (kind === 'door') { x.fillStyle = '#7a5636'; x.fillRect(118, 20, 40, 72); x.fillStyle = '#b89055'; x.fillRect(122, 56, 10, 4); P(96, 36, [18, 12], [26, 22]); }
+  if (kind === 'plant') { x.fillStyle = '#6d8a74'; x.beginPath(); x.arc(126, 66, 16, 0, 7); x.fill(); x.fillStyle = '#c9a77c'; x.fillRect(116, 72, 20, 20); x.fillStyle = '#8ea6ff'; x.fillRect(98, 44, 14, 10); P(80, 36, [18, 16], [24, 8]); }
+  // video UI: play button + progress bar
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(28, 26, 13, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(24, 19); x.lineTo(35, 26); x.lineTo(24, 33); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(10, 116, 172, 5); x.fillStyle = '#f0502a'; x.fillRect(10, 116, 40 + (seed * 37) % 120, 5);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const NT = 240, TW = .3, TH = .2;
+const tiles = (() => { const g = new THREE.Group(); scene.add(g); const per = Math.ceil(NT / 8), ims = [];
+  for (let k = 0; k < 8; k++) { const m = new THREE.MeshBasicMaterial({map: choreTex(CHORES[k], k), toneMapped: false, side: THREE.DoubleSide}); m.userData.real = true;
+    const im = new THREE.InstancedMesh(new RoundedBoxGeometry(TW, TH, .006, 2, .012), m, per); im.frustumCulled = false; im.renderOrder = 6; g.add(im); ims.push(im); }
+  const zero = new THREE.Matrix4().makeScale(0, 0, 0), m4 = new THREE.Matrix4(), one = V(1, 1, 1);
+  const set = (i, p, q, s) => ims[i % 8].setMatrixAt(Math.floor(i / 8), s <= 0 ? zero : m4.compose(p, q, one.clone().setScalar(s)));
+  return {set, flush: () => ims.forEach(m => m.instanceMatrix.needsUpdate = true), g}; })();
+const rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------------- cards (Card v2) ----------------
+const WS = {a: 0, b: 0};
+const tick = (c, cx, cy, s, col) => { c.strokeStyle = col; c.lineWidth = s * .16; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - s * .4, cy); c.lineTo(cx - s * .1, cy + s * .3); c.lineTo(cx + s * .42, cy - s * .32); c.stroke(); };
+const wheelDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  [[WS.a, 'זול יותר'], [WS.b, 'יציב יותר']].forEach(([k, s], i) => { if (k < .01) return; c.globalAlpha = Math.min(1, k * 1.5); const yy = y + h * (.27 + .5 * i);
+    c.fillStyle = 'rgba(142,166,255,.16)'; c.beginPath(); c.roundRect(x, yy - h * .2, w, h * .4, 3 * p); c.fill();
+    tick(c, x + w - 8 * p, yy, 9 * p, '#8ea6ff'); c.fillStyle = '#ffffff'; c.font = `700 ${10.5 * p}px Rubik`; c.fillText(s, x + w - 17 * p, yy + .5 * p); }); c.globalAlpha = 1; };
+const WCARD = glassCard(st, {w: .5, h: .34, title: 'רובוט על גלגלים', draw: wheelDraw});
+const vidDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffffff'; c.font = `800 ${19 * p}px Rubik`; c.fillText('מיליוני', x + w / 2, y + h * .36);
+  c.fillStyle = '#8ea6ff'; c.font = `700 ${8.6 * p}px Rubik`; c.fillText('סרטונים של עבודות בית', x + w / 2, y + h * .82); };
+const VCARD = glassCard(st, {w: .5, h: .3, title: 'דוגמאות ללמידה', draw: vidDraw});
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [WR], people: [], focus: V(0, 1, -2), exposure: .62});
+dressPerson(mom, 'mom');
+mom.scale.setScalar(1.66 / hBox(mom));
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const pose = (p, o) => { for (const [n, r] of Object.entries(o)) { const j = p.getObjectByName(n); if (j) j.rotation.set(...r); } };
+const WK1 = walker(H1, {L1: .44, L2: .43, hipY: .9}), WK3 = walker(H3, {L1: .44, L2: .43, hipY: .9});
+const J = (o, n) => o.getObjectByName(n);
+// rest rotations of the robots (applyPose blends from these)
+[H1, HB, H3].forEach(h => applyPose(h, {}, 0));
+const resetArms = h => { for (const n of ['shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'torso', 'neck', 'head']) { const o = J(h, n), r = h.userData.rest[n]; if (o && r) o.rotation.copy(r); } };
+const fingers = (h, side, g) => h.traverse(o => { const r = h.userData.rest[o.name]; if (r && (o.name.startsWith('f' + side) || o.name.startsWith('thumb' + side))) o.rotation.x = r.x - (o.name.startsWith('thumb') ? .55 : .9) * g; });
+
+// ---- stair climb planner for H1 (faces −x; leg-over-leg) ----
+const SZ = -3.72;                                           // walking line on the stair (wall clearance .3)
+const holds = [[.62, 0], [.62, 0], [.35, 0], [-.12, 0]]; for (let kk = 1; kk <= STEP.n; kk++) holds.push([treadX(kk), kk * STEP.rise]);
+holds.push([TOP - .25, 2.88], [TOP - .5, 2.88]);
+const C0 = A[12] - .25, DT = .44;                          // climb starts just before "ורובוט עם רגליים"
+function climb(t) {   // → {feet: {L:[x,y], R:[x,y]}, pel:[x,y]}
+  const nE = holds.length - 2; const e = Math.max(0, Math.min(nE, (t - C0) / DT)); const i = Math.floor(e), u = e - i;   // event i moves foot (i%2? R:L) from holds[i] to holds[i+2]
+  const ft = {}; const done = j => holds[Math.min(j, holds.length - 1)];
+  // positions of both feet after events < i
+  const lastOf = (side, uptoEvent) => { let h = side === 'L' ? holds[0] : holds[1]; for (let j = 0; j < uptoEvent; j++) if ((j % 2 ? 'R' : 'L') === side) h = holds[j + 2]; return h; };
+  for (const s of ['L', 'R']) ft[s] = lastOf(s, i).slice();
+  if (i < nE) { const s = i % 2 ? 'R' : 'L', a = lastOf(s, i), b = holds[i + 2], w = sm(0, 1, u);
+    ft[s] = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w + Math.sin(Math.PI * Math.min(1, u * 1.15)) * (b[1] > a[1] ? .12 : .07) + Math.max(0, b[1] - a[1]) * Math.min(1, u * 2.2) * (1 - w)]; }
+  const pelOf = (fa, fb) => [(fa[0] + fb[0]) / 2, Math.max(fa[1], fb[1]) + (Math.abs(fa[1] - fb[1]) < .01 ? .8 : .72)];
+  const p0 = pelOf(lastOf('L', i), lastOf('R', i)), p1 = i < nE ? pelOf(i % 2 ? lastOf('L', i) : holds[i + 2], i % 2 ? holds[i + 2] : lastOf('R', i)) : p0;
+  const w2 = sm(.15, 1, u); return {feet: ft, pel: [p0[0] + (p1[0] - p0[0]) * w2, p0[1] + (p1[1] - p0[1]) * w2], moving: t > C0 && i < nE}; }
+const dHip = (() => { const p = J(H1, 'pelvis'); return p.position.y - .9; })();
+function poseClimb(t) {
+  const c = climb(t), sc = H1.scale.x; H1.rotation.y = -Math.PI / 2;
+  // root: pelvis height above the floor reference h → root.y = pelvisWorld − h
+  const h = .8; H1.position.set(c.pel[0], c.pel[1] - h, SZ);
+  J(H1, 'pelvis').position.y = h / sc + dHip;   // (rig is scaled; pelvis local units)
+  for (const s of ['L', 'R']) { const [fx, fy] = c.feet[s]; const fz = (c.pel[0] - fx) / sc * 1, hh = (c.pel[1] - fy) / sc; const [a, kn] = legIK(fz, hh, .44, .43);
+    J(H1, 'hip' + s).rotation.x = a; J(H1, 'knee' + s).rotation.x = kn; J(H1, 'ankle' + s).rotation.x = -(a + kn); }
+  const sw = Math.sin((t - C0) / DT * Math.PI) * (c.moving ? 1 : 0); J(H1, 'shoulderL').rotation.x = .22 * sw; J(H1, 'shoulderR').rotation.x = -.22 * sw; J(H1, 'elbowL').rotation.x = -.3; J(H1, 'elbowR').rotation.x = -.3;
+  J(H1, 'torso').rotation.x = c.moving ? .08 : 0; }
+
+st.frame(t => {
+  // ================= H1: walk in (0–3.6) → stand → step to the stair (7.6–9) → wait → climb =================
+  leaf.rotation.y = doorOpen(t);
+  if (t < C0) { H1.visible = true;
+    if (t < 3.55) { const d = WK1.pose(t, {mode: 'bent', crouch: .08, stride: .3, period: 1.05}).dist; H1.position.set(1.2, 0, -5.15 + Math.min(d, 3.55 / 1.05 * .6)); H1.rotation.y = 0; }
+    else if (t < A[6]) { WK1.pose(t, {mode: 'stand', crouch: .05}); H1.position.set(1.2, 0, -5.15 + 3.55 / 1.05 * .6); H1.rotation.y = 0; }
+    else { // turn left and walk to the stair foot (x .62, z SZ), then wait
+      const u = sm(A[6], A[6] + 2.4, t); const P0 = V(1.2, 0, -5.15 + 3.55 / 1.05 * .6), P1 = V(.62, 0, SZ);
+      H1.position.copy(P0).lerp(P1, u); H1.rotation.y = -Math.PI / 2 * sm(A[6], A[6] + .8, t) + (u < 1 ? .0 : 0);
+      if (u > 0 && u < 1) WK1.pose(t, {mode: 'bent', crouch: .08, stride: .22, period: .9}); else WK1.pose(t, {mode: 'stand', crouch: .05}); }
+    resetArms(H1); if (t >= A[6]) { const sw = Math.sin(t * 7) * (t < A[6] + 2.4 ? .2 : 0); J(H1, 'shoulderL').rotation.x = sw; J(H1, 'shoulderR').rotation.x = -sw; }
+    J(H1, 'neck').rotation.y = t > A[11] && t < C0 ? .35 : 0;   // looks at the stuck wheeled robot
+  } else if (t < A[29]) { poseClimb(t); J(H1, 'neck').rotation.y = 0; }
+  else { // end: on the landing, turned to the room
+    H1.position.set(TOP - .55, 2.88, -2.6); H1.rotation.y = .5; WK1.pose(t, {mode: 'stand', crouch: .04}); resetArms(H1); }
+  // ================= wheeled robot =================
+  { let p, ry = -Math.PI / 2, tilt = 0;
+    if (t < A[9]) { const u = sm(A[2] - .6, B[4] + .4, t); p = V(1.9 - 1.6 * u, 0, .35 + .15 * Math.sin(u * 3)); }
+    else { const u = sm(A[11] - .3, A[11] + 1.5, t); const P0 = V(1.75, 0, -2.25), P1 = V(.12, 0, -3.18); p = P0.clone().lerp(P1, u); ry = -Math.PI / 2 - .55 * (1 - sm(0, .7, u));
+      const hit = t - (A[11] + 1.5); if (hit > 0) { const b = Math.exp(-hit * 4) * Math.sin(hit * 18); p.x += .035 * b + .02 * sm(0, .3, hit); tilt = .05 * Math.exp(-hit * 3) * Math.abs(Math.sin(hit * 14)); } }
+    WR.position.copy(p); WR.rotation.set(0, ry, 0); WR.rotateZ(tilt); WR.visible = t < A[20]; }
+  // ================= kitchen robot HB =================
+  HB.position.set(3.62, 0, -2.22); HB.rotation.y = 0; HB.visible = t > A[13] + .2;
+  resetArms(HB); for (const s of ['L', 'R']) { fingers(HB, s, 0); }
+  applyPose(HB, {hipL: {x: 0, y: 0, z: 0}}, 0);
+  { // hands beat: both forearms forward, fingers wave (20.7–22.4); right hand takes the mug (22.6–24.8), shows it (25–27)
+    const fwd = sm(A[14], A[15] + .2, t) * (1 - sm(A[16] - .2, A[16] + .4, t));
+    const reach = sm(A[16] - .2, A[16] + .55, t) * (1 - sm(A[16] + .85, A[16] + 1.6, t)), lift = sm(A[16] + .85, A[16] + 1.6, t) * (1 - sm(A[20] + .1, A[20] + .9, t));
+    const L = (a, b, k) => a + (b - a) * k;
+    // left arm: out (palm up) during the fingers beat, then relaxed
+    J(HB, 'shoulderL').rotation.set(-1.0 * fwd, 0, -.1 * fwd); J(HB, 'elbowL').rotation.set(-.6 * fwd, 0, 0); J(HB, 'wristL').rotation.set(0, -1.3 * fwd, 0);
+    // right arm: out → reach down to the mug → lift to the chest
+    const shx = -1.0 * fwd + -.78 * reach + -.95 * lift, elx = -.6 * fwd + -.25 * reach + -1.25 * lift;
+    J(HB, 'shoulderR').rotation.set(shx, 0, .1 * fwd + .06 * reach + .12 * lift); J(HB, 'elbowR').rotation.set(elx, 0, 0); J(HB, 'wristR').rotation.set(0, 1.3 * fwd + .2 * lift, 0);
+    const wave = t > A[15] - .1 && t < A[16]; HB.traverse(o => { const r = HB.userData.rest[o.name]; if (!r) return; const m = o.name.match(/^f[LR](\d)_/); if (m && wave) o.rotation.x = r.x - .9 * Math.max(0, Math.sin(t * 7 - +m[1] * .7)) * fwd; });
+    if (t > A[16]) fingers(HB, 'R', .8 * Math.max(sm(A[16] + .35, A[16] + .6, t) * (1 - sm(A[20] + .2, A[20] + .7, t)), 0));
+    J(HB, 'neck').rotation.x = .28 * Math.max(fwd, reach, lift * .6); J(HB, 'head').rotation.x = .1 * Math.max(fwd, reach);
+    HB.userData.gripK = sm(A[16] + .45, A[16] + .7, t) * (1 - sm(A[20] + .3, A[20] + .8, t));
+  }
+  // learning beat (35.8–40.2): mom + robot wipe the island side by side, same motion
+  const learn = sm(A[25] - .3, A[25] + .4, t);
+  const wipe = (p, ph, k) => { if (k < .01) return; const sh = J(p, 'shoulderR'), el = J(p, 'elbowR'); sh.rotation.set(-.8 * k + .14 * Math.sin(ph) * k, 0, (p === mom ? -1 : 1) * (.05 + .1 * Math.cos(ph)) * k); el.rotation.set(-.5 * k, 0, 0); };
+  if (t > A[25] - .3) { const ph = (t - A[25]) * 5.2; wipe(HB, ph + .5 * (1 - sm(A[27], A[27] + .6, t)), learn); J(HB, 'neck').rotation.x = .35 * learn; J(HB, 'neck').rotation.y = .25 * learn * (1 - sm(A[27], A[27] + .5, t)); }
+  // mom: high shelf (10–15) → off-screen to the island for the learning beat
+  if (t < A[20]) { mom.position.set(4.35, 0, -3.15); mom.rotation.y = Math.PI; const r = sm(A[8] - .4, A[8] + .3, t); pose(mom, {shoulderR: [-2.6 * r, 0, -.05], elbowR: [-.2 * r, 0, 0], shoulderL: [.05, 0, .1], head: [-.35 * r, 0, 0]}); setExpression(mom, 'calm'); }
+  else { mom.position.set(2.92, 0, -2.25); mom.rotation.y = 0; pose(mom, {shoulderL: [.05, 0, .1], elbowL: [-.15, 0, 0], head: [.35 * learn, 0, 0], shoulderR: [0, 0, -.05], elbowR: [0, 0, 0]}); wipe(mom, (t - A[25]) * 5.2, learn); setExpression(mom, 'smile'); }
+  mom.visible = t > A[7] - .5;
+  // ================= items =================
+  scene.updateMatrixWorld(true);
+  const palmR = W3(J(HB, 'palmR'));
+  const g = HB.userData.gripK || 0;
+  mug.position.copy(P_MUG).lerp(palmR.clone().add(V(0, -.07, .035)), g); mug.rotation.y = 1.9;
+  SD.position.copy(P_SD); SD.rotation.set(0, .5, 0); rag.position.copy(P_RAG); rag.rotation.y = .3;
+  const rp = W3(J(HB, 'palmR')), mp = W3(J(mom, 'handR') || J(mom, 'elbowR'));
+  if (t > A[25] - .3) { rag.position.set(rp.x, ISL.top + .013, Math.min(ISL.z1 - .12, rp.z)); rag2.visible = true; rag2.position.set(mp.x, ISL.top + .013, Math.min(ISL.z1 - .12, mp.z)); rag2.rotation.y = -.2; } else rag2.visible = false;
+  // ================= H3: end shot, steps in through the door =================
+  H3.visible = t > A[29] - .2;
+  if (H3.visible) { const tt = t - (A[29] - .2); const d = WK3.pose(tt, {mode: 'bent', crouch: .08, stride: .3, period: 1.05}).dist; H3.position.set(1.2, 0, -5.15 + Math.min(d, 2.05)); H3.rotation.y = 0; resetArms(H3); if (d >= 2.05) WK3.pose(tt, {mode: 'stand', crouch: .05}); }
+  // ================= video tiles =================
+  const VF = sm(A[21] + .2, B[24], t), VOUT = sm(A[25] - .5, A[25] + .4, t);
+  { const head = W3(J(HB, 'head')).add(V(0, .05, 0)); const q = new THREE.Quaternion(); const cols = 16, rows = 12;
+    for (let i = 0; i < NT; i++) { const a = A[22] - .2 + rnd(i, 1) * (B[24] - A[22] - .6) * (i < 60 ? .35 : 1), dur = .9 + rnd(i, 2) * .5;
+      const ki = sm(a, a + dur, t); if (ki <= 0 || VOUT >= 1) { tiles.set(i, head, q, 0); continue; }
+      const gx = i % cols, gy = Math.floor(i / cols) % rows, layer = Math.floor(i / (cols * rows));
+      const to = V(3.62 + (gx - (cols - 1) / 2) * (TW + .04), 1.25 + (gy - (rows - 1) / 2) * (TH + .04) * .95 + .55, -3.3 - layer * .1);
+      const from = V(3.6 + (rnd(i, 3) - .5) * 9, 1.4 + (rnd(i, 4) - .3) * 4, 2.5 + rnd(i, 5) * 3);
+      const p = from.clone().lerp(to, ki); p.y += Math.sin(Math.PI * ki) * .6;
+      // at the end every tile flies into the robot's head (it learns from them)
+      const intoK = sm(0, 1, (VOUT * 1.4 - rnd(i, 6) * .4)); p.lerp(head, intoK);
+      q.setFromEuler(new THREE.Euler(0, (1 - ki) * (rnd(i, 7) - .5) * 3, 0)); tiles.set(i, p, q, Math.min(1, ki * 3) * (1 - intoK * .92)); }
+    tiles.flush(); tiles.g.visible = t > A[22] - .3 && t < A[25] + .6; }
+  // ================= light: re-hook shift (warm → cooler evening + key on the kitchen) =================
+  const night = sm(A[20], A[20] + .6, t) * (1 - sm(A[28], A[28] + .8, t));
+  pend.forEach(L => L.intensity = 2.2 + 2.0 * night);
+  // ================= camera =================
+  const H1c = W3(J(H1, 'torso'));
+  const EYE0 = [[1.65, 1.58, -.55], [1.18, 1.2, -4.4]];
+  const ORB = [[2.85, 1.35, -1.0], [1.2, 1.05, -3.45]];
+  const WHL = [[2.45, 1.15, 2.85], [.55, .55, .35]];
+  const LOOK = [[.6, 1.75, 4.6], [.1, 1.25, -3.6]];
+  const STR = [[-.6, 1.25, .55], [-2.1, 1.05, -3.5]];
+  const HDL = [[2.05, 1.3, -2.25], [1.55, 1.02, -3.95]];
+  const SHF = [[3.35, 1.25, -.75], [3.85, 1.95, -3.85]];
+  const WIDE = [[2.6, 5.6, 9.4], [.2, .9, -2.4]];
+  const STK = [[2.5, 1.25, -.25], [-.25, .45, -3.3]];
+  const CLB = tt => { const c = climb(tt); return [[c.pel[0] + .35, c.pel[1] + .55, .35], [c.pel[0] - .25, c.pel[1] - .05, SZ]]; };
+  const HND = [[3.62, 1.65, .95], [3.62, 1.2, -2.1]];
+  const FNG = [[4.75, 1.45, -.45], [3.62, 1.15, -1.9]];
+  const GRB = [[2.65, 1.45, -.4], [3.45, 1.15, -1.9]];
+  const TLS = [[3.95, 1.85, .05], [3.75, 1.05, -1.75]];
+  const RH = [[1.9, 2.4, 1.6], [3.62, 1.5, -2.4]];
+  const VID = [[3.62, 1.75, 2.9], [3.62, 1.65, -2.6]];
+  const LRN = [[3.35, 1.7, 1.45], [3.45, 1.08, -2.0]];
+  const PAY = [[-1.7, 3.3, 3.7], [-4.3, 2.75, -2.7]];
+  const kf = [k(0, EYE0), k(2.1, EYE0), k(A[1] + .35, ORB), k(B[1], ORB), k(A[2] + .3, WHL), k(B[4], WHL), k(A[5] + .3, LOOK), k(B[5], LOOK), k(A[6] + .25, STR), k(B[6], STR),
+    k(A[7] + .25, HDL), k(B[7], HDL), k(A[8] + .25, SHF), k(B[8], SHF), k(A[9] + .35, WIDE), k(B[10], WIDE), k(A[11] + .3, STK), k(B[11], STK),
+    k(A[12] + .1, CLB(A[12] + .1)), k(B[13] + .15, CLB(B[13] + .15)), k(A[14] + .3, HND), k(B[14], HND), k(A[15] + .25, FNG), k(B[15], FNG), k(A[16] + .25, GRB), k(B[16], GRB),
+    k(A[17] + .2, TLS), k(B[19], TLS), k(A[20] + .3, RH), k(B[20], RH), k(A[21] + .4, VID), k(B[24], VID), k(A[25] + .3, LRN), k(B[27], LRN),
+    k(A[28] + .35, PAY), k(B[29], PAY), k(A[30] + .1, EYE0), k(END, EYE0)];
+  const [cp, ct] = camPath(t, kf);
+  // cards
+  const vp = (po, to, d, r = 0, u = 0) => { const c0 = V(...po), dir = V(...to).sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  WS.a = sm(A[3], A[3] + .3, t); WS.b = sm(A[4], A[4] + .3, t);
+  WCARD.set(t, {show: win(t, A[2] + .15, B[4] + .25, .3), pos: vp(...WHL, 2.1, .2, .42), face: V(...WHL[0]), target: W3(WR).add(V(0, .85, 0))});
+  VCARD.set(t, {show: win(t, A[23] + .1, B[24] + .1, .3), pos: vp(...VID, 2.6, .12, .34), face: V(...VID[0]), target: null});
+  PL.update(t, ct);
+  st.renderer.toneMappingExposure *= (1 - .8 * (1 - sm(1.2, 2.6, t))) * (1 - .25 * night);   // QA glare @0–1 s + evening dip
+  return {cp, ct, fov: 46, noFlash: true, overlay: t2 => {
+    WCARD.leader(t2);
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(W3(J(H1, 'torso')), 'צורת אדם', A[1] + .1, B[1] + .2, -230, 120);
+    tag(V(treadX(3), 3 * STEP.rise, -3.4), 'מדרגות', A[6], B[6] + .25, 120, -230);
+    tag(W3(handle), 'ידית', A[7], B[7] + .25, -150, -200);
+    tag(V(3.9, 2.14, -3.86), 'מדף גבוה', A[8], B[8] + .25, -120, 220);
+    // the whole house: three marks at once
+    tag(V(treadX(2), 2 * STEP.rise, -3.4), 'מדרגות', A[9] + .2, B[10] + .25, 60, -150); tag(W3(handle), 'ידיות', A[9] + .4, B[10] + .25, 0, -210); tag(V(4.4, 2.14, -3.86), 'מדפים', A[9] + .6, B[10] + .25, 30, -180);
+    // stuck
+    if (t > A[11] + 1.4 && t < B[11] + .3) { const p = W3(WR); const b = st.bbox(p.x, 0, p.z, .62, 1.0, .62); st.detBox(b, 'נתקע', '#f0502a', win(t2, A[11] + 1.45, B[11] + .3, .2)); }
+    if (t > A[12] && t < B[13] + .3) { const p = W3(J(H1, 'torso')); const b = st.bbox(p.x, H1.position.y, p.z, .6, 1.75, .6); st.detBox(b, 'עולה', '#8ea6ff', win(t2, A[13] - .1, B[13] + .3, .2)); }
+    // hands / fingers / tools
+    if (window.DBG) { tag(W3(J(HB, 'palmR')), 'PR', 0, 99, 80, -80); tag(W3(J(HB, 'elbowR')), 'ER', 0, 99, -80, -80); tag(W3(J(HB, 'palmL')), 'PL', 0, 99, 80, 80); }
+    tag(W3(J(HB, 'fR2_1')), 'אצבעות', A[15], B[15] + .2, 130, -170);
+    tag(mug.position.clone().add(V(0, .06, 0)), 'כוס', A[17], B[19] + .2, -110, -190);
+    tag(P_SD, 'מברג', A[18], B[19] + .2, 40, -250);
+    tag(P_RAG, 'סמרטוט', A[19], B[19] + .2, 120, -160);
+    // learning: joint dots on the person and the robot, joined by dashed lines (same body → same motion)
+    const LK = win(t2, A[26], B[27] + .2, .3);
+    if (LK > .01) { const c = st.ctx; c.save(); c.globalAlpha = LK; const pairs = [['head', 'head'], ['shoulderR', 'shoulderR'], ['elbowR', 'elbowR'], ['handR', 'palmR'], ['shoulderL', 'shoulderL'], ['hipR', 'hipR'], ['kneeR', 'kneeR']];
+      for (const [a, b] of pairs) { const ja = J(mom, a), jb = J(HB, b); if (!ja || !jb) continue; const [x1, y1, z1] = PJ(W3(ja)), [x2, y2, z2] = PJ(W3(jb)); if (z1 > 1 || z2 > 1) continue;
+        c.strokeStyle = 'rgba(142,166,255,.75)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+        for (const [x, y] of [[x1, y1], [x2, y2]]) { c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, 9, 0, 7); c.stroke(); } }
+      c.restore(); }
+    tag(W3(J(mom, 'head')).add(V(0, .16, 0)), 'אדם', A[25] + .2, B[27] + .2, -60, -170);
+    tag(W3(J(HB, 'head')).add(V(0, .16, 0)), 'רובוט', A[25] + .4, B[27] + .2, 60, -170);
+  }};
+});
+st.ready();
+</script></body></html>
