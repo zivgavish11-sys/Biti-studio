@@ -261,3 +261,23 @@ IG 52 (12-09) → 60 (12-11) → 135 (12-12) → 175 (12-13, +55 / -1). TikTok 6
 - TikTok does not react to the family topics (184, 239); ep040 (tech mechanism) got 1174. Small sample.
 - New-follower fit check: 1 unfollow so far (to 12-13); follower / non-follower split needs Ziv's screenshots. Verdict after ep048 + 48 h.
 - Carousel 3/week news test was replaced on 13.12 by 3 columns; compare columns early Jan.
+
+## Review 2026-12-19 (#12, analytics — new-follower fit check, interim)
+Sources: IG + TikTok + FB via Buffer post metrics (snapshot 12-19 ~12:15 Israel). Metricool IG is EMPTY again (IGEV01 followers 0.0, no reels rows) → no IG followers, no 3s hold; TikTok followers/FB followers unreliable. IG follows per reel + follower split need Ziv's screenshots (asked).
+| Episode | Topic type | IG views (reach) | IG avg watch | IG shares / saves / comments | TikTok views / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #42 elliq | family/elderly | 4792 (4120) | 15.3 s | 18/18/0 | 257 / 0 | 4293 | final |
+| #43 paro | elderly | 1122 (969) | 16.1 s | 0/5/0 | 346 / 1 | 726 | final |
+| #44 humanwash | curiosity | 1648 (1454) | 21.2 s | 3/2/4 | 156 / 2 | 7504 | keyword "מקלחת"; FB clicks 86 |
+| #45 massage | curiosity | 385 (358) | 10.8 s | 0/1/0 | 142 / 0 | 350 | weakest since ep031 |
+| #46 qtrobot | child/autism | 319 (262) | 18.1 s | 1/1/3 | 158 / 0 | 199 | keyword "רצף"; light back to pro-v3 |
+| #47 pills | family/elderly | 2859 (2453) @~20 h | 14.3 s | **28**/8/1 | 258 / 2 | 23 | keyword "תרופות"; FRESH, re-check |
+| #48 blooddraw | – | not posted yet (18:00 today) | | | | | next review |
+| carousels Sun 13.12 / Tue 15.12 / Thu 17.12 | columns | 50 / 31 / 35 | – | 0/0/0 | 124 / 132 / 136 | 4 / 8 / 4 | 1 IG follow on the myths column; too early |
+### Findings
+- Since the ep041 jump IG reels split sharply by topic: "someone I worry about at home" (ep041 86.9K, ep042 4.8K, ep047 2.9K@20h) vs niche/curiosity (ep043 1.1K, ep045 385, ep046 319). Confounds: light changed to pro at ep046; keyword CTA replaced follow ask from ep046.
+- Keyword CTA comments: ep044 4, ep046 3, ep047 1 vs ep041 276 → the keyword does not create comments without a family hook.
+- Tag line (ep042–047) shares 18/0/3/0/1/28; send line (ep038–040) 0/0/0. Tag looks better but only with the topic.
+- ep047 28 shares at 20 h = best share count since ep041/ep042 → family hook works for sends.
+- TikTok flat 140–350 regardless of topic; FB reach swings (ep044 7.5K, ep042 4.3K).
+- Fit check: cannot judge follower retention without IG followers/split (needs screenshots).
