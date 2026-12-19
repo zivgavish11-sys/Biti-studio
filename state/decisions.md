@@ -150,3 +150,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-16 Ziv: nightly build ≈3:00 Argentina (video task moved there), 1–2 episodes per night so the next 2 posting days are always ready; all videos + captions pre-approved; best quality, don't save tokens.
 - 2026-12-16 Ziv: every reply to him in Hebrew, including final answers — never English (docs/agents/video.md top).
 - 2026-12-16 Ziv approved: learning loop — every agent keeps state/lessons/<agent>.md (continuous log of Ziv's corrections/choices + inferred taste section, read at run start); boss reviews weekly and proposes repeated signals as rules. Block added to all docs/agents/*.md.
+- 2026-12-19 Ziv: keep mixed topics 2 more weeks; decide on narrowing to the elder-care niche ~2.1.2027 based on analytics comparison.
