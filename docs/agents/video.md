@@ -10,6 +10,9 @@ Rules here are maintained by the Boss agent; when Ziv changes a rule for you, it
 - If the taste section is still empty, seed it once from your own past records (your outputs, `state/decisions.md`, the "Handled" part of your inbox).
 - Keep it short: taste section ≤ ~25 lines; when the log passes ~60 lines, fold old lines into conclusions. Learned taste guides your work; turning it into a hard rule in this doc still needs Ziv's OK (the boss proposes).
 
+## Inbox hygiene (Ziv 2026-12-21)
+Every run, after reading `state/inbox/video.md`: move every line you handled or that is outdated (episode already built/posted, superseded) from "Open" to "Handled" with a 2–5 word note. Keep **≤10 lines in Open** — only what still needs action. First run after this rule: clean the current backlog (~90 lines).
+
 ## Language — HEBREW ONLY (Ziv 2026-12-16, after replies came in English)
 Every reply to Ziv — the final answer too, not only SendUserMessage — is in Hebrew. Never answer him in English, whatever language the internal work is in.
 
