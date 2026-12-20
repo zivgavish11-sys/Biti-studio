@@ -42,7 +42,8 @@
     }
    },
    "topShade": 0.3,
-   "source": "IFR, 24.9.2026 · איור להמחשה"
+   "source": "IFR, 24.9.2026 · איור להמחשה",
+   "cta": "רוצים את הפרטים? כתבו <b>1</b> בתגובות"
   },
   {
    "type": "story",
@@ -76,18 +77,30 @@
     "robot": false,
     "look": "cool",
     "color": "cyan",
-    "hero": {
-     "name": "pro/humanoidXray",
-     "ry": -0.35,
-     "az": 0.1,
-     "el": 0.05,
-     "frac": 1.15,
-     "ghost": true,
-     "raw": true
-    }
+    "hero": [
+     {
+      "name": "pro/humanoid",
+      "x": 0.35,
+      "z": 1.1,
+      "ry": 0,
+      "az": 0.45,
+      "el": 0.08,
+      "frac": 1.0
+     },
+     {
+      "name": "pro/batteryDock",
+      "ry": 0,
+      "scenery": true,
+      "hide": [
+       "bar3",
+       "bar4"
+      ]
+     }
+    ]
    },
    "topShade": 0.3,
-   "source": "Unitree · רנטגן להמחשה"
+   "source": "Unitree · איור להמחשה",
+   "cta": "רוצים את הפרטים? כתבו <b>2</b> בתגובות"
   },
   {
    "type": "story",
@@ -95,23 +108,32 @@
    "statSub": "והידעתם?",
    "statColor": "pink",
    "title": "מאיפה המילה<br><span class=\"pill\">רובוט</span>?",
-   "text": "ממחזה של הסופר הצ׳כי קארל צ׳אפק. robota בצ׳כית היא עבודת כפייה. את המילה הציע אחיו, יוזף.",
+   "text": "המילה נולדה במחזה של הסופר הצ׳כי קארל צ׳אפק. robota בצ׳כית היא עבודת כפייה, ואת המילה robot הציע אחיו, יוזף.",
    "scene": {
     "robot": false,
     "look": "warm",
     "color": "pink",
     "hero": [
      {
-      "name": "pro/humanoid",
-      "ry": 0.4,
+      "name": "everyday/typewriter",
+      "x": 0.6,
+      "y": 0.975,
+      "z": 1.4,
+      "ry": -0.35,
+      "scale": 2.2,
       "az": 0.1,
-      "el": 0.05,
-      "frac": 1.1
+      "el": 0.12,
+      "frac": 0.55
+     },
+     {
+      "name": "buildings/theatreStage",
+      "scenery": true
      }
     ]
    },
    "topShade": 0.3,
-   "source": "MIT Press Reader · איור להמחשה"
+   "source": "MIT Press Reader · משרד החוץ הצ׳כי · Science Friday",
+   "cta": "רוצים את הפרטים? כתבו <b>3</b> בתגובות"
   },
   {
    "type": "story",
@@ -129,7 +151,7 @@
      "ry": 0.8,
      "az": 0.1,
      "el": 0.14,
-     "frac": 1.1,
+     "frac": 0.75,
      "dark": true,
      "raw": true
     },
