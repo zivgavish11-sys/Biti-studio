@@ -1,0 +1,276 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP050-bionichand — how does a bionic (myoelectric) hand know when to close? pro-v3 studio light (warm), afternoon.
+// FRESH world: a prosthetics workshop / rehab clinic in Jerusalem — polished concrete floor, big window on stone buildings + pines, workbench with a 3D printer
+// printing a finger, shelf of hand prototypes, parallel bars. A veteran (style D, olive T-shirt) sits at a round table wearing a generic myoelectric arm
+// (engine/props/fx-ep050.js, in-house, no brand). Ziv 16.12: SCREEN "איבד את היד בקרב". Keyword CTA 'יד' (DM = Open Bionics official video page). No Biti on screen.
+// Phrases: 0-1 hook (hand closes into a fist) | 2 the hand is gone (arm slides off, ghost hand dissolves) | 3-5 x-ray: forearm muscles are still there
+//          6-9 brain → command → muscles contract | 10-11 EMG signal | 12-15 socket back on, skin sensors catch it | 16-19 one muscle = close, other = open
+//          20-21 computer → motors → fingers | 22 the crazy part | 23-27 strong = fast, gentle = slow (egg) | 28-32 button → pinch / grip / fist
+//          33-35 no surgery, minutes to learn | 36-37 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {bionicArm, residualLimb, dust, ACC} from '/engine/props/fx-ep050.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const st = await studio({look: 'hero', episode: 50, fog: .001, outro: 'card', outroAt: 36,
+  hook: ['הוא איבד את', '<span class="pill">היד</span> בקרב'], hookEnd: 4.9,
+  keys: ['בקרב.', 'אגרוף?', 'נעלמה.', 'באמה.', 'שם.', 'פקודה', 'מתכווצים.', 'חשמלי', 'חיישנים.', 'לסגור.', 'לפתוח.', 'מחשב', 'המטורף:', 'מהר', 'לאט,', 'כפתור,', 'ניתוח.', 'דקות.', 'יד,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "יד"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.DBG = location.search.includes('dbg');
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 32) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+// ---------------- WORLD: the prosthetics workshop ----------------
+const MAT = {floor: R(0xd3cdc3, .42), wall: R(0xf0ebe3, .92), wall2: R(0xe4dccf, .92), oak: R(0xc49a68, .5), dark: R(0x2a2d31, .45, .3), steel: R(0xb9bdc2, .3, .8),
+  stone: R(0xe6d6b8, .9)};
+box(9, .1, 9, MAT.floor, 0, -.05, -.5);                         // floor (top y 0)
+const BZ = -3.1;                                                  // back wall plane
+// back wall with a big window (x −2.1 .. .9, y .7 .. 2.6)
+box(2.3, 3.4, .16, MAT.wall, -3.25, 1.7, BZ); box(3.5, 3.4, .16, MAT.wall, 2.65, 1.7, BZ);
+box(3.0, .7, .16, MAT.wall, -.6, .35, BZ); box(3.0, .8, .16, MAT.wall, -.6, 3.0, BZ);
+box(.16, 3.4, 6.4, MAT.wall2, -4.3, 1.7, .1);                      // right wall (man's right): workbench side
+box(.16, 3.4, 6.4, MAT.wall2, 4.3, 1.7, .1);                       // left wall
+const viewTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, '#7fa6cf'); g.addColorStop(.6, '#cfdbe4'); g.addColorStop(1, '#efe3cf'); x.fillStyle = g; x.fillRect(0, 0, 1024, 640);
+  const blds = [[0, 330, 210], [190, 290, 170], [340, 360, 230], [560, 300, 190], [730, 340, 160], [880, 280, 160]];
+  for (const [bx, by, bw] of blds) { x.fillStyle = '#e3d2b2'; x.fillRect(bx, by, bw, 640 - by); x.fillStyle = 'rgba(120,96,66,.18)'; for (let yy = by + 14; yy < 640; yy += 18) x.fillRect(bx, yy, bw, 2);
+    x.fillStyle = '#5b5a58'; for (let wy = by + 30; wy < 600; wy += 62) for (let wx = bx + 22; wx < bx + bw - 30; wx += 52) x.fillRect(wx, wy, 26, 34);
+    x.fillStyle = '#d9d9d6'; x.fillRect(bx + bw * .2, by - 14, bw * .26, 14); x.fillStyle = '#9fb2c0'; x.fillRect(bx + bw * .22, by - 22, bw * .2, 8); }   // solar water heaters
+  x.fillStyle = '#3f5a3a'; for (let i = 0; i < 14; i++) { const cx = i * 80 + 20, cy = 560 - (i % 3) * 20; x.beginPath(); x.ellipse(cx, cy, 52, 70, 0, 0, 7); x.fill(); }   // pines
+  x.fillStyle = '#4c4235'; x.fillRect(0, 610, 1024, 30);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+{ const vm = new THREE.MeshBasicMaterial({map: viewTex, toneMapped: true}); vm.userData.real = true; const v = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 3.2), vm); v.position.set(-.6, 1.65, BZ - 1.2); scene.add(v);
+  const fr = R(0x2a2d31, .4, .3); box(3.0, .06, .1, fr, -.6, .7, BZ + .02); box(3.0, .06, .1, fr, -.6, 2.6, BZ + .02); for (const x of [-2.1, -1.1, -.1, .9]) box(.06, 1.9, .1, fr, x, 1.65, BZ + .02);
+  box(3.1, .05, .26, R(0xe9e4dc, .6), -.6, .69, BZ + .12); }      // sill
+// warm afternoon sun through the window
+const sun = new THREE.DirectionalLight(0xffe2b8, 1.6); sun.position.set(-1.6, 4.5, -6); sun.target.position.set(.2, 0, .3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 16}); sun.shadow.bias = -.0004; scene.add(sun, sun.target);
+// workbench + 3D printer (printing a finger) + shelf of hand prototypes on the right wall
+const bench = await st.prop('lab/workbench', {h: 1.9, x: -3.75, z: -1.2, ry: Math.PI / 2});
+const printer = (await st.prop('lab/printer3d', {h: .5, x: -3.7, y: .925, z: -1.75, ry: Math.PI / 2})).object;
+const pPrint = printer.getObjectByName('print'), pHead = printer.getObjectByName('head'), pSpool = printer.getObjectByName('spool');
+const shelf = box(.3, .03, 1.8, MAT.oak, -4.08, 1.75, .9); box(.3, .03, 1.8, MAT.oak, -4.08, 2.15, .9);
+const proto = [];
+for (let i = 0; i < 3; i++) { const a = bionicArm(); a.g.scale.setScalar(.9); a.g.position.set(-4.05, 1.775 + .04, .25 + i * .6); a.g.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + (i - 1) * .3); scene.add(a.g); a.set({close: [.2, .5, .1][i]}); proto.push(a); }
+// parallel bars on the left + a plant + stool
+for (const x of [2.25, 2.95]) { const r = cyl(.022, 3.0, MAT.steel, x, .98, -.6); r.rotation.x = Math.PI / 2; for (const z of [-2.0, -.6, .8]) cyl(.022, .98, MAT.steel, x, .49, z); }
+box(.9, .04, 3.4, R(0x6f8ea0, .9), 2.6, .02, -.6);                 // blue rubber walkway mat between the bars (lifted off the floor)
+const plant = await st.prop('home/pottedPlant', {h: 1.3, x: 1.4, z: -2.6});
+const plant2 = await st.prop('home/pottedPlant', {h: 1.0, x: -2.6, z: -2.7});
+const lampW = new THREE.PointLight(0xffd7a8, 1.2, 4, 1.8); lampW.position.set(-3.4, 2.1, -1.2); scene.add(lampW);
+// round table + chairs
+const TT = .79;                                                    // table top height
+const tableG = new THREE.Group(); tableG.position.set(.18, 0, .12); scene.add(tableG);
+{ const top = cyl(.5, .04, R(0x7d5a3e, .5), 0, TT - .02, 0, tableG, 64); const edge = cyl(.502, .012, MAT.oak, 0, TT - .045, 0, tableG, 64);
+  cyl(.04, TT - .05, MAT.dark, 0, (TT - .05) / 2, 0, tableG); cyl(.26, .025, MAT.dark, 0, .013, 0, tableG, 48); }
+const chair = await st.prop('home/chairModernCushion', {h: .85, x: 0, z: -.58, ry: 0});
+const chair2 = await st.prop('home/chairModernCushion', {h: .85, x: .75, z: .95, ry: Math.PI * .8});
+// props on the table: egg in a cup, a mug, a pen, a soft ball
+const eggCup = cyl(.022, 1, R(0xe9e4dc, .4), .0, TT + .0225, .0, scene);
+const egg = new THREE.Mesh(new THREE.SphereGeometry(.022, 32, 20), R(0xf3e6d2, .55)); egg.scale.set(1, 1.3, 1); egg.castShadow = true; scene.add(egg);
+const mug = (await st.prop('home/mug', {h: .1, x: -.15, y: TT, z: .3})).object;
+const ball = new THREE.Mesh(new THREE.SphereGeometry(.035, 32, 20), R(0x8ea6ff, .8)); ball.castShadow = true; ball.position.set(-.22, TT + .035, .38); scene.add(ball);
+const pen = cyl(.005, .14, R(0x2a2d31, .4), -.05, TT + .006, .42); pen.rotation.set(0, .4, Math.PI / 2);
+const bottle = cyl(.032, .22, R(0xcfe3ea, .1, 0, {transparent: true, opacity: .45}), -.12, TT + .11, .5); cyl(.016, .03, R(0x8ea6ff, .5), -.12, TT + .235, .5);
+
+// ---------------- the man + the arm ----------------
+const man = await M('people/mannequin-sit'); man.position.set(0, 0, -.12);   // seat ~.5, facing +z
+const J = n => man.getObjectByName(n);
+const armRoot = new THREE.Group(); armRoot.rotation.x = Math.PI / 2;   // attached to elbowL after dressPerson (it repaints every mesh under the man)   // +z = along the forearm
+const pron = new THREE.Group(); armRoot.add(pron);
+const arm = bionicArm(); pron.add(arm.g);
+const limb = residualLimb(); pron.add(limb.g);
+// the lost natural hand (ghost): people/kidArm39 scaled to an adult hand, forearm hidden
+const ghost = (await st.model('people/kidArm39')).object; pron.add(ghost);
+{ ghost.updateMatrixWorld(true); const wr = ghost.getObjectByName('wrist'); const wz = wr.position.length(); const s = (limb.len + .005) / Math.max(.05, wz);
+  ghost.scale.setScalar(s); const fa = ghost.getObjectByName('forearm'); if (fa) fa.visible = false; }
+const ghostM = R(0xd9a983, .6, 0, {transparent: true, opacity: 0, depthWrite: false}); ghost.traverse(o => { if (o.isMesh) { o.material = ghostM; o.castShadow = false; } });
+const GD = dust(scene, 220);
+const ghostPts = []; ghost.traverse(o => { if (o.isMesh && o.visible) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += Math.max(1, Math.floor(p.count / 24))) ghostPts.push([o, V(p.getX(i), p.getY(i), p.getZ(i))]); } });
+
+// ---------------- cards (Card v2) ----------------
+const EMG = {k: 0, a: 0};
+const emgDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.strokeStyle = 'rgba(142,166,255,.25)'; c.lineWidth = .4 * p; c.beginPath(); c.moveTo(x, y + h / 2); c.lineTo(x + w, y + h / 2); c.stroke();
+  c.strokeStyle = '#8ea6ff'; c.lineWidth = 1.1 * p; c.lineJoin = 'round'; c.beginPath();
+  for (let i = 0; i <= 160; i++) { const u = i / 160, tt = t - (1 - u) * 1.6; const burst = Math.max(0, Math.min(1, (tt - EMG.a) * 3)) * EMG.k;
+    const n = Math.sin(tt * 211) * .5 + Math.sin(tt * 377 + 1) * .3 + Math.sin(tt * 97) * .2; const yy = y + h / 2 - (n * (.06 + .4 * burst)) * h; i ? c.lineTo(x + u * w, yy) : c.moveTo(x + u * w, yy); }
+  c.stroke(); };
+const ECARD = glassCard(st, {w: .2, h: .12, title: 'אות חשמלי', draw: emgDraw});
+const SPD = {f: 0, v: 0};
+const spdDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  [['כיווץ', SPD.f], ['מהירות', SPD.v]].forEach(([s, k], i) => { const yy = y + h * (.27 + .5 * i); c.fillStyle = '#ffffff'; c.font = `700 ${10 * p}px Rubik`; c.fillText(s, x + w, yy);
+    const bx = x, bw = w * .52, bh = h * .2; c.fillStyle = 'rgba(142,166,255,.16)'; c.beginPath(); c.roundRect(bx, yy - bh / 2, bw, bh, bh / 2); c.fill();
+    c.fillStyle = i ? '#8ea6ff' : '#4f6fe0'; c.beginPath(); c.roundRect(bx + bw * (1 - k), yy - bh / 2, Math.max(bh, bw * k), bh, bh / 2); c.fill(); }); };
+const SCARD = glassCard(st, {w: .2, h: .13, title: 'חזק = מהר', draw: spdDraw});
+const GR = {i: -1, k: 0};
+const grDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  ['צובטת', 'אוחזת', 'אגרוף'].forEach((s, i) => { const cx = x + w - w * (i + .5) / 3, on = GR.i === i; const pw = w / 3 - 2 * p, ph = h * .5;
+    c.fillStyle = on ? '#8ea6ff' : 'rgba(142,166,255,.14)'; c.beginPath(); c.roundRect(cx - pw / 2, y + h / 2 - ph / 2, pw, ph, ph / 2); c.fill();
+    c.fillStyle = on ? '#10142a' : '#ffffff'; c.font = `700 ${9.5 * p}px Rubik`; c.fillText(s, cx, y + h / 2 + .4 * p); }); };
+const GCARD = glassCard(st, {w: .24, h: .1, title: 'לחיצה = אחיזה אחרת', draw: grDraw});
+const NS = {a: 0, b: 0};
+const tick = (c, cx, cy, s, col) => { c.strokeStyle = col; c.lineWidth = s * .16; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx - s * .4, cy); c.lineTo(cx - s * .1, cy + s * .3); c.lineTo(cx + s * .42, cy - s * .32); c.stroke(); };
+const nsDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  [[NS.a, 'בלי ניתוח'], [NS.b, 'לומדים תוך דקות']].forEach(([k, s], i) => { if (k < .01) return; c.globalAlpha = Math.min(1, k * 1.5); const yy = y + h * (.27 + .5 * i);
+    c.fillStyle = 'rgba(142,166,255,.16)'; c.beginPath(); c.roundRect(x, yy - h * .2, w, h * .4, 3 * p); c.fill();
+    tick(c, x + w - 8 * p, yy, 9 * p, '#8ea6ff'); c.fillStyle = '#ffffff'; c.font = `700 ${10.5 * p}px Rubik`; c.fillText(s, x + w - 17 * p, yy + .5 * p); }); c.globalAlpha = 1; };
+const NCARD = glassCard(st, {w: .3, h: .18, title: 'יד כזאת', draw: nsDraw});
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(.25, .9, -.1)});
+dressPerson(man, {skin: 0xc58f6a, shirt: 0x5f6b4c, pants: 0x34405a, shoes: 0x2b2b2b, hair: 0x231a14, hairStyle: 'short', beard: true});
+{ const skin = R(0xc58f6a, .55); for (const n of ['foreArmR', 'handR']) { const o = J(n); if (o) [o, ...o.children].forEach(x => { if (x.isMesh) x.material = skin; }); } }
+for (const n of ['foreArmL', 'handL']) { const o = J(n); if (o) o.visible = false; }
+J('elbowL').add(armRoot);
+// where the palm will be in the gentle-grip pose (forearm flat, thumb up) → the egg cup goes there
+setR0('shoulderL', -.6, 0, .12); setR0('elbowL', -.98, 0, 0); pron.rotation.z = -1.45; man.updateMatrixWorld(true);
+const EGG_P = arm.hand.localToWorld(V(0, -.048, .105)); console.warn('EGG_P', EGG_P.toArray().join(','));
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+function setR0(n, x, y, z) { const o = J(n); if (o) o.rotation.set(x, y, z); }
+const rest = {}; for (const n of ['shoulderL', 'elbowL', 'shoulderR', 'elbowR', 'head', 'neck', 'torso']) { const o = J(n); if (o) rest[n] = o.rotation.clone(); }
+const setR = (n, x, y, z) => { const o = J(n); if (o) o.rotation.set(x, y, z); };
+
+// ---------------- timing helpers ----------------
+const OFF0 = A[2] - .55, OFF1 = A[2] + .25;                      // bionic arm slides off (before "כף היד נעלמה")
+const ON0 = A[12] - .1, ON1 = A[12] + 1.3;                       // slides back on ("בתוך השרוול")
+const XR0 = A[3] - .1;                                           // stump x-ray on
+const rnd = (i, k2) => { const s = Math.sin(i * 127.1 + k2 * 311.7) * 43758.5453; return s - Math.floor(s); };
+// hand close curve over the whole video (0 open .. 1 closed)
+function closeAt(t) {
+  if (t < A[2]) return .55 + .45 * sm(0, .9, t) - .9 * sm(2.6, 3.3, t) + .9 * sm(3.9, 4.5, t);          // hook: fist, open, fist again
+  if (t < A[16]) return .15;
+  if (t < A[20]) return .15 + .8 * sm(B[16] - .1, B[17], t) - .85 * sm(B[18] - .1, B[19], t);            // close on "לסגור", open on "לפתוח"
+  if (t < A[23]) return .1 + .85 * sm(A[21] + .3, A[21] + 1.3, t) - .85 * sm(B[21], B[22] + .2, t);      // motors move the fingers
+  if (t < A[25]) return .1 + .9 * sm(A[24] + .05, A[24] + .3, t) - .9 * sm(B[24] + .1, B[24] + .45, t);   // strong = fast (a quick fist)
+  if (t < A[28]) return .1 + .7 * sm(A[26] - .1, B[27] - .1, t);                                              // gentle = slow, around the egg (stops at contact)
+  if (t < A[33]) { const gs = [A[30], A[31], A[32]]; let c = .58 * (1 - sm(A[28], A[28] + .4, t)); for (let i = 0; i < 3; i++) c = Math.max(c, [1, .62, 1][i] * win(t, gs[i] + .05, (gs[i + 1] ?? B[32] + .3) - .05, .25)); return c; }
+  return .2 + .75 * sm(A[34] + .2, A[34] + .7, t) - .75 * sm(B[34], B[35] - .1, t) + .9 * sm(A[36] + .1, A[36] + .6, t);
+}
+const gripAt = t => t > A[30] - .1 && t < A[31] - .05 ? 'pinch' : t >= A[32] - .05 && t < A[33] ? 'fist' : (t < A[2] || t > A[36]) ? 'fist' : 'power';
+
+st.frame(t => {
+  // ================= the man's pose =================
+  // forearm lift (rad above flat) and pronation (0 = palm down, −π/2 = thumb up)
+  const lift = .78 * (1 - sm(B[2] + .05, A[3] + .25, t)) + 1.2 * win(t, A[3] - .3, B[21] + .3, .6) + .35 * win(t, A[23] - .6, B[24] + .3, .45) + .72 * win(t, A[28] - .4, B[35], .6) + .78 * sm(B[35], A[36], t);
+  const pr = -1.45 * win(t, A[23] - .6, B[27] + .2, .5) - .9 * win(t, A[28] - .4, B[32] + .2, .5) - 1.2 * sm(B[35], A[36], t);
+  setR('shoulderL', -.6 + .1 * Math.sin(t * .7) * .1, 0, .12); setR('elbowL', -.98 - lift, 0, 0); pron.rotation.z = pr;
+  // right arm resting on the table, a little life
+  setR('shoulderR', -.48, 0, -.18); setR('elbowR', -1.05, .25, 0);
+  // head: looks at the hand, up at the camera for the end
+  const look = 1 - win(t, A[33] - .3, B[35], .5) * .7;
+  setR('neck', 0, 0, 0); setR('head', .32 * look - .05 * lift * look, .28 * look, 0);
+  setR('torso', -.06 - .03 * Math.sin(t * .9), 0, 0);
+  setExpression(man, t > A[33] - .3 ? 'smile' : t < A[2] ? 'calm' : 'neutral');
+  // ================= arm states =================
+  const off = sm(OFF0, OFF1, t) * (1 - sm(ON0, ON1, t));            // 1 = arm removed
+  const socketOff = .16 * sm(0, .45, off) + .5 * sm(.45, 1, off);
+  arm.g.visible = !(t > OFF1 + .02 && t < ON0 - .02);
+  const xrStump = sm(XR0, XR0 + .6, t) * (1 - sm(B[21] + .1, A[22] + .2, t));
+  const xrArm = sm(ON0 + .3, ON1, t) * .62 * (1 - sm(B[21] + .1, A[22] + .2, t));
+  const xrHand = win(t, A[20] - .3, B[21] + .1, .35) * .58;
+  // muscles: contract with the command (9), EMG (10-11), close = flexor (16-17), open = extensor (18-19), motors (20-21), squeeze (23-27)
+  const cFlex = Math.max(win(t, A[9] - .1, B[11] + .1, .3) * .9, win(t, A[16], B[17] + .25, .25), win(t, A[20], A[21] + 1.3, .25) * .8, win(t, A[23] + .1, B[24] + .3, .2), win(t, A[25], B[27] + .1, .4) * .4);
+  const cExt = Math.max(win(t, A[9] - .1, B[11] + .1, .3) * .5, win(t, A[18], B[19] + .25, .25));
+  limb.set({xray: xrStump, contract: {flex: cFlex, ext: cExt}});
+  limb.g.visible = true;
+  const sensFlex = win(t, A[14] + .2, B[15] + .2, .2) * .8 + win(t, A[16] + .1, B[17] + .2, .2) + win(t, A[20] - .1, A[21] + 1.2, .2);
+  const sensExt = win(t, A[14] + .45, B[15] + .2, .2) * .8 + win(t, A[18] + .1, B[19] + .2, .2);
+  const chipG = win(t, A[20] + .4, A[21] + 1.4, .25), motG = win(t, A[21], B[21] + .2, .25);
+  arm.set({close: closeAt(t), grip: gripAt(t), xray: xrArm, xrayHand: xrHand, socketOff,
+    glow: {sens: [Math.min(1, sensFlex), Math.min(1, sensExt)], wire: Math.max(win(t, A[20] - .1, B[20], .2), 0), chip: chipG, motorAll: motG}});
+  arm.socket.position.x = .55 * sm(.4, 1, off); arm.socket.rotation.y = .5 * sm(.4, 1, off);
+  // grip button press (29)
+  arm.button.position.y = .03 / 2 + .009 - .0025 * win(t, A[29] + .1, A[29] + .45, .1);
+  // ghost natural hand: appears faded at "כף היד", then dissolves to dust
+  const gIn = sm(A[2] - .15, A[2] + .2, t), gOut = sm(A[2] + .45, B[2] + .3, t);
+  ghostM.opacity = .55 * gIn * (1 - gOut); ghost.visible = ghostM.opacity > .01;
+  scene.updateMatrixWorld(true);
+  GD.set(t < A[2] ? 0 : sm(A[2] + .35, B[2] + 1.2, t), i => { const [o, p] = ghostPts[i % ghostPts.length]; return o.localToWorld(p.clone()); });
+  // ================= props =================
+  // egg sits in its cup in front of the palm only for the gentle-grip beat; otherwise on the table edge
+  { const eggOn = t > A[23] - .6 && t < B[27] + .3; const P = EGG_P;
+    const ch = eggOn ? Math.max(.03, EGG_P.y - .026 - TT) : .045; eggCup.scale.y = ch; eggCup.position.set(P.x, TT + ch / 2, P.z); egg.position.set(P.x, TT + ch + .027, P.z); }
+  // 3D printer keeps printing
+  if (pPrint) pPrint.scale.y = .2 + .8 * (t / END); if (pHead) pHead.position.x = .12 * Math.sin(t * 3.1); if (pSpool) pSpool.rotation.z = t * .6;
+  // ================= light: re-hook shift (cooler, key on the arm) =================
+  const shift = sm(A[22], A[22] + .5, t) * (1 - sm(B[22] + .3, A[23] + .4, t));
+  sun.intensity = 1.6 - .9 * shift;
+  // ================= camera =================
+  const H = W3(arm.hand), F = W3(J('elbowL'));
+  if (window.DBG) console.warn('T', t.toFixed(2), 'H', H.toArray().map(v => v.toFixed(3)).join(','), 'E', F.toArray().map(v => v.toFixed(3)).join(','), 'head', W3(J('head')).toArray().map(v => v.toFixed(3)).join(','));
+  const mid = F.clone().lerp(H, .45);
+  const EYE0 = [[.9, 1.56, .98], [.18, 1.17, -.3]];
+  const Q = [[.66, 1.34, .45], [.24, 1.07, -.2]];
+  const OFF = [[.8, 1.25, .62], [.25, 1.08, -.18]];
+  const XR = [[.92, 1.06, .02], [.27, 1.0, -.26]];
+  const BRN = [[1.05, 1.22, .62], [.15, 1.02, -.32]];
+  const CON = [[.85, 1.0, -.08], [.27, .98, -.27]];
+  const EMGS = [[.88, 1.04, .08], [.27, .99, -.25]];
+  const SOK = [[.98, 1.15, .3], [.27, 1.08, -.24]];
+  const SIDE = [[1.2, 1.06, -.1], [.27, 1.04, -.25]];
+  const HC = arm.hand.localToWorld(V(0, 0, .07)); const HND = [[HC.x + .6, HC.y + .03, HC.z + .08], [HC.x, HC.y - .02, HC.z]];
+  const WIDE = [[1.9, 1.95, 2.4], [.0, .95, -.5]];
+  const FAST = [[-.12, 1.15, .55], [.25, .97, -.02]];
+  const EGG = [[-.05, 1.1, .45], [.25, .95, -.02]];
+  const GRP = [[.55, 1.22, .62], [.22, 1.05, -.1]], GRP2 = [[.72, 1.16, .47], [.24, 1.05, -.12]];
+  const NOS = [[1.05, 1.3, .95], [.1, 1.0, -.3]];
+  const kf = [k(0, EYE0), k(1.6, EYE0), k(A[1] + .35, Q), k(B[1], Q), k(OFF0 + .2, OFF), k(B[2], OFF), k(A[3] + .3, XR), k(B[5], XR),
+    k(A[6] + .3, BRN), k(B[8], BRN), k(A[9] + .2, CON), k(B[9], CON), k(A[10] + .3, EMGS), k(B[11], EMGS), k(A[12] + .3, SOK), k(B[15], SOK),
+    k(A[16] + .25, SIDE), k(B[19], SIDE), k(A[20] + .25, HND), k(B[21], HND), k(A[22] + .25, WIDE), k(B[22], WIDE), k(A[23] + .25, FAST), k(B[24], FAST),
+    k(A[25] + .2, EGG), k(B[27], EGG), k(A[28] + .3, GRP), k(A[31], GRP2), k(B[32], GRP), k(A[33] + .3, NOS), k(B[35], NOS), k(A[36] + .1, EYE0), k(END, EYE0)];
+  let [cp, ct] = camPath(t, kf);
+  if (location.search.includes('cu')) { const h = W3(arm.hand); const dd = location.search.includes('cu2') ? V(-.25, .05, .2) : V(.25, .05, .2); ct = h.clone().add(V(0, .02, .03)); cp = h.clone().add(dd); }
+  // ================= cards =================
+  const vp = (po, to, d, r = 0, u = 0) => { const c0 = V(...po), dir = V(...to).sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  EMG.k = Math.max(cFlex, cExt); EMG.a = A[9] - .1;
+  const flexW = W3(limb.muscles.flex);
+  ECARD.set(t, {show: win(t, A[10] + .1, B[11] + .3, .3), pos: vp(...EMGS, 1.0, -.07, .13), face: V(...EMGS[0]), target: flexW});
+  SPD.f = Math.max(win(t, A[23], B[24] + .3, .25), win(t, A[25], B[27], .3) * .28); SPD.v = Math.max(win(t, A[24], B[24] + .3, .2), win(t, A[26] - .1, B[27], .3) * .25);
+  SCARD.set(t, {show: win(t, A[23] + .1, B[27] + .2, .3), pos: vp(cp.toArray(), ct.toArray(), 1.0, -.08, .15), face: cp.clone(), target: null});
+  GR.i = t < A[30] - .1 ? -1 : t < A[31] - .05 ? 0 : t < A[32] - .05 ? 1 : 2;
+  GCARD.set(t, {show: win(t, A[28] + .2, B[32] + .3, .3), pos: vp(...GRP, 1.1, .02, .15), face: V(...GRP[0]), target: null});
+  NS.a = sm(A[33], A[33] + .3, t); NS.b = sm(A[34], A[34] + .3, t);
+  NCARD.set(t, {show: win(t, A[33] + .1, B[35] + .2, .3), pos: vp(...NOS, 1.45, -.1, .2), face: V(...NOS[0]), target: null});
+  PL.update(t, mid);
+  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(1.0, 2.4, t))) * (1 - .22 * shift);   // QA glare @0–1 s + re-hook dip
+  return {cp, ct, fov: 42, noFlash: true, overlay: t2 => {
+    ECARD.leader(t2);
+    const PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    const c = st.ctx;
+    const dot = (x, y, r, al) => { c.globalAlpha = al; c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.globalAlpha = 1; };
+    const extW = W3(limb.muscles.ext);
+    tag(flexW.clone().lerp(extW, .5), 'שרירים', A[3] + .2, B[5] + .2, -170, -230);
+    // brain → command: dashed path head → shoulder → elbow → muscle, a dot runs along it
+    { const pts = [W3(J('head')).add(V(0, .08, 0)), W3(J('neck')), W3(J('shoulderL')), W3(J('elbowL')), flexW]; const al = win(t2, A[7] - .1, B[9] + .2, .3);
+      if (al > .01) { const P = pts.map(PJ); c.save(); c.globalAlpha = al * .8; c.strokeStyle = '#8ea6ff'; c.lineWidth = 4; c.setLineDash([12, 9]); c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.setLineDash([]);
+        const u = sm(A[7], B[8] - .1, t2), L = []; let tot = 0; for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); L.push(d); tot += d; }
+        let s = u * tot, i = 0; while (i < L.length - 1 && s > L[i]) { s -= L[i]; i++; } const f = Math.min(1, s / L[i]); const x = P[i][0] + (P[i + 1][0] - P[i][0]) * f, y = P[i][1] + (P[i + 1][1] - P[i][1]) * f;
+        dot(x, y, 14, al); c.restore(); }
+      tag(pts[0], 'המוח', A[7], B[7] + .3, -150, -150); }
+    // EMG: rings spread from the contracting muscles
+    { const al = win(t2, A[10], B[11] + .2, .3) + win(t2, A[14], B[15], .3) * .7; if (al > .01) for (const [mw, kk] of [[flexW, cFlex], [extW, cExt]]) { if (kk < .2) continue; const [x, y, z] = PJ(mw); if (z > 1) continue;
+      for (let r = 0; r < 3; r++) { const ph = ((t2 * 1.3 + r / 3) % 1); c.globalAlpha = al * (1 - ph) * .85; c.strokeStyle = '#8ea6ff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 20 + ph * 90, 0, 7); c.stroke(); } c.globalAlpha = 1; } }
+    // sensors catch it: dots fly muscle → sensor
+    { for (const [i, mw, a] of [[0, flexW, A[14] + .1], [1, extW, A[14] + .35]]) { const sw = W3(arm.sensors[i]); for (let n = 0; n < 4; n++) { const u = ((t2 - a) * 1.6 + n / 4) % 1; const al = win(t2, a, B[15] + .1, .25); if (al < .01 || t2 < a) continue; const p = mw.clone().lerp(sw, u); const [x, y, z] = PJ(p); if (z < 1) dot(x, y, 7, al * (1 - u * .3)); } } }
+    tag(W3(arm.sensors[0]), 'חיישן', A[14], B[15] + .2, 150, 170); tag(W3(arm.sensors[1]), 'חיישן', A[14] + .25, B[15] + .2, 150, -170);
+    tag(flexW, 'לסגור', A[16] + .3, B[17] + .6, 160, 160); tag(extW, 'לפתוח', A[18] + .3, B[19] + .6, 160, -170);
+    // wires → board → motors
+    { const al = win(t2, A[20] - .1, A[21] + .6, .2); if (al > .01) { const u = sm(A[20], A[20] + 1.0, t2); for (const i of [0, 1]) { const p = arm.wirePoint(i, Math.min(1, u)); const [x, y, z] = PJ(p); if (z < 1) dot(x, y, 9, al); } } }
+    { const al = win(t2, A[21] - .1, B[21] + .1, .2); if (al > .01) { const cw = W3(arm.chip); for (let i = 0; i < 4; i++) { const u = sm(A[21] - .1, A[21] + .5, t2); const p = cw.clone().lerp(W3(arm.motors[i]), u); const [x, y, z] = PJ(p); if (z < 1) dot(x, y, 7, al); } } }
+    tag(W3(arm.chip), 'מחשב', A[20] + .3, B[20] + .2, -180, -200);
+    tag(W3(arm.motors[1]), 'מנועים', A[21] + .1, B[21] + .3, 170, 180);
+    tag(egg.position.clone().add(V(0, .03, 0)), 'ביצה', A[26], B[27] + .2, -170, -180);
+    tag(W3(arm.button), 'כפתור', A[29] - .05, B[29] + .5, 190, 170);
+    if (window.DBG) { tag(H, 'H', 0, 99, 80, -80); tag(F, 'E', 0, 99, -80, -80); }
+  }};
+});
+st.ready();
+</script></body></html>
