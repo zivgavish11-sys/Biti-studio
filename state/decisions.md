@@ -153,3 +153,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-19 Ziv: keep mixed topics 2 more weeks; decide on narrowing to the elder-care niche ~2.1.2027 based on analytics comparison.
 - 2026-12-21 (boss weekly, Ziv): privacy milestone a moved 300 → 1,200 combined; Biti-studio stays public, reels hosting unchanged (orphan branches of Biti-studio). docs/agents/milestone.md + state/milestones.md.
 - 2026-12-21 (boss weekly, Ziv): approved — Ziv reconnects IG (+ checks FB) in Metricool; boss confirms with getBrandSettings when he says done. Collab wake-up: boss asks Ziv again on 25.1.2027 (one-time reminder task). Proposal 4 (video inbox trim) re-explained, pending.
+- 2026-12-20 Ziv approved: video ending rule (no spoken company outro; CTA right after payoff without shortening videos; caveat before payoff/caption) + analytics retention-drop check per reel.

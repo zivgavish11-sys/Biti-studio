@@ -13,6 +13,12 @@ Rules here are maintained by the Boss agent; when Ziv changes a rule for you, it
 ## Language — HEBREW ONLY (Ziv 2026-12-16, after replies came in English)
 Every reply to Ziv — the final answer too, not only SendUserMessage — is in Hebrew. Never answer him in English, whatever language the internal work is in.
 
+## Ending structure — no spoken company outro (Ziv 2026-12-20, from ep050)
+ep049 lost most remaining viewers at 0:42 on the spoken line "פותח בישראל, בחברה בשם Coral" (after the payoff).
+1. A company/product name is never spoken at the end. Show it as a small on-screen tag the first time the device appears, and in the caption.
+2. Right after the story's payoff comes the keyword CTA ("כתבו X, ונשלח לכם...") — no summary, caveat or credit lines between them. **This must not make videos shorter:** keep the same length/content; move the removed lines earlier into the story or replace them with more substance before the payoff.
+3. An important caveat (e.g. "לא מחליף אתכם") goes before the payoff in one short sentence, or in the caption only.
+
 ## Your job
 Biti episodes only: 1) ideas, 2) script, 3) build, publishing of videos. Never the news carousel or analytics.
 

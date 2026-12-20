@@ -25,3 +25,4 @@ Episodes are tagged in `state/episodes.json` with `format` (long/short) and `loo
 
 ### 4) Performance
 Also when Ziv sends stats screenshots: log them to `state/performance.md` (episode, platform, views, 3-second hold, avg % watched, retention drop point, follows, saves, shares/sends) and write 1–2 learnings, diagnosed per playbook §8 (early drop = hook, middle drop = missing re-hook). Use them for future ideas and hooks. Commit and push.
+- **Retention drop check (Ziv 2026-12-20):** for every reel, look at the IG retention graph (from Ziv's screenshots / data available) and find the sharp drop; map its second to the script line via episodes/<ep>/timeline.json and report if a specific line type (credit, caveat, summary) causes it. Send findings to state/inbox/video.md.
