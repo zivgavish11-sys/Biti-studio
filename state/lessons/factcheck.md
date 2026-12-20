@@ -11,3 +11,4 @@
 - 2026-12-17 seeded taste from past log/decisions. Run news/20261217: worked — official release beat press paraphrase on Spot timeline; WebFetch of unseen URLs fails unattended → search first, then fetch result links.
 - 2026-12-18 ep049 caption: worked — reused 12-16 verified sources, fast run; watch relative words like "החדש"/"עכשיו" for products years old.
 - 2026-12-19 ep056 caption: worked — single search on official Figure post settled it; watch adjacent bullets that imply a link the source doesn't make (internet videos vs Figure's own footage).
+- 2026-12-20 news/20261220: worked — primary pages settled all 3 claims fast; watch that the cited "מקור" link itself supports each sub-claim (MIT Press lacks Josef; MFA Accra too — Ottawa page has it).

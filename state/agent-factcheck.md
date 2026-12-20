@@ -136,3 +136,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-17 news/20261217 weekly news (spec+caption+DMs): 1 fix (Spot "2H 2027" → official "later in the year" → "בהמשך 2027", slide 3/caption/DM 2); Tesla/Matic/Flytrex OK (Electrek+MLQ, Humanoids Daily, PR Newswire); timing note re Tesla status before 18:00 → inbox/news. No push (~15h to 18:00 IL).
 - 2026-12-18 ep049-poolcam caption (posts 20.12): OK + 1 soft fix ("בדגם החדש" → "בדגם MYLO", product from 2022–23) + optional MoH wording → inbox/video. No push (>12h to posting).
 - 2026-12-19 ep056-humanshape caption (21.12): OK + optional note (Figure Go-Big video was egocentric home footage, not internet). No push.
+- 2026-12-20 news/20261220 שוברים סטיגמות #1 (spec+caption+DMs): OK. IFR, Unitree G1 spec page, MIT Press Reader + Czech MFA Ottawa (Josef). Optional: DM 3 source link for Josef. No push.
