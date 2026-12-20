@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-21 [from boss] Ziv approved a content test in the next reels round (~27.12+): 3 'home robot — cost, worth it?' + 2 deep single-robot explainers (episodes.json type 'buy' / 'deep-robot'). Compare them with the family-safety reels: views, follows, sends, keyword-DM requests (buy intent). Feed into the 2.1 niche check or the review after they post.
 - 2026-12-21 [from boss] Ziv OK: posting stays 18:00 Israel for now; a 20:00 test is a candidate AFTER the 2.1 niche decision (one change at a time). Propose it then if the data supports it.
 - 2026-12-21 [from boss] Ziv's IG screenshots (20.12, 30 days): followers **248** (+234 follows / −6 unfollows → fit check: almost no unfollows after ep041). Audience: Israel 90.8%, men 64.6%, ages 25–34 36.4%, 35–44 15.2%, 45–54 14.7%, 55–64 13.1%, 65+ 5.1%. Active times (shown in GMT-3): the 12:00 and 15:00 GMT-3 buckets peak, i.e. ~17:00–23:00 Israel; best: Sunday 15–18, Saturday 12–18 GMT-3 (=20–23 / 17–23 Israel). Reels: ep047 pills 8.7K / 124 sends · ep048 blooddraw 6.8K / 79 comments / 97 sends · ep049 poolcam 4K @7h / 34 sends · ep044 1.7K · ep045 415 · ep046 371. Carousels: 26 / 37 / 53 views. 30-day views 177.5K. Use for the 2.1 niche check.
 

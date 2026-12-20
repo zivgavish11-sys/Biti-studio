@@ -158,3 +158,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-21 (boss weekly, Ziv approved 4): video inbox hygiene — each run moves handled/outdated lines to Handled, Open ≤10 lines (backlog ~90 cleaned next run). docs/agents/video.md + inbox/video.
 - 2026-12-21 Ziv: media agent sends every visual proposal with a labelled before/after image (one per proposal). docs/agents/media.md.
 - 2026-12-21 (boss, Ziv): posting time stays 18:00 Israel; 20:00 test only after the 2.1 niche decision (analytics proposes). Carousel cut not approved — Ziv asked for other ways to keep the audience and build community (options sent).
+- 2026-12-21 (boss, Ziv): next reels ideas round adds 3 'home robot: cost + worth it?' episodes + 2 deep single-robot explainers (goal: test a robot-buyer audience vs the family-safety audience); everything else unchanged. inbox/video + inbox/analytics.
