@@ -1,0 +1,410 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP058-droneshow — how do 500 drones fly a light show without crashing? Night, pro-v3 night light.
+// FRESH world: a seaside promenade at night (paving, low sea wall, palms, warm street lamps, a crowd filming with phones), a sandy beach with a fenced
+// launch grid (25×20 drones), a crew tent with laptops + a monitor, an RTK ground station on a tripod, a dark sea and a city skyline across the bay.
+// Drones: 500 = instanced small quadcopters + LED points (drone/quadcopter for the hero close-ups). Formations sampled from canvas drawings:
+// '500' (hook) → sphere → [cut: before the show] ground grid → planned paths → upload wave → takeoff → sphere → heart (re-hook) → one drone fails + lands → sailboat.
+// Ziv 16.12: SCREEN "500 רחפנים, 0 תאונות" (kept after factcheck). Keyword CTA 'מופע' (DM = CBS behind-the-scenes). No Biti on screen. No company names.
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, restPose} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath, rng} from '/engine/lib/core.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+const st = await studio({look: 'hero', episode: 58, fog: .001, outro: 'card', outroAt: 27,
+  hook: ['500 רחפנים,', '<span class="pill">0</span> תאונות'], hookEnd: 3.5,
+  keys: ['תאונות.', 'אפשרי?', 'ספורים', 'הראשון:', 'כלום', 'במחשב.', 'מסלול', 'שנייה,', 'מדי', 'לזיכרון.', 'איפה', 'במטרים.', 'תחנת', 'תיקון.', 'לסנטימטרים.', 'המטורף:', 'מדברים', 'בזמן,', 'לבד.', 'משגיח', 'אחת', 'מופע,'],
+  scenes: (A, B, E) => [0, A[6] - .05, E]});
+document.getElementById('fbtn').textContent = 'כתבו "מופע"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; const Q = location.search;
+st.cam.far = 5000; st.cam.updateProjectionMatrix();
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 24, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const rnd = rng(58);
+
+// ================= WORLD =================
+const MAT = {sand: R(0xb9a27c, .95), sandWet: R(0x7d6c55, .55), pave: R(0x9a958c, .8), paveD: R(0x6f6b65, .85), wall: R(0xd9cfbf, .9), rail: R(0x2d3036, .4, .6),
+  tent: R(0x2a2f38, .8), tentFrame: R(0xc9ccd1, .35, .7), table: R(0xe6e3dc, .6), black: R(0x1c1e22, .45, .2), rope: R(0x8a8478, .95), cone: R(0xe07a3a, .6)};
+// beach (z −2 .. −64), promenade (z 0 .. 26), sea beyond
+box(160, .2, 64, MAT.sand, 0, -.1, -33);                                    // sand top y 0
+// (no separate wet-sand strip: its thin far edge read as a 1-px line in low shots)                                  // wet strip near the water (lifted 5 mm, no z-fight: different height)
+box(160, .4, 26, MAT.pave, 0, .6, 13);                                       // promenade top y .8
+for (let i = -16; i <= 16; i++) box(.06, .005, 26, MAT.paveD, i * 5, .802, 13);   // paving joints
+box(160, .55, .5, MAT.wall, 0, 1.075, .2);                                   // low sea wall (top y 1.35)
+{ const cap = cyl(.07, 160, R(0xcfc4b2, .95), 0, 1.33, -.03, scene, 16); cap.rotation.z = Math.PI / 2; }   // rounded coping (a sharp lit edge read as a 1-px stripe)
+for (const x of [-8, 8]) for (let s = 0; s < 4; s++) box(3, .2, .5, MAT.wall, x, .7 - s * .2, -.3 - s * .5);   // steps down to the sand
+const sea = (() => { const g = new THREE.PlaneGeometry(4000, 3000, 160, 90); g.rotateX(-Math.PI / 2); g.translate(0, -.25, -64 - 1500);
+  const m = R(0x0b1c2e, .8, 0, {envMapIntensity: .35}); const o = new THREE.Mesh(g, m); o.receiveShadow = true; scene.add(o); const P = g.attributes.position, base = P.array.slice();
+  return {update(t) { for (let i = 0; i < P.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; P.array[i * 3 + 1] = -.25 + .12 * Math.sin(x * .05 + t * .8) * Math.cos(z * .04 - t * .6) + .06 * Math.sin(x * .13 - z * .09 + t * 1.3); } P.needsUpdate = true; g.computeVertexNormals(); }}; })();
+const foam = new THREE.Mesh(new THREE.PlaneGeometry(160, 2.4), new THREE.MeshStandardMaterial({color: 0xb9c3c8, roughness: .95, transparent: true, opacity: .28})); foam.material.userData.real = true;
+foam.rotation.x = -Math.PI / 2; foam.position.set(0, .03, -63.6); foam.visible = false; scene.add(foam);
+// palms + street lamps along the promenade (warm practical light)
+const palms = []; for (const [x, z] of [[-22, 3.5], [-12, 22], [14, 3.5], [24, 21], [-34, 21], [36, 3.5]]) palms.push(await st.prop('outdoor/PalmTree_1', {h: 7.5 + rnd() * 2, x, y: .8, z, ry: rnd() * 6, tint: 1}));
+const lamps = [];
+for (const x of [-40, -24, -8, 8, 24, 40]) { const z = 2.2; cyl(.07, 5, MAT.rail, x, .8 + 2.5, z); box(.9, .08, .14, MAT.rail, x, 5.75, z - .3);
+  const head = box(.34, .1, .22, R(0xfff0d8, .4, 0, {emissive: 0xffd7a0, emissiveIntensity: .9}), x, 5.68, z - .65); lamps.push(head);
+  const L = new THREE.PointLight(0xffc98a, 18, 22, 1.6); L.position.set(x, 5.5, z - .65); L.userData.keep = true; scene.add(L); }
+for (const x of [-26, -6, 9, 22]) await st.prop('outdoor/Bench_1', {h: .85, x, y: .8, z: 18, ry: Math.PI, tint: 1});
+// launch area: rope fence + cones around the grid
+const GX = 25, GZ = 20, GS = 1.6, G0 = V(-(GX - 1) * GS / 2, 0, -21);
+const fx0 = G0.x - 2.2, fx1 = -G0.x + 2.2, fz0 = G0.z + 2.2, fz1 = G0.z - (GZ - 1) * GS - 2.2;
+{ const posts = []; for (let x = fx0; x <= fx1 + .01; x += (fx1 - fx0) / 8) posts.push([x, fz0], [x, fz1]); for (let z = fz1; z <= fz0 + .01; z += (fz0 - fz1) / 6) posts.push([fx0, z], [fx1, z]);
+  for (const [x, z] of posts) { cyl(.025, .9, MAT.rail, x, .45, z); cyl(.12, .3, MAT.cone, x, .15, z, scene, 16, .02); }
+  const rope = (a, b) => { const d = Math.hypot(b[0] - a[0], b[1] - a[1]); const r = cyl(.035, d, MAT.rope, (a[0] + b[0]) / 2, .86, (a[1] + b[1]) / 2, scene, 6); r.rotation.z = Math.PI / 2; r.rotation.y = -Math.atan2(b[1] - a[1], b[0] - a[0]); };
+  rope([fx0, fz0], [fx1, fz0]); rope([fx0, fz1], [fx1, fz1]); rope([fx0, fz0], [fx0, fz1]); rope([fx1, fz0], [fx1, fz1]); }
+// crew tent (pop-up canopy) + table with 2 laptops + a monitor
+const TENT = V(27, 0, -14);
+{ const T = TENT; for (const [dx, dz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) cyl(.035, 2.4, MAT.tentFrame, T.x + dx, 1.2, T.z + dz);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, .7, 4, 1), MAT.tent); roof.rotation.y = Math.PI / 4; roof.position.set(T.x, 2.75, T.z); roof.castShadow = true; scene.add(roof);
+  box(3.3, .25, .02, MAT.tent, T.x, 2.3, T.z + 1.62); box(3.3, .25, .02, MAT.tent, T.x, 2.3, T.z - 1.62); box(.02, .25, 3.3, MAT.tent, T.x + 1.62, 2.3, T.z); box(.02, .25, 3.3, MAT.tent, T.x - 1.62, 2.3, T.z);
+  box(2.2, 2.3, .02, MAT.tent, T.x, 1.15, T.z - 1.62);                       // back wall (sea side)
+  box(2.0, .04, .8, MAT.table, T.x, .76, T.z - .5); for (const [dx, dz] of [[-.9, -.85], [.9, -.85], [-.9, -.15], [.9, -.15]]) cyl(.02, .74, MAT.tentFrame, T.x + dx, .37, T.z + dz);
+  const tl = new THREE.PointLight(0xffe6c4, 6, 7, 1.5); tl.position.set(T.x, 2.2, T.z); tl.userData.keep = true; scene.add(tl); }
+const laptop = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, .78, z); g.rotation.y = ry; scene.add(g); box(.34, .018, .24, MAT.black, 0, .009, 0, g);
+  const lid = new THREE.Group(); lid.position.set(0, .018, -.12); lid.rotation.x = -.28; g.add(lid); box(.34, .23, .012, MAT.black, 0, .115, -.006, lid); return {g, lid}; };
+const LT1 = laptop(TENT.x - .45, TENT.z - .55, 0), LT2 = laptop(TENT.x + .5, TENT.z - .6, -.15);
+// monitor on a stand (crew view of all drones)
+const MON = new THREE.Group(); MON.position.set(TENT.x + .05, .78, TENT.z - .82); scene.add(MON); box(.06, .3, .06, MAT.black, 0, .15, 0, MON); box(.62, .38, .03, MAT.black, 0, .5, 0, MON);
+// RTK ground station: tripod + antenna dome + radio mast + case
+const RTK = V(19.5, 0, -19);
+{ for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; const leg = cyl(.018, 1.75, MAT.tentFrame, RTK.x + Math.cos(a) * .35, .82, RTK.z + Math.sin(a) * .35); leg.rotation.set(Math.sin(a) * .21, 0, -Math.cos(a) * .21); }
+  cyl(.03, .14, MAT.black, RTK.x, 1.68, RTK.z); cyl(.13, .05, R(0xf2f2f0, .5), RTK.x, 1.77, RTK.z, scene, 32); const dome = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 12, 0, 7, 0, Math.PI / 2), R(0xf2f2f0, .5)); dome.scale.y = .45; dome.position.set(RTK.x, 1.795, RTK.z); scene.add(dome);
+  cyl(.012, 1.2, MAT.black, RTK.x + .25, 2.15, RTK.z + .05); box(.5, .3, .35, R(0xe0b030, .55), RTK.x - .55, .15, RTK.z + .3); }
+const RTK_TOP = V(RTK.x, 1.85, RTK.z);
+// skyline across the bay (left) + far coast lights + moon
+const skyTex = (() => { const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const x = c.getContext('2d'); const r2 = rng(5);
+  for (let b = 0; b < 150; b++) { const bx = r2() * 2048, bw = 10 + r2() * 34, bh = 18 + Math.pow(r2(), 2.2) * 210; x.fillStyle = '#121624'; x.fillRect(bx, 256 - bh, bw, bh);
+    for (let wy = 256 - bh + 5; wy < 250; wy += 9) for (let wx = bx + 3; wx < bx + bw - 4; wx += 7) if (r2() < .35) { x.fillStyle = r2() < .8 ? '#e8c48e' : '#b8c8e6'; x.fillRect(wx, wy, 3.5, 5); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+{ const m = new THREE.MeshBasicMaterial({map: skyTex, transparent: true, fog: false, toneMapped: true, color: 0xb0b0b0}); m.userData.real = true;
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(1500, 1500, 140, 96, 1, true, Math.PI * .62, Math.PI * .76), m); s.material.side = THREE.BackSide; s.position.set(0, 52, 0); s.visible = !Q.includes('nosky'); scene.add(s);
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(22, 48), new THREE.MeshBasicMaterial({color: 0xf3ecd8, fog: false})); moon.material.userData.real = true; moon.position.set(520, 520, -1300); moon.lookAt(0, 0, 0); scene.add(moon); }
+
+// ================= PEOPLE: the crowd on the promenade + crew =================
+const crowd = [];
+const CROWD = [['mannequin-child', 'boy', .5, 12.4, -.1], ['mannequin-reach', 'dad', 3.0, 11.6, .1], ['mannequin-walk', 'mom', 1.3, 10.3, -.1], ['mannequin-reach', 'teen', 3.9, 9.4, -.15],
+  ['mannequin-walk', 'grandpa', -.5, 9.1, .2], ['mannequin-walk', 'grandma', .3, 8.5, .3], ['mannequin-child', 'girl', 2.4, 7.7, 0], ['mannequin-reach', {skin: 0xd7a07a, shirt: 0x8f3b46, pants: 0x2c3140, shoes: 0xe8e8e8, hair: 0x1d1612, hairStyle: 'long'}, 4.8, 7.0, .1],
+  ['mannequin-walk', {skin: 0xb98260, shirt: 0xe9e4d8, pants: 0x40485a, shoes: 0x2b2b2b, hair: 0x18120e, hairStyle: 'short', beard: true}, -1.6, 6.9, 0],
+  ['mannequin-reach', 'mom', 1.0, 5.8, .2], ['mannequin-walk', 'dad', -3.2, 5.0, .3], ['mannequin-walk', 'teen', 5.6, 4.6, -.2],
+  ['mannequin-walk', {skin: 0xe2b694, shirt: 0x3d6b5a, pants: 0x2f3440, shoes: 0x5a4034, hair: 0x6b4226, hairStyle: 'long'}, -.8, 4.2, .1], ['mannequin-reach', {skin: 0xc58f6a, shirt: 0x5a6f9a, pants: 0x34405a, shoes: 0x2b2b2b, hair: 0x231a14, hairStyle: 'short'}, 3.2, 3.6, 0]];
+for (const [body, pre, x, z, ry] of CROWD) { const o = (await st.model('people/' + body)).object; o.position.set(x, .8, z); o.rotation.y = Math.PI + ry; scene.add(o); crowd.push({o, pre, body}); }
+const crew = [];
+for (const [body, pre, dx, dz, ry] of [['mannequin-sit', {skin: 0xc8946c, shirt: 0x23272f, pants: 0x2b2f38, shoes: 0x2b2b2b, hair: 0x1f1813, hairStyle: 'short', capHat: 0x23272f}, -.45, -.35, Math.PI],
+  ['mannequin-walk', {skin: 0xe2b694, shirt: 0x23272f, pants: 0x2f3440, shoes: 0x2b2b2b, hair: 0x5a3a24, hairStyle: 'long'}, .75, .25, Math.PI + .25]]) {
+  const o = (await st.model('people/' + body)).object; o.position.set(TENT.x + dx, 0, TENT.z + dz); o.rotation.y = ry; scene.add(o); crew.push({o, pre}); }
+window.DBGP = () => { const h = crew[0].o.getObjectByName('head'); console.warn('crew head', W3(h).toArray().map(v=>v.toFixed(2)).join(','), 'LT', W3(LT1.lid).toArray().map(v=>v.toFixed(2)).join(','), 'handR', W3(crew[0].o.getObjectByName('handR')).toArray().map(v=>v.toFixed(2)).join(',')); };
+const stool = cyl(.17, .46, MAT.black, TENT.x - .45, .23, TENT.z - .28);
+
+// ================= DRONES =================
+const N = 500;
+const droneGeo = (() => { const parts = [new THREE.BoxGeometry(.16, .05, .2)]; for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; const arm = new THREE.BoxGeometry(.2, .03, .03); arm.rotateY(-a); arm.translate(Math.cos(a) * .1, 0, Math.sin(a) * .1); parts.push(arm);
+    const mot = new THREE.CylinderGeometry(.022, .022, .03, 10); mot.translate(Math.cos(a) * .19, .02, Math.sin(a) * .19); parts.push(mot);
+    const prop = new THREE.CylinderGeometry(.05, .05, .03, 12); prop.translate(Math.cos(a) * .19, .028, Math.sin(a) * .19); parts.push(prop); }   // chunky prop hubs (thin flat discs/guards read as 1-px stripes)
+  for (const s of [-1, 1]) { const leg = new THREE.BoxGeometry(.012, .07, .16); leg.translate(s * .06, -.055, 0); parts.push(leg); }
+  return mergeGeometries(parts.map(g => g.toNonIndexed())); })();
+const bodies = new THREE.InstancedMesh(droneGeo, R(0x1a1c20, 1, 0, {envMapIntensity: .15}), N); bodies.castShadow = false; bodies.receiveShadow = false; bodies.frustumCulled = false; scene.add(bodies);
+const ledMat = new THREE.MeshBasicMaterial({color: 0xffffff, toneMapped: false}); ledMat.userData.real = true;
+const leds = new THREE.InstancedMesh(new THREE.SphereGeometry(.065, 14, 10), ledMat, N); leds.frustumCulled = false; leds.setColorAt(0, new THREE.Color(0)); scene.add(leds);
+const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,1)'); g.addColorStop(.75, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const ptsGeo = new THREE.BufferGeometry(); ptsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); ptsGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+const ptsMat = new THREE.PointsMaterial({size: 10, sizeAttenuation: false, map: dot, vertexColors: true, transparent: true, depthWrite: false, fog: false, toneMapped: false}); ptsMat.userData.real = true;
+const pts = new THREE.Points(ptsGeo, ptsMat); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts);
+// hero drone (real model) + its LED
+const hero = (await st.model('drone/quadcopter')).object; scene.add(hero); hero.scale.setScalar(.82);
+const heroLed = new THREE.Mesh(new THREE.SphereGeometry(.022, 16, 12), new THREE.MeshBasicMaterial({color: 0xffffff, toneMapped: false})); heroLed.material.userData.real = true; hero.add(heroLed);
+{ hero.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(hero), c0 = bb.getCenter(V(0, 0, 0)); hero.children.forEach(ch => { if (ch !== heroLed) ch.position.sub(V(c0.x, c0.y, c0.z).divideScalar(hero.scale.x)); }); heroLed.position.set(0, (bb.min.y - c0.y) / hero.scale.x + .02, 0); console.warn('hero bb', bb.min.toArray(), bb.max.toArray()); }
+
+// ---- formations ----
+const FC = V(0, 40, -120);                       // formation centre (≈150 m in front of the crowd, 60 m up)
+await document.fonts.load('800 300px Rubik');
+function maskShape(draw, {w = 64, cw = 640, ch = 400, sp0 = 2.4}) {
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d'); draw(x, cw, ch); const img = x.getImageData(0, 0, cw, ch).data; const mpp = w / cw;
+  const run = sp => { const out = []; const step = sp / mpp; let row = 0;
+    for (let py = step / 2; py < ch; py += step * .866, row++) for (let px = (row % 2 ? step / 2 : 0) + step / 4; px < cw; px += step) { const k = (Math.round(py) * cw + Math.round(px)) * 4; if (img[k + 3] > 140) out.push({p: V(FC.x + (px - cw / 2) * mpp, FC.y + (ch / 2 - py) * mpp, FC.z), c: new THREE.Color(`rgb(${img[k]},${img[k + 1]},${img[k + 2]})`), on: 1}); }
+    return out; };
+  let sp = 6, best = run(sp); while (sp > 1.15) { const o = run(sp * .97); if (o.length > N) break; sp *= .97; best = o; }   // densest spacing that still fits 500 (≥ ~1.2 m)
+  return best; }
+const reserve = i => ({p: V(FC.x - 30 + (i % 20) * 3, FC.y - 26 + Math.floor(i / 20) * 2.2, FC.z - 22), c: new THREE.Color(0), on: 0});
+const pad = arr => { const a = arr.slice(); let r = 0; while (a.length < N) a.push(reserve(r++)); return a; };
+const SA = pad(maskShape((x, W, H) => { x.fillStyle = '#ffffff'; x.font = '800 330px Rubik'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr'; x.fillText('500', W / 2, H / 2 + 14); }, {w: 48, sp0: 2.0}));
+const SB = (() => { const out = []; const r = 15; for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, rr = Math.sqrt(1 - y * y), a = i * 2.39996; const p = V(Math.cos(a) * rr, y, Math.sin(a) * rr);
+  const c = new THREE.Color(0xffffff).lerp(new THREE.Color(0x8ea6ff), .5 + .5 * Math.sin(y * 3.2)); out.push({p: FC.clone().add(p.multiplyScalar(r)), c, on: 1}); } return out; })();
+const SC = pad(maskShape((x, W, H) => { x.fillStyle = '#ff5a52'; x.beginPath(); const cx = W / 2, cy = H * .22, s = H * .78; x.moveTo(cx, cy + s * .25);
+  x.bezierCurveTo(cx, cy, cx - s * .5, cy - s * .05, cx - s * .5, cy + s * .3); x.bezierCurveTo(cx - s * .5, cy + s * .55, cx - s * .1, cy + s * .7, cx, cy + s * .95);
+  x.bezierCurveTo(cx + s * .1, cy + s * .7, cx + s * .5, cy + s * .55, cx + s * .5, cy + s * .3); x.bezierCurveTo(cx + s * .5, cy - s * .05, cx, cy, cx, cy + s * .25); x.fill();
+  x.fillStyle = '#ffd0c8'; x.beginPath(); x.ellipse(cx - s * .26, cy + s * .22, s * .07, s * .1, -.6, 0, 7); x.fill(); }, {w: 44, sp0: 2.0}));
+const SD = pad(maskShape((x, W, H) => { const cx = W / 2; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(cx + 6, 40); x.lineTo(cx + 6, 268); x.lineTo(cx + 150, 268); x.closePath(); x.fill();          // main sail
+  x.fillStyle = '#dfe7ff'; x.beginPath(); x.moveTo(cx - 6, 70); x.lineTo(cx - 6, 268); x.lineTo(cx - 110, 268); x.closePath(); x.fill();         // jib
+  x.fillStyle = '#8ea6ff'; x.beginPath(); x.moveTo(cx - 170, 282); x.lineTo(cx + 190, 282); x.lineTo(cx + 140, 320); x.lineTo(cx - 130, 320); x.closePath(); x.fill();   // hull
+  x.strokeStyle = '#4f6fe0'; x.lineWidth = 16; for (const yy of [350, 382]) { x.beginPath(); for (let px = 60; px <= W - 60; px += 6) { const y2 = yy + 9 * Math.sin(px / 34 + yy); px === 60 ? x.moveTo(px, y2) : x.lineTo(px, y2); } x.stroke(); }
+  x.fillStyle = '#ffe9b0'; x.beginPath(); x.arc(W - 120, 70, 34, 0, 7); x.fill(); }, {w: 50, sp0: 2.0}));
+const SG = Array.from({length: N}, (_, i) => ({p: V(G0.x + (i % GX) * GS, .09, G0.z - Math.floor(i / GX) * GS), c: new THREE.Color(0x8ea6ff), on: 1}));
+const SR = SG.map((s, i) => ({p: s.p.clone().add(V((s.p.x) * .25, 20 + (i % 7) * .6, (s.p.z + 36) * .2 - 20)), c: new THREE.Color(0xffffff), on: 1}));
+// greedy nearest assignment (keeps moves short → no crossings that would look like near-misses)
+function assign(from, shape, skip = new Set()) { const used = new Uint8Array(N), out = new Array(N); const order = [...Array(N).keys()].sort((a, b) => from[b].p.y - from[a].p.y);
+  const lit = shape.map((s, j) => j).filter(j => shape[j].on), dark = shape.map((s, j) => j).filter(j => !shape[j].on);
+  for (const i of order) { if (skip.has(i)) continue; const pool = lit.some(j => !used[j]) ? lit : dark; let best = -1, bd = 1e18; for (const j of pool) { if (used[j]) continue; const d = from[i].p.distanceToSquared(shape[j].p); if (d < bd) { bd = d; best = j; } }
+    used[best] = 1; out[i] = shape[best]; }
+  for (const i of skip) out[i] = reserve(0); return out; }
+const fB = assign(SR, SB);                    // takeoff → sphere
+const fA = assign(fB, SA);                    // sphere ↔ '500'
+const fC = assign(fB, SC);
+// hero = the drone at the front of the sphere; failing drone = a lit drone on the lower-right edge of the heart
+let H = 0, bd = 1e9; for (let i = 0; i < N; i++) { const d = fB[i].p.distanceTo(V(FC.x + 2, FC.y + 1, FC.z + 15)); if (d < bd) { bd = d; H = i; } }
+let F = 0, fs = -1e9; for (let i = 0; i < N; i++) if (fC[i].on && i !== H) { const s = fC[i].p.x * .9 - fC[i].p.y + 0; if (s > fs) { fs = s; F = i; } }
+const fD = assign(fC, SD, new Set([F]));
+// neighbour of the hero in the heart (for the 'they don't talk' close-up)
+let H2 = 0; { let b2 = 1e9; for (let i = 0; i < N; i++) if (i !== H && fC[i].on) { const d = fC[i].p.distanceTo(fC[H].p); if (d < b2) { b2 = d; H2 = i; } } }
+console.warn('lit A', SA.filter(s => s.on).length, 'C', SC.filter(s => s.on).length, 'D', SD.filter(s => s.on).length, 'H', H, 'F', F);
+
+// ---- timing ----
+const CUT = A[6] - .05;                                   // "לפני המופע" → back in time (scene cut)
+const MAB0 = 2.9, MAB1 = 4.7;                             // '500' → sphere
+const UP0 = A[11] - .1, UP1 = B[12] - .1;                 // upload wave
+const TO0 = A[13] - .2, TO1 = A[14] + .6, TO2 = A[17] + .6; // takeoff: rise, then fly into the sphere
+const MBC0 = A[18] + .15, MBC1 = A[18] + 1.7;             // sphere → heart (re-hook)
+const F0 = A[22], F1 = A[22] + .6, F2 = B[23] + .1;       // failing drone: LED orange → leaves → lands
+const MCD0 = A[25] - .3, MCD1 = A[25] + 1.5;              // heart → sailboat
+const ease = k => k * k * (3 - 2 * k);
+const tmp = V(0, 0, 0), tmpC = new THREE.Color();
+const upT = i => UP0 + (UP1 - UP0 - .6) * (SG[i].p.distanceTo(TENT) - 12) / 34;     // when this drone gets its path (wave from the tent)
+const hov = (i, t, a = .06) => V(Math.sin(t * 1.3 + i * 1.7) * a, Math.sin(t * 1.1 + i * 2.3) * a, Math.cos(t * .9 + i) * a);
+function droneState(i, t, out) {   // → {p, c, on}
+  let a, b, k = 0, arc = 0;
+  if (t < CUT) { if (t < MAB0) { a = fA[i]; b = a; } else if (t < MAB1) { a = fA[i]; b = fB[i]; k = (t - MAB0) / (MAB1 - MAB0); } else { a = b = fB[i]; } }
+  else if (t < TO0) { a = b = SG[i]; }
+  else if (t < TO1) { a = SG[i]; b = SR[i]; k = (t - TO0) / (TO1 - TO0); }
+  else if (t < TO2) { a = SR[i]; b = fB[i]; k = (t - TO1) / (TO2 - TO1); arc = 1; }
+  else if (t < MBC0) { a = b = fB[i]; }
+  else if (t < MBC1) { a = fB[i]; b = fC[i]; k = (t - MBC0) / (MBC1 - MBC0); }
+  else if (t < MCD0) { a = b = fC[i]; }
+  else if (t < MCD1) { a = fC[i]; b = fD[i]; k = (t - MCD0) / (MCD1 - MCD0); }
+  else { a = b = fD[i]; }
+  const e = ease(Math.min(1, Math.max(0, k)));
+  out.p.copy(a.p).lerp(b.p, e); if (arc) out.p.y += Math.sin(e * Math.PI) * 4;
+  const air = !(t >= CUT && t < TO0);
+  if (air) out.p.add(hov(i, t, t > A[17] ? .015 : .05));
+  out.c.copy(a.c).lerp(b.c, e); let on = a.on + (b.on - a.on) * e;
+  if (t >= CUT && t < TO0) { on = sm(upT(i), upT(i) + .25, t) * .55; out.c.set(0x8ea6ff); }
+  else if (t >= TO0 && t < TO1) { out.c.set(0x8ea6ff).lerp(tmpC.set(0xffffff), e); }
+  // the sphere breathes: a soft brightness wave runs over it
+  if (t < CUT || (t > TO2 - .5 && t < MBC1)) on *= .78 + .22 * Math.sin(out.p.y * .35 - t * 2.4);
+  if (i === F && t > F0) {
+    const land = SG[F].p; const P0 = fC[F].p.clone().add(hov(F, F1, .015)); const P1 = P0.clone().add(V(9, -2, 6));
+    if (t > F1) { const u = sm(F1, F1 + 1.1, t), v = sm(F1 + .7, F2, t); out.p.copy(P0).lerp(P1, u).lerp(land.clone().add(V(0, .1, 0)), v); }
+    out.c.set(0xffa53a); on = 1 * (t > F2 + .2 ? .45 + .45 * (Math.sin(t * 9) > 0) : 1);
+  }
+  out.on = on; return out; }
+
+// ================= CARDS (Card v2, ≤ 1/3 frame) =================
+const txt = (c, s, x, y, size, col = '#ffffff', w = 700, al = 'right') => { c.direction = 'rtl'; c.textAlign = al; c.textBaseline = 'middle'; c.fillStyle = col; c.font = `${w} ${size}px Rubik`; c.fillText(s, x, y); };
+const K1 = glassCard(st, {w: .22, h: .125, title: 'באוויר', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'לא מחליט', x + w, y + h * .32, 13 * p); txt(c, 'כלום', x + w, y + h * .74, 13 * p, '#8ea6ff');
+  // little brain icon with a slash
+  const cx = x + w * .17, cy = y + h * .52, s = 13 * p; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.3 * p; c.beginPath(); c.arc(cx - s * .3, cy, s * .5, Math.PI * .5, Math.PI * 1.5); c.arc(cx + s * .3, cy, s * .5, -Math.PI * .5, Math.PI * .5); c.closePath(); c.stroke();
+  c.strokeStyle = '#ffa53a'; c.lineWidth = 1.8 * p; c.beginPath(); c.moveTo(cx - s, cy + s * .8); c.lineTo(cx + s, cy - s * .8); c.stroke(); }});
+const PATHK = {k: 0, safe: 0};
+const K2 = glassCard(st, {w: .22, h: .14, title: 'מסלול לכל רחפן', draw: (c, t, r) => { const {x, y, w, h, p} = r; const secs = Math.floor(PATHK.k * 8);
+  txt(c, 'שנייה אחרי שנייה', x + w, y + h * .22, 9.5 * p, 'rgba(255,255,255,.85)', 600);
+  for (let i = 0; i < 8; i++) { const cx = x + w - w * (i + .5) / 8, on = i <= secs && PATHK.k > 0; c.fillStyle = on ? '#8ea6ff' : 'rgba(142,166,255,.18)'; c.beginPath(); c.roundRect(cx - w / 20, y + h * .42, w / 10, h * .2, 2 * p); c.fill();
+    txt(c, String(i + 1), cx, y + h * .52, 6.5 * p, on ? '#10142a' : 'rgba(255,255,255,.6)', 700, 'center'); }
+  if (PATHK.safe > .01) { c.globalAlpha = PATHK.safe; txt(c, 'לא מתקרבים מדי ✓', x + w, y + h * .85, 9 * p, '#8ea6ff'); c.globalAlpha = 1; } }});
+const UPK = {k: 0};
+const K3 = glassCard(st, {w: .22, h: .125, title: 'נשמר בזיכרון', draw: (c, t, r) => { const {x, y, w, h, p} = r; const n = Math.round(UPK.k * 500);
+  txt(c, `${n} / 500`, x + w, y + h * .3, 12 * p, '#ffffff', 700); txt(c, 'רחפנים קיבלו מסלול', x + w, y + h * .58, 8.5 * p, 'rgba(255,255,255,.8)', 600);
+  c.fillStyle = 'rgba(142,166,255,.16)'; c.beginPath(); c.roundRect(x, y + h * .78, w, h * .14, h * .07); c.fill(); c.fillStyle = '#8ea6ff'; c.beginPath(); c.roundRect(x + w * (1 - UPK.k), y + h * .78, Math.max(h * .14, w * UPK.k), h * .14, h * .07); c.fill(); }});
+const GPSK = {mode: 0};    // 0 = GPS meters, 1 = corrected cm
+const K4 = glassCard(st, {w: .22, h: .125, title: 'GPS רגיל', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'טעות של', x + w, y + h * .3, 10 * p, 'rgba(255,255,255,.85)', 600); txt(c, 'מטרים', x + w, y + h * .68, 15 * p, '#ffa53a');
+  const cx = x + w * .2, cy = y + h * .5; c.strokeStyle = 'rgba(255,165,58,.85)'; c.setLineDash([3 * p, 2 * p]); c.lineWidth = 1.2 * p; c.beginPath(); c.arc(cx, cy, h * .4, 0, 7); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx + Math.sin(t * 3) * h * .22, cy + Math.cos(t * 2.3) * h * .2, 2.2 * p, 0, 7); c.fill(); }});
+const K5 = glassCard(st, {w: .22, h: .125, title: 'תחנת קרקע', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'שולחת לרחפנים', x + w, y + h * .3, 10 * p, 'rgba(255,255,255,.85)', 600); txt(c, 'תיקון', x + w, y + h * .68, 15 * p, '#8ea6ff');
+  const cx = x + w * .2, cy = y + h * .78; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, cy, 2.4 * p, 0, 7); c.fill();
+  for (let i = 0; i < 3; i++) { const ph = (t * .9 + i / 3) % 1; c.globalAlpha = 1 - ph; c.strokeStyle = '#8ea6ff'; c.lineWidth = 1.2 * p; c.beginPath(); c.arc(cx, cy, 4 * p + ph * h * .6, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); } c.globalAlpha = 1; }});
+const K6 = glassCard(st, {w: .22, h: .125, title: 'הדיוק', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'מטרים ←', x + w, y + h * .3, 9 * p, 'rgba(255,255,255,.55)', 600); txt(c, 'סנטימטרים', x + w, y + h * .68, 14 * p, '#8ea6ff');
+  const cx = x + w * .17, cy = y + h * .5; c.strokeStyle = '#8ea6ff'; c.lineWidth = 1.2 * p; c.beginPath(); c.arc(cx, cy, 2.6 * p, 0, 7); c.stroke(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(cx, cy, 1.2 * p, 0, 7); c.fill(); }});
+const K7 = glassCard(st, {w: .22, h: .125, title: 'בין הרחפנים', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'אין קשר', x + w, y + h * .5, 14 * p, '#ffffff');
+  const y0 = y + h * .5, xa = x + w * .06, xb = x + w * .36; c.fillStyle = '#8ea6ff'; for (const xx of [xa, xb]) { c.beginPath(); c.arc(xx, y0, 2.6 * p, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(255,255,255,.6)'; c.setLineDash([2 * p, 1.6 * p]); c.lineWidth = 1 * p; c.beginPath(); c.moveTo(xa + 4 * p, y0); c.lineTo(xb - 4 * p, y0); c.stroke(); c.setLineDash([]);
+  const mx = (xa + xb) / 2; c.strokeStyle = '#ffa53a'; c.lineWidth = 1.6 * p; c.beginPath(); c.moveTo(mx - 3 * p, y0 - 3 * p); c.lineTo(mx + 3 * p, y0 + 3 * p); c.moveTo(mx + 3 * p, y0 - 3 * p); c.lineTo(mx - 3 * p, y0 + 3 * p); c.stroke(); }});
+const CLK = {t0: 0};
+const K8 = glassCard(st, {w: .22, h: .125, title: 'כל אחד בזמן שלו', draw: (c, t, r) => { const {x, y, w, h, p} = r; const s = Math.max(0, t - CLK.t0) + 312.4; const mm = Math.floor(s / 60), ss = (s % 60).toFixed(1).padStart(4, '0');
+  c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.font = `700 ${17 * p}px Rubik`; c.fillText(`0${mm}:${ss}`, x + w * .55, y + h * .45);
+  txt(c, 'מסלול · שעון', x + w * .55, y + h * .85, 8 * p, 'rgba(142,166,255,.95)', 600, 'center'); }});
+const K9 = glassCard(st, {w: .22, h: .125, title: 'תקלה', draw: (c, t, r) => { const {x, y, w, h, p} = r; txt(c, 'יוצא מהמופע', x + w, y + h * .3, 11 * p, '#ffffff'); txt(c, 'ונוחת לבד', x + w, y + h * .7, 13 * p, '#ffa53a');
+  const cx = x + w * .14, cy = y + h * .5; c.fillStyle = '#ffa53a'; c.beginPath(); c.arc(cx, cy - h * .2, 2.4 * p, 0, 7); c.fill(); c.strokeStyle = '#ffa53a'; c.lineWidth = 1.2 * p; c.setLineDash([2 * p, 1.5 * p]);
+  c.beginPath(); c.moveTo(cx, cy - h * .1); c.quadraticCurveTo(cx + 5 * p, cy + h * .1, cx, cy + h * .32); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(cx - 5 * p, cy + h * .36, 10 * p, .8 * p); }});
+// in-scene screens: design laptop + crew monitor (Hebrew UI)
+const LS = st.screen([.32, .21], (c, t, W, H) => { c.fillStyle = '#0f1424'; c.fillRect(0, 0, W, H); c.fillStyle = '#1b2238'; c.fillRect(0, 0, W, H * .14);
+  txt(c, 'עיצוב המופע', W - 24, H * .07, H * .075, '#ffffff'); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(W - 12, H * .07, 5, 0, 7); c.fill();
+  // the drawing as dots (sailboat), appearing as the designer builds it
+  const k = sm(A[7] - .2, B[7] + .2, t); const n = Math.floor(k * SD.length);
+  for (let i = 0; i < SD.length; i++) { const s = SD[i]; if (!s.on) continue; if (i > n) break; const u = (s.p.x - FC.x) / 66 + .5, v = (FC.y - s.p.y) / 42 + .5; c.fillStyle = '#' + s.c.getHexString(); c.beginPath(); c.arc(W * (.1 + .8 * u), H * (.18 + .66 * v), 6, 0, 7); c.fill(); }
+  c.fillStyle = '#1b2238'; c.fillRect(0, H * .88, W, H * .12); c.fillStyle = '#8ea6ff'; c.fillRect(W * .04, H * .925, W * .92 * k, H * .03); });
+LS.mesh.position.set(0, .115, .002); LT1.lid.add(LS.mesh);
+const MS = st.screen([.58, .34], (c, t, W, H) => { c.fillStyle = '#0f1424'; c.fillRect(0, 0, W, H); c.fillStyle = '#1b2238'; c.fillRect(0, 0, W, H * .14);
+  txt(c, 'כל הרחפנים', W - 24, H * .07, H * .075, '#ffffff'); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(W - 12, H * .07, 5, 0, 7); c.fill();
+  const tt = Math.max(t, F2 + .3); const land = t > F2;
+  for (let i = 0; i < N; i++) { const s = fC[i]; if (!s.on && i !== F) continue; let u = (s.p.x - FC.x) / 60 + .5, v = (FC.y - s.p.y) / 40 + .5; if (i === F) { if (land) { u = .86; v = .95; } c.fillStyle = '#ffa53a'; } else c.fillStyle = '#8ea6ff';
+    c.beginPath(); c.arc(W * (.08 + .64 * u), H * (.16 + .66 * v), i === F ? 6 : 3, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(255,165,58,.16)'; c.beginPath(); c.roundRect(W * .7, H * .78, W * .27, H * .16, 10); c.fill(); txt(c, land ? 'נחת לבד ✓' : 'תקלה', W * .955, H * .86, H * .07, '#ffa53a');
+  txt(c, `${land ? 499 : 500} באוויר`, W * .955, H * .24, H * .065, 'rgba(255,255,255,.85)', 600); });
+MS.mesh.position.set(0, .5, .017); MON.add(MS.mesh);
+
+// ---- 3D helpers: planned paths, GPS ring, RTK pulses ----
+const PATHS = []; { const pick = []; for (let r = 1; r < GZ; r += 6) for (let c = 1; c < GX; c += 5) pick.push(r * GX + c);
+  for (const i of pick) { const a = SG[i].p.clone(), b = fB[i].p.clone(), m1 = SR[i].p.clone(); const curve = new THREE.CatmullRomCurve3([a, a.clone().add(V(0, 8, 0)), m1, b]);
+    const g = new THREE.BufferGeometry().setFromPoints(curve.getPoints(60)); const l = new THREE.Line(g, new THREE.LineDashedMaterial({color: 0x8ea6ff, dashSize: 1.2, gapSize: .9, transparent: true, opacity: 0, fog: false}));
+    l.computeLineDistances(); l.renderOrder = 4; scene.add(l); PATHS.push({l, curve, i}); } }
+const PATHPTS = PATHS.map(o => o.curve.getPoints(48));
+const ghostGeo = new THREE.BufferGeometry(); ghostGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fB.flatMap(s => s.p.toArray())), 3));
+const ghost = new THREE.Points(ghostGeo, new THREE.PointsMaterial({size: 5, sizeAttenuation: false, map: dot, transparent: true, opacity: 0, color: 0x8ea6ff, depthWrite: false, fog: false})); ghost.frustumCulled = false; scene.add(ghost);
+const ringM = new THREE.MeshBasicMaterial({color: 0xffa53a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide}); ringM.userData.real = true;
+const gpsRing = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 96), ringM); gpsRing.rotation.x = -Math.PI / 2; scene.add(gpsRing);
+const gpsDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({color: 0xffa53a, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide})); gpsDisc.material.userData.real = true; gpsDisc.rotation.x = -Math.PI / 2; scene.add(gpsDisc);
+const pulses = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.RingGeometry(.96, 1, 128), new THREE.MeshBasicMaterial({color: 0x8ea6ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide})); m.rotation.x = -Math.PI / 2;
+  m.material.userData.real = true; m.position.copy(RTK_TOP); scene.add(m); pulses.push(m); }
+
+// ================= LOOK =================
+const PL = await proLook(st, {mode: 'night', exposure: 1.25, env: .5, fill: .3, sunI: .45, vig: .3});
+PL.sky.visible = false; bodies.castShadow = leds.castShadow = false;   // no drone shadows: the lit gap between a lifting drone and its shadow read as 1-px stripes
+{ const c = document.createElement('canvas'); c.width = 8; c.height = 512; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#050a1c'); g.addColorStop(.38, '#0d1a3a'); g.addColorStop(.49, '#2a3a62'); g.addColorStop(.5, '#3a4060'); g.addColorStop(.56, '#0a0f18'); g.addColorStop(1, '#05070c'); x.fillStyle = g; x.fillRect(0, 0, 8, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.MeshBasicMaterial({map: t, side: THREE.BackSide, fog: false, depthWrite: false}); m.userData.real = true;
+  const s = new THREE.Mesh(new THREE.SphereGeometry(3500, 32, 32), m); s.frustumCulled = false; s.renderOrder = -1; scene.add(s); }
+scene.fog = new THREE.Fog(0x0e1426, 140, 2600);
+const showLight = new THREE.DirectionalLight(0xc8d4ff, .5); showLight.position.copy(FC).add(V(0, 20, 0)); showLight.target.position.set(0, 0, 10); showLight.userData.keep = true; scene.add(showLight, showLight.target);
+for (const {o, pre} of [...crowd, ...crew]) { dressPerson(o, pre); setExpression(o, 'happy'); }
+// phones in the raised hands (screens face the show, dark backs to the camera)
+const phones = [];
+for (const {o, body} of crowd) if (body === 'mannequin-reach') { const h = o.getObjectByName('handR'); if (!h) continue; const ph = box(.075, .15, .009, MAT.black, 0, 0, 0, scene); const sc = new THREE.Mesh(new THREE.PlaneGeometry(.066, .138), new THREE.MeshBasicMaterial({color: 0x9ab0ff})); sc.material.userData.real = true; sc.position.z = -.006; sc.rotation.y = Math.PI; ph.add(sc); phones.push({ph, h, o}); }
+for (const {o} of crowd) o.traverse(m => { if (m.isMesh) m.castShadow = true; });
+
+// ================= FRAME =================
+const st0 = {p: V(0, 0, 0), c: new THREE.Color(), on: 0};
+const M4 = new THREE.Matrix4(), QI = new THREE.Quaternion(), S1 = V(1, 1, 1), S0 = V(0, 0, 0);
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const vp = (cp, ct, d, r = 0, u = 0) => { const dir = ct.clone().sub(cp).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return cp.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+const DS = Array.from({length: N}, () => ({p: V(0, 0, 0), c: new THREE.Color(), on: 0}));
+st.frame(t => {
+  sea.update(t); foam.position.z = -63.6 + .5 * Math.sin(t * .7);
+  // ---- drones ----
+  const P = ptsGeo.attributes.position.array, C = ptsGeo.attributes.color.array;
+  for (let i = 0; i < N; i++) { const s = droneState(i, t, DS[i]); const air = s.p.y > .5;
+    const yaw = air ? .3 * Math.sin(t * .2 + i) * 0 : 0;
+    M4.compose(s.p, QI, i === H || (air && s.on < .05) ? S0 : S1); bodies.setMatrixAt(i, M4);
+     const kk = i === H ? 0 : s.on; C[i * 3] = s.c.r * kk; C[i * 3 + 1] = s.c.g * kk; C[i * 3 + 2] = s.c.b * kk; }
+  bodies.instanceMatrix.needsUpdate = true; leds.instanceMatrix.needsUpdate = true; leds.instanceColor.needsUpdate = true; ptsGeo.attributes.position.needsUpdate = true; ptsGeo.attributes.color.needsUpdate = true;
+  const HS = DS[H], Hp = HS.p.clone(); hero.position.copy(Hp); hero.rotation.y = .5;
+  const airH = Hp.y > .5; for (let i = 0; i < 4; i++) { const pr = hero.getObjectByName('prop' + i); if (pr) pr.rotation.y = airH ? t * 40 * (i % 2 ? -1 : 1) : 0; const d = hero.getObjectByName('disc' + i); if (d) d.visible = airH; const bl = hero.getObjectByName('blades' + i); if (bl) bl.visible = !airH; }
+  heroLed.material.color.copy(HS.c).multiplyScalar(Math.max(.05, Math.min(1, HS.on * 1.15)));
+  // ---- crowd life: phones follow the show ----
+  for (const {ph, h} of phones) { h.updateWorldMatrix(true, false); ph.position.copy(W3(h)).add(V(0, .08, 0)); ph.lookAt(FC); }
+  crowd.forEach(({o}, j) => { const hd = o.getObjectByName('head'); if (hd) hd.rotation.x = -.35 + .03 * Math.sin(t * .6 + j); });
+  // ---- planned paths (13–19): dashed lines rise from the grid to the ghost sphere; dots run along them second by second ----
+  const pathA = win(t, A[8] - .3, B[10] + .5, .5); for (const {l} of PATHS) l.visible = false;   // drawn in the overlay (3 px dashes: 1-px 3D lines shimmer)
+  ghost.material.opacity = Math.max(pathA * .7, win(t, A[11] - .3, B[12], .4) * .35); ghost.visible = ghost.material.opacity > .01;
+  // ---- GPS ring: meters (25–27) → centimeters (31–33) ----
+  const gpsA = Math.max(win(t, A[14] - .2, B[14] + .5, .35), win(t, A[16] + .2, B[17] + .3, .35));   // hidden in the base-station shot (edge-on ring = 1-px line)
+  const rad = 2.4 - 2.34 * sm(A[16] + .2, A[17] + .9, t);
+  gpsRing.position.copy(Hp).add(V(0, -.12, 0)); gpsRing.scale.setScalar(Math.max(.06, rad + (t < A[16] ? .25 * Math.sin(t * 4) : 0))); ringM.opacity = gpsA * .95; gpsRing.visible = gpsA > .01;
+  ringM.color.set(t < A[16] + .6 ? 0xffa53a : 0x8ea6ff); gpsDisc.material.color.copy(ringM.color);
+  gpsDisc.position.copy(gpsRing.position).add(V(0, -.01, 0)); gpsDisc.scale.copy(gpsRing.scale); gpsDisc.material.opacity = gpsA * .07; gpsDisc.visible = gpsA > .01;
+  // GPS jitter of the hero before the correction (it wanders inside the ring), steady after
+  if (t > A[14] - .2 && t < A[16] + .6) { const j = (1 - sm(A[16], A[16] + .6, t)) * 1.4; hero.position.add(V(Math.sin(t * 2.1) * j, 0, Math.cos(t * 1.7) * j)); }
+  // ---- RTK pulses (27–30.5) ----
+  const rtkA = win(t, A[15] - .2, B[16] + .4, .3); pulses.forEach((m, i) => { const ph = ((t - A[15]) * .55 + i / 4) % 1; m.scale.setScalar(.3 + ph * 9); m.position.set(RTK_TOP.x, RTK_TOP.y + .1 + ph * 6, RTK_TOP.z); m.material.opacity = 0; m.visible = false; return;   // drawn in the overlay as 5-px arcs (thin 3D rings read as 1-px lines)
+    m.material.opacity = rtkA * (1 - ph) * .9; m.visible = rtkA > .01 && t > A[15] - .2; });
+  // ---- the crew: operator looks at the monitor; the standing one watches the sky ----
+  { const c0 = crew[0].o, c1 = crew[1].o; const hd0 = c0.getObjectByName('head'); if (hd0) hd0.rotation.x = .25; const hd1 = c1.getObjectByName('head'); if (hd1) hd1.rotation.x = t > A[24] - .3 && t < B[24] + .3 ? .2 : -.55; }
+  // ---- re-hook light shift (33.6–35): the city & lamps dim, the show takes over ----
+  const shift = win(t, A[18] - .1, B[18] + .6, .35);
+  lamps.forEach(l => l.material.emissiveIntensity = .9 - .6 * shift);
+
+  // ================= CAMERA =================
+  const EYE0 = [[1.8, 1.7 + .8, 16.5], [0, 25, -120]], EYE1 = [[1.7, 1.72 + .8, 14.6], [0, 26, -120]];
+  const SPH = [[FC.x + 16, FC.y - 9, FC.z + 58], [FC.x + 1, FC.y + 1, FC.z]], SPH2 = [[FC.x + 10, FC.y - 7, FC.z + 54], [FC.x, FC.y + 1, FC.z]];
+  const hc = (dx, dy, dz, tg = Hp) => [[tg.x + dx, tg.y + dy, tg.z + dz], tg.toArray()];
+  const HER = hc(.75, .38, 1.2), HER2 = hc(-.35, .42, 1.25);
+  let cp, ct, fov = 50;
+  if (t < CUT) {
+    const kf = [k(0, EYE0), k(1.8, EYE1), k(A[3] + .45, SPH), k(B[3], SPH2), k(A[4] + .35, HER), k(B[5] + .6, HER2)];
+    [cp, ct] = camPath(t, kf); fov = t < 2.6 ? 50 : 46;
+  } else {
+    const LT = W3(LT1.lid).add(V(0, .1, 0)), MO = W3(MON).add(V(0, .5, 0));
+    const DES = [[LT.x + .66, LT.y + .8, LT.z + 1.32], [LT.x - .12, LT.y + .02, LT.z + .22]], DES2 = [[LT.x + .56, LT.y + .74, LT.z + 1.16], [LT.x - .1, LT.y + .02, LT.z + .18]];
+    const PAT = [[40, 14, 4], [-2, 22, -82]], PAT2 = [[34, 16, 10], [-2, 24, -86]];
+    const UPL = [[TENT.x - 4.5, 2.6, TENT.z - 2.5], [2, .3, -36]], UPL2 = [[TENT.x - 7.5, 3.4, TENT.z - 6.5], [-2, .3, -38]];
+    const TOF = [[-17, 2.2, -15.5], [-6, 10, -40]], TOF2 = [[-15, 1.7, -16.5], [-4, 14, -46]];
+    const GP = hc(7.5, 5.2, 10.5), RK = [[RTK.x - 3.2, 1.25, RTK.z + 5.2], [RTK.x - .3, 2.9, RTK.z - 3]], RK2 = [[RTK.x - 4.6, 1.3, RTK.z + 6.2], [RTK.x - .3, 3.3, RTK.z - 3]];
+    const CM = hc(1.0, .45, 1.3);
+    const CRZ = [[-16, 10, -24], [0, 40, -120]], CRZ2 = [[-12, 11, -30], [0, 41, -120]];
+    const P2 = DS[H2].p, mid = Hp.clone().lerp(P2, .5); const TWO = [[mid.x + 1.2, mid.y + .9, mid.z + 6.5], mid.toArray()];
+    const TIM = [[FC.x + 14, FC.y - 12, FC.z + 52], [FC.x, FC.y + 1, FC.z]], TIM2 = [[FC.x + 8, FC.y - 11, FC.z + 56], [FC.x, FC.y + 1, FC.z]];
+    const Fp = DS[F].p; const FA = [[Fp.x + 1.7, Fp.y + .8, Fp.z + 3.4], Fp.toArray()];
+    const CRW = [[MO.x + .38, MO.y + .42, MO.z + 1.12], [MO.x, MO.y - .05, MO.z]], CRW2 = [[MO.x + .3, MO.y + .36, MO.z + .98], [MO.x, MO.y - .05, MO.z]];
+    const kf = [k(CUT, DES), k(B[7], DES2), k(A[8] + .35, PAT), k(B[10] + .2, PAT2), k(A[11] + .3, UPL), k(B[12], UPL2), k(A[13] + .25, TOF), k(B[13] + .2, TOF2),
+      k(A[14] + .3, GP), k(B[14], GP), k(A[15] + .35, RK), k(B[16], RK2), k(A[17] + .3, CM), k(B[17], CM), k(A[18] + .35, CRZ), k(B[18] + .2, CRZ2),
+      k(A[19] + .3, TWO), k(B[19], TWO), k(A[20] + .3, TIM), k(B[21], TIM2), k(A[22] + .2, FA), k(B[23] + .2, FA), k(A[24] + .3, CRW), k(B[24], CRW2),
+      k(A[25] + .45, EYE1), k(B[26] + .3, EYE0), k(END, EYE0)];
+    [cp, ct] = camPath(t, kf);
+    fov = 50;
+  }
+  if (Q.includes('up')) { ct.y += 12; }
+  if (Q.includes('low')) { cp.set(0, 20, -60); ct.set(0, 38, -120); }
+  if (Q.includes('dbg')) { let y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, n = 0; for (const d of DS) if (d.on > .1) { n++; y0 = Math.min(y0, d.p.y); y1 = Math.max(y1, d.p.y); z0 = Math.min(z0, d.p.z); z1 = Math.max(z1, d.p.z); } console.warn('DS', n, y0.toFixed(1), y1.toFixed(1), z0.toFixed(1), z1.toFixed(1)); }
+  if (Q.includes('dbg')) console.warn('CAM', t.toFixed(2), cp.toArray().map(v => v.toFixed(1)).join(','), ct.toArray().map(v => v.toFixed(1)).join(','));
+  // LED dots (fixed px) only for far drones; near ones show their real LED sphere under the body (a dot over a near body left a 1-px sliver = QA stripes)
+  for (let i = 0; i < N; i++) { const s = DS[i], far0 = s.p.distanceToSquared(cp) > 625;   // far drones: the fixed-px dot only (a tiny LED sphere under a far body = 1-px sliver)
+    M4.compose(tmp.copy(s.p).add(V(0, -.075, 0)), QI, s.on > .02 && i !== H && !far0 ? S1 : S0); leds.setMatrixAt(i, M4); tmpC.copy(s.c).multiplyScalar(Math.min(1, s.on * 1.15)); leds.setColorAt(i, tmpC); }
+  leds.instanceMatrix.needsUpdate = true; leds.instanceColor.needsUpdate = true;
+  for (let i = 0; i < N; i++) { const p = DS[i].p, far = p.distanceToSquared(cp) > 625; tmp.copy(cp).sub(p).normalize().multiplyScalar(.6).add(p);   // dot pulled 0.6 m toward the lens: drawn in front of its own body, still hidden by real occluders
+    P[i * 3] = tmp.x; P[i * 3 + 1] = DS[i].on < .03 || i === H || !far ? -5000 : tmp.y - .075; P[i * 3 + 2] = tmp.z; }
+  ptsGeo.attributes.position.needsUpdate = true;
+  // ================= CARDS =================
+  const cpA = cp.toArray(), ctA = ct.toArray(); const place = (d, r, u) => vp(cp, ct, d, r, u);
+  K1.set(t, {show: win(t, A[4] + .3, B[5] + .5, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  PATHK.k = sm(A[9] - .1, B[9] + .2, t); PATHK.safe = sm(A[10], A[10] + .4, t);
+  K2.set(t, {show: win(t, A[8] + .5, B[10] + .3, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  UPK.k = sm(UP0, UP1, t);
+  K3.set(t, {show: win(t, A[11] + .3, B[12] + .2, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  K4.set(t, {show: win(t, A[14] + .1, B[14] + .3, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  K5.set(t, {show: win(t, A[15] + .2, B[16] + .2, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  K6.set(t, {show: win(t, A[17] + .1, B[17] + .3, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  K7.set(t, {show: win(t, A[19] + .2, B[19] + .2, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  CLK.t0 = A[20];
+  K8.set(t, {show: win(t, A[20] + .2, B[21] + .2, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  K9.set(t, {show: win(t, A[22] + .4, B[23] + .3, .3), pos: place(1.3, .17, .3), face: cp.clone(), target: null});
+  LS.mesh.visible = t < A[8] - .1; MS.mesh.visible = t > A[23] && t < B[24] + 1.2; LS.update(t); MS.update(t);
+  PL.update(t, ct);
+  st.renderer.toneMappingExposure *= (1 - .25 * shift);
+  return {cp, ct, fov, noFlash: Math.abs(t - CUT) > .4, overlay: t2 => {
+    const c = st.ctx, PJ = v => st.proj(v);
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(560, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    // meters apart (3.7–6.1): a ruler between two neighbouring drones of the sphere
+    { const al = win(t2, A[3] + .3, B[3] + .3, .3); if (al > .01) { let j = 0, b2 = 1e9; for (let i = 0; i < N; i++) if (i !== H) { const d = DS[i].p.distanceTo(Hp); if (d < b2) { b2 = d; j = i; } }
+      const [x1, y1, z1] = PJ(Hp), [x2, y2, z2] = PJ(DS[j].p); if (z1 < 1 && z2 < 1) { c.save(); c.globalAlpha = al; c.strokeStyle = '#8ea6ff'; c.lineWidth = 5; c.setLineDash([14, 10]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+        for (const [x, y] of [[x1, y1], [x2, y2]]) { c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, 9, 0, 7); c.fill(); } c.restore();
+        st.callout(Math.min(830, Math.max(260, (x1 + x2) / 2 + 40)), Math.max(600, Math.min(1120, (y1 + y2) / 2 - 150)), 'כמה מטרים', (x1 + x2) / 2, (y1 + y2) / 2, al, 46); } } }
+    // upload: dots fly from the laptop to the grid (20–23)
+    { const al = win(t2, UP0, UP1 + .2, .3); if (al > .01) { const L = W3(LT1.lid); for (let n = 0; n < 26; n++) { const i = (n * 97 + Math.floor(t2 * 3) * 31) % N; const u = ((t2 * 1.4 + n / 26) % 1); const p = L.clone().lerp(SG[i].p, u); p.y += Math.sin(u * Math.PI) * 2.2; const [x, y, z] = PJ(p); if (z < 1) { c.globalAlpha = al * (1 - u * .4); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); } } c.globalAlpha = 1; } }
+    { const al = win(t2, A[8] - .3, B[10] + .5, .5); if (al > .01) { c.save(); c.globalAlpha = al * .7; c.strokeStyle = '#8ea6ff'; c.lineWidth = 3.5; c.setLineDash([16, 12]); c.lineDashOffset = -t2 * 40;
+      for (const P3 of PATHPTS) { c.beginPath(); let on = false; for (const q of P3) { const [x, y, z] = PJ(q); if (z >= 1) { on = false; continue; } on ? c.lineTo(x, y) : c.moveTo(x, y); on = true; } c.stroke(); }
+      c.setLineDash([]); c.restore(); } }
+    { const al = win(t2, A[15] - .2, B[16] + .4, .3); const [x, y, z] = PJ(RTK_TOP); if (al > .01 && z < 1) { c.save(); c.strokeStyle = '#8ea6ff'; c.lineWidth = 5;
+      for (let i = 0; i < 4; i++) { const ph = ((t2 - A[15]) * .55 + i / 4 + 4) % 1; c.globalAlpha = al * (1 - ph) * .9; c.beginPath(); c.ellipse(x, y, 30 + ph * 520, 12 + ph * 260, 0, Math.PI, Math.PI * 2); c.stroke(); } c.restore(); } }
+    tag(RTK_TOP, 'תחנת קרקע', A[15] + .1, B[16] + .2, -150, 160);
+    // correction: dots from the base up to the drones (28–30.5)
+    { const al = win(t2, A[16] - .2, B[16] + .3, .3); if (al > .01) { for (let n = 0; n < 18; n++) { const i = (n * 53) % N; const u = ((t2 * .9 + n / 18) % 1); const p = RTK_TOP.clone().lerp(DS[i].p, u); const [x, y, z] = PJ(p); if (z < 1) { c.globalAlpha = al * (1 - u * .5); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); } } c.globalAlpha = 1; } }
+    tag(Hp.clone().add(V(0, -.1, 0)), 'הרחפן', A[4] + .4, A[5] + .6, -170, 190);
+    // two neighbours, no link (35.5–37.6)
+    { const al = win(t2, A[19] + .1, B[19] + .2, .3); if (al > .01) { const [x1, y1, z1] = PJ(Hp), [x2, y2, z2] = PJ(DS[H2].p); if (z1 < 1 && z2 < 1) { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; c.save(); c.globalAlpha = al * .7; c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.setLineDash([10, 10]); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = al; c.strokeStyle = '#ffa53a'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(mx - 26, my - 26); c.lineTo(mx + 26, my + 26); c.moveTo(mx + 26, my - 26); c.lineTo(mx - 26, my + 26); c.stroke(); c.restore(); } } }
+    tag(DS[F].p, 'תקלה', F0 + .1, F2 + .5, -170, -170);
+  }};
+});
+if (Q.includes('dbg')) { scene.updateMatrixWorld(true); window.DBGP(); }
+st.ready();
+</script></body></html>
