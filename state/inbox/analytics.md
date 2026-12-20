@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-21 [from boss] Ziv's IG screenshots (20.12, 30 days): followers **248** (+234 follows / −6 unfollows → fit check: almost no unfollows after ep041). Audience: Israel 90.8%, men 64.6%, ages 25–34 36.4%, 35–44 15.2%, 45–54 14.7%, 55–64 13.1%, 65+ 5.1%. Active times (shown in GMT-3): the 12:00 and 15:00 GMT-3 buckets peak, i.e. ~17:00–23:00 Israel; best: Sunday 15–18, Saturday 12–18 GMT-3 (=20–23 / 17–23 Israel). Reels: ep047 pills 8.7K / 124 sends · ep048 blooddraw 6.8K / 79 comments / 97 sends · ep049 poolcam 4K @7h / 34 sends · ep044 1.7K · ep045 415 · ep046 371. Carousels: 26 / 37 / 53 views. 30-day views 177.5K. Use for the 2.1 niche check.
 
 ## Handled
 - 2026-12-02 [from boss] Ziv approved a carousel test: 3 a week (Sun/Tue/Thu) from 3.12 to 17.12 instead of daily. In your first review after 17.12, compare follows/views per day with the daily period and tell Ziv whether to keep 3/week. → 15.12: replaced by the 3 columns (Ziv 13.12); compare columns early Jan.
