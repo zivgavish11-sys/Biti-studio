@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-20 run 30 — ep051-insulin kit check (pro-v3 REAL look, proLook studio cool, night: moon window + star night-light + hallway strip, still readable):
+// t 1 = kid's room at 3 AM, kid asleep, sensor on the upper arm, pump on the duvet + trend card 'drop' · t 2 = skin cutaway ×5: filament in the fluid, sugar dots thin out (low)
+// t 3 = pump x-ray ×4: gear turns, plunger steps, drops down the tube; screen 'עוצרת'/'מוסיפה קצת' · t 4 = loop card 'חיישן → מחשב → מנוע · לבלב מלאכותי'
+// Render: python3 tools/render.py frames engine/props/showcase-ep051 1.5,2.5,3.5,4.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {sleepKid, signal, xrayPump, dose, drops, sugarLevel, drawTrend, drawPump, drawLoop} from '/engine/props/fx-ep051.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/kidRoom51'); room.updateMatrixWorld(true);
+const kid = await M('people/mannequin-child'); dressPerson(kid, 'boy'); setExpression(kid, 'calm');
+const armP = sleepKid(kid, room);
+const cgm = await M('robots/cgm51'); cgm.position.copy(armP).add(V(0, .055, 0)); cgm.scale.setScalar(1.6);
+const pump = await M('robots/pump51'); const kp = S(room, 'kidSpot'); pump.position.set(kp.x + .35, kp.y + .19, kp.z + .25); pump.rotation.x = -Math.PI / 2; pump.scale.setScalar(1.6);
+const skin = await M('robots/skinCut51'); skin.position.set(3.5, 1, 3); skin.scale.setScalar(5); const cg2 = await M('robots/cgm51'); cg2.position.copy(skin.position); cg2.scale.setScalar(5);
+const pump2 = await M('robots/pump51'); pump2.position.set(3.5, 1.2, 4.2); pump2.scale.setScalar(4);
+scene.updateMatrixWorld(true);
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const TR = {u: 0, mode: 'drop'}, tr = cardOn(.32, .2, (c, t, W, H) => drawTrend(c, t, W, H, TR));
+const LP = {k: 0}, lp = cardOn(.42, .17, (c, t, W, H) => drawLoop(c, t, W, H, LP));
+const PS = {state: 'stop'}, ps = st.screen(pump2.getObjectByName('screen'), (c, t, W, H) => drawPump(c, t, W, H, PS), {light: .4});
+st.screen(pump.getObjectByName('screen'), (c, t, W, H) => drawPump(c, t, W, H, {state: 'down'}), {light: .4});
+const sg = signal(scene), dr = drops(scene, pump2);
+const moon = new THREE.SpotLight(0xbcd0ff, 6, 8, .7, .8, 1.2); moon.position.copy(S(room, 'moonSpot')); moon.target.position.copy(kp); moon.castShadow = true; moon.shadow.normalBias = .05; scene.add(moon, moon.target);
+const nl = new THREE.PointLight(0xffd59a, 1.2, 2.5, 1.6); nl.position.copy(S(room, 'nightSpot')); scene.add(nl);
+const hl = new THREE.PointLight(0xffd8a8, 2, 4, 1.5); hl.position.copy(S(room, 'hallSpot')); scene.add(hl);
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [], people: [], focus: V(-.9, .6, -1.2), exposure: .5});
+st.frame(t => {
+  const sh = Math.min(4, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  TR.u = sh === 1 ? f * 1.3 : 0; tr.update(t); tr.mesh.visible = sh === 1; tr.mesh.position.copy(kp).add(V(.15, .55, .55)); tr.mesh.lookAt(kp.clone().add(V(1.2, 1.4, 2.6)));
+  sg.set(S(cgm, 'antenna'), S(pump, 'screen'), sh === 1 ? 1 : 0, t, 1);
+  sugarLevel(skin, sh === 2 ? 1 - f : 1);
+  xrayPump(pump2, sh === 3 ? 1 : 0); dose(pump2, sh === 3 ? (f * 3) % 1 : 0, t, sh === 3); dr.set(sh === 3 ? 1 : 0, t); PS.state = f < .5 ? 'stop' : 'up'; ps.update(t);
+  LP.k = sh === 4 ? f * 1.4 : 0; lp.update(t); lp.mesh.visible = sh === 4; lp.mesh.position.copy(kp).add(V(.3, .6, .4)); lp.mesh.lookAt(kp.clone().add(V(1.4, 1.4, 2.4)));
+  const v = [null, [[kp.x + 1.4, 1.5, kp.z + 2.3], [kp.x + .1, .7, kp.z + .1]], [[3.5 + .05, 1.0, 3.32], [3.5, .97, 3.0]], [[3.5 + .1, 1.35, 4.75], [3.55, 1.17, 4.25]], [[kp.x + 1.4, 1.5, kp.z + 2.3], [kp.x + .2, .8, kp.z + .2]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: 45};
+});
+st.ready();
+</script></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-20 run 30 — ep052-exobelt kit check (pro-v3 REAL look, proLook outdoor, late-afternoon sun from the side):
+// t 1 = hill trail 3/4 from below, hiker climbing with the belt · t 2 = hip close-up: left hub ring deep blue + curved arrow 'עוזר להרים' card · t 3 = belt x-ray: IMU chip + board + battery, 'עלייה · ירידה · מדרגות'
+// t 4 = on the stone steps, high knee + 'לא במעבדה' card. Render: python3 tools/render.py frames engine/props/showcase-ep052 1.5,2.5,3.5,4.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {groundY, fitBelt, walkPose, assist, arc, xrayBelt, drawGait, drawTerrain, drawOrder} from '/engine/props/fx-ep052.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const trail = await M('outdoor/hillTrail52');
+const man = await M('people/mannequin-walk'); const ph = man.getObjectByName('phone'); if (ph) ph.visible = false; dressPerson(man, 'mom'); setExpression(man, 'smile');
+const belt = await M('robots/hipBelt52'); fitBelt(man, belt);
+man.rotation.y = Math.PI;   // walks toward −z (uphill)
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const GA = {phase: 0}, ga = cardOn(.3, .125, (c, t, W, H) => drawGait(c, t, W, H, GA));
+const TE = {sel: 0}, te = cardOn(.3, .125, (c, t, W, H) => drawTerrain(c, t, W, H, TE));
+const OR = {k: 0}, orr = cardOn(.4, .18, (c, t, W, H) => drawOrder(c, t, W, H, OR));
+const ar = arc(scene);
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(0, 1.2, 0), sun: [.7, .45, .35], exposure: .55});
+st.frame(t => {
+  const sh = Math.min(4, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  const z = sh === 4 ? -6.4 - f * .5 : 1.5 - t * .5, stairs = sh === 4; man.position.set(0, groundY(z) + (stairs ? .08 : 0), z);
+  const w = walkPose(man, t * .9, {slope: stairs ? 0 : .19, stairs}); assist(belt, {L: w.swingL, R: w.swingR});
+  xrayBelt(belt, sh === 3 ? 1 : 0); scene.updateMatrixWorld(true);
+  const Hp = S(belt, 'hubSpotL'), Im = S(belt, 'imuSpot'), Cm = man.position.clone().add(V(0, 1.0, 0));
+  ar.set(belt, 'L', 1, sh === 2 ? w.swingL : 0);
+  GA.phase = t * .9; ga.update(t); ga.mesh.visible = sh === 2; ga.mesh.position.copy(Hp).add(V(.35, .25, .1)); ga.mesh.lookAt(Hp.clone().add(V(1.4, .6, .6)));
+  TE.sel = 0; te.update(t); te.mesh.visible = sh === 3; te.mesh.position.copy(Im).add(V(.3, .3, -.2)); te.mesh.lookAt(Im.clone().add(V(.8, .6, -1.6)));
+  OR.k = sh === 4 ? f * 1.5 : 0; orr.update(t); orr.mesh.visible = sh === 4; orr.mesh.position.copy(Cm).add(V(.6, .6, .3)); orr.mesh.lookAt(Cm.clone().add(V(2.6, 1.2, 2.2)));
+  const v = [null, [[3.2, Cm.y + .5, Cm.z + 4.2], [0, Cm.y - .1, Cm.z - 1]], [[Hp.x + 1.0, Hp.y + .25, Hp.z + .5], [Hp.x, Hp.y - .05, Hp.z]], [[Im.x + .5, Im.y + .3, Im.z - .9], [Im.x, Im.y, Im.z]], [[2.6, Cm.y + .4, Cm.z + 2.4], [0, Cm.y - .2, Cm.z - .5]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 || sh === 4 ? 50 : 40};
+});
+st.ready();
+</script></body></html>

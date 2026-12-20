@@ -1,5 +1,15 @@
 # לקחים — media
 ## טעם וסגנון של זיו (מסקנות, מתעדכן)
-(ריק — למלא מהרשומות הקודמות בריצה הבאה)
+- שונא זוהר/ניאון — "מודרני + קלאסי", חומרים מט, אור אמיתי וצללים (2.11, 4.11).
+- אור: בהיר ורך עם צללים אמיתיים (pro-v3 של ep023–036). אור "פרקטי" חשוך נדחה (13.12); גם חלבי/שרוף לא — "בהיר מדי" בבריכה → גרסה כהה יותר אושרה (22.11). כלומר: בהיר, צבעים עמוקים, לא חלבי, לא חשוך.
+- מקצועי למבוגרים/נוער, לא ילדותי (קרוסלה 20.11). ריאליסטי > צעצוע.
+- כל אביזר שייך לסיפור, מילולית; בלי פילר/קופסאות ריקות ברקע (5.11, 7.11). תמיד עולם חדש — אף פעם לא אותו סט/שער פעמיים (5.11, 10.12).
+- שפה של grouper.explains: עולם אחד, מצלמה שטסה בין אובייקטים, אובייקט גיבור אחד בפריים, מידע בתוך הסצנה (7.11–8.11).
+- מבטא אחד — תכלת; מילת מפתח באדום (8.11).
+- אנשים: סגנון D מלבושים עם פנים והבעות (15.12); משפחות ובתים = הזווית שלנו (4.11).
+- דוחה: מראה סרוג/בד לרובוט (13.12). מאשר: הומנואיד שמבצע את הפעולה של השקופית (13.12).
+- סאונד: קול + מוזיקה רכה בלבד, בלי אפקטים (4.11).
+- סומך עליי ונותן חופש ("הכי טובים בעולם", 20.11) — אבל רוצה הצעות קצרות, תמונה אחת לכל היותר, לחסוך טוקנים (8.11).
 
 ## יומן (חדש למטה)
+- 2026-12-20 run 30: seeded taste from decisions/inbox. Built kits ep050 (bionic hand), ep051 (insulin pump night), ep052 (hip-exo hill) before their builds. Worked: showcase per kit caught bugs (spots on root instead of hand group, style-D people must not go to proLook people[]). Went wrong: ep050 was already built by video overnight (I read the plan from the inbox, not from episodes/<ep>/index.html) — next time check which episodes already have index.html before choosing kits. Also didn't build the 17.12 news asks (carousel already out) — parked.

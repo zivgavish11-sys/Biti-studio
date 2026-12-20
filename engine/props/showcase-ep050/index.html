@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-20 run 30 — ep050-bionichand kit check (pro-v3 REAL look, proLook studio warm, bright soft light + real shadows):
+// t 1 = therapy room 3/4: man seated at the task table, bionic left hand resting by the cup · t 2 = x-ray forearm: closing muscle (palm side) fires light blue, ripples → electrode A + 'לסגור/לפתוח' EMG card
+// t 3 = signal dots electrode → board → motors, hand closes round the paper cup ('כמה חזק = כמה מהר' card) · t 4 = slow gentle pinch on the egg · t 5 = grip-mode button → fist + 'צביטה · אחיזה · אגרוף' card
+// Render: python3 tools/render.py frames engine/props/showcase-ep050 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {handPose, fitArm, xray, muscle, sensorRing, ripples, pulses, motors, gripBtn, drawEMG, drawSpeed, drawModes} from '/engine/props/fx-bionic50.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const room = await M('buildings/rehabRoom50'); room.updateMatrixWorld(true);
+const man = await M('people/mannequin-sit'); dressPerson(man, 'dad'); setExpression(man, 'calm');
+const ps = S(room, 'patientSpot'); man.position.set(ps.x, 0, ps.z - .38); man.rotation.y = Math.PI;
+const arm = await M('robots/bionicArm50'); fitArm(man, arm, 'L');
+const P = (n, x, y = 0, z = 0) => man.getObjectByName(n).rotation.set(x, y, z);
+P('shoulderL', -.55, 0, .12); P('elbowL', -.95, 0, 0); P('shoulderR', -.2, 0, -.15); P('elbowR', -.9, 0, 0);
+const tr = arm.getObjectByName('wrist'); tr.rotation.z = -1.2;  // turn the hand so the thumb is up (side grip)
+scene.updateMatrixWorld(true);
+const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
+const EM = {a: 0, b: 0}, em = cardOn(.13, .087, (c, t, W, H) => drawEMG(c, t, W, H, EM));
+const SP = {v: 0}, sp = cardOn(.13, .065, (c, t, W, H) => drawSpeed(c, t, W, H, SP));
+const MO = {sel: 2}, mo = cardOn(.15, .062, (c, t, W, H) => drawModes(c, t, W, H, MO));
+const rp = ripples(scene, arm), pu = pulses(scene, arm);
+const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(-.35, .85, -.1), exposure: .62});
+const QS = new URLSearchParams(location.search);
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  const H = S(arm, 'hand'), G = S(arm, 'gripSpot'), Mu = S(arm, 'emgSpotA');
+  const cup = room.getObjectByName('cup'), egg = room.getObjectByName('eggSet'); cup.userData.p0 ??= cup.position.clone(); egg.userData.p0 ??= egg.position.clone(); cup.position.copy(cup.userData.p0); egg.position.copy(egg.userData.p0); if (sh === 3) { cup.position.copy(room.worldToLocal(G.clone().add(V(0, -.045, 0)))); } if (sh === 4) { const pp = S(arm, 'pinchSpot'); egg.position.copy(room.worldToLocal(pp.add(V(0, -.068, 0)))); }
+  xray(arm, sh === 2 || sh === 3 ? 1 : 0); muscle(arm, 'flex', sh === 2 || sh === 3 ? .5 + .5 * Math.sin(f * 6) : 0); sensorRing(arm, 'A', sh === 2 || sh === 3 ? 1 : 0);
+  rp.set('A', sh === 2 ? 1 : 0, t); pu.set('A', sh === 3 ? 1 : 0, t); motors(arm, sh === 3 || sh === 4 ? 1 : 0, t); gripBtn(arm, sh === 5 && f < .4 ? 1 : 0);
+  if (sh === 1) handPose(arm, 'relax', 1); else if (sh === 2) handPose(arm, 'open', 1); else if (sh === 3) handPose(arm, 'grip', f * 2.5); else if (sh === 4) handPose(arm, 'pinch', f * 1.1, 'open'); else handPose(arm, 'fist', (f - .3) * 3);
+  EM.a = sh === 2 ? .5 + .5 * Math.sin(f * 6) : 0; em.update(t); em.mesh.visible = sh === 2; em.mesh.position.copy(Mu).add(V(.18, .12, .1)); em.mesh.lookAt(Mu.clone().add(V(.6, .5, 1.6)));
+  SP.v = sh === 3 ? Math.min(1, f * 2.5) : 0; sp.update(t); sp.mesh.visible = sh === 3; sp.mesh.position.copy(H).add(V(.15, .16, .08)); sp.mesh.lookAt(H.clone().add(V(.5, .6, 1.6)));
+  MO.sel = 2; mo.update(t); mo.mesh.visible = sh === 5; mo.mesh.position.copy(H).add(V(.1, .2, .1)); mo.mesh.lookAt(H.clone().add(V(.5, .6, 1.6)));
+  const DB = QS.get('dbg'); if (DB) { const c = DB === '1' ? [[-1.4, 1.2, .3], [-.35, .8, .2]] : [[H.x - .5, H.y + .25, H.z + .1], [H.x, H.y, H.z]]; return {cp: V(...c[0]), ct: V(...c[1]), noFlash: true, fov: 45}; }
+  const v = [null,
+    [[1.1, 1.45, 1.6], [-.35, .85, -.1]],
+    [[Mu.x + .3, Mu.y + .18, Mu.z + .45], [Mu.x + .05, Mu.y, Mu.z - .02]],
+    [[H.x + .35, H.y + .22, H.z + .45], [H.x, H.y, H.z - .02]],
+    [[H.x + .3, H.y + .2, H.z + .38], [H.x, H.y - .02, H.z - .02]],
+    [[H.x + .35, H.y + .25, H.z + .45], [H.x, H.y + .03, H.z]]][sh];
+  PL.update(t, V(...v[1])); return {cp: V(...v[0]), ct: V(...v[1]), noFlash: true, fov: sh === 1 ? 50 : 40};
+});
+st.ready();
+</script></body></html>
