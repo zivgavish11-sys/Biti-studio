@@ -23,7 +23,7 @@ const tr = arm.getObjectByName('wrist'); tr.rotation.z = -1.2;  // turn the hand
 scene.updateMatrixWorld(true);
 const cardOn = (w, h, fn) => { const s = st.screen([w, h], fn); s.mesh.material.depthTest = false; s.mesh.renderOrder = 10; scene.add(s.mesh); return s; };
 const EM = {a: 0, b: 0}, em = cardOn(.13, .087, (c, t, W, H) => drawEMG(c, t, W, H, EM));
-const SP = {v: 0}, sp = cardOn(.13, .065, (c, t, W, H) => drawSpeed(c, t, W, H, SP));
+const BIG = new URLSearchParams(location.search).get('big') ? 2.6 : 1; const SP = {v: 0}, sp = cardOn(.13 * BIG, .065 * BIG, (c, t, W, H) => drawSpeed(c, t, W, H, SP));
 const MO = {sel: 2}, mo = cardOn(.15, .062, (c, t, W, H) => drawModes(c, t, W, H, MO));
 const rp = ripples(scene, arm), pu = pulses(scene, arm);
 const PL = await proLook(st, {mode: 'studio', preset: 'warm', robots: [], people: [], focus: V(-.35, .85, -.1), exposure: .62});

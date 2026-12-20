@@ -13,3 +13,4 @@
 
 ## יומן (חדש למטה)
 - 2026-12-20 run 30: seeded taste from decisions/inbox. Built kits ep050 (bionic hand), ep051 (insulin pump night), ep052 (hip-exo hill) before their builds. Worked: showcase per kit caught bugs (spots on root instead of hand group, style-D people must not go to proLook people[]). Went wrong: ep050 was already built by video overnight (I read the plan from the inbox, not from episodes/<ep>/index.html) — next time check which episodes already have index.html before choosing kits. Also didn't build the 17.12 news asks (carousel already out) — parked.
+- 2026-12-21: proposals run 30 → (1) night light tint: "בינתיים לא"; (2) skin cutaway + (3) card ≤ 1/3 frame: asked for examples ("לא מבין מה הכוונה") → my proposal text was too abstract; always attach a before/after for any visual proposal, side by side, labelled.
