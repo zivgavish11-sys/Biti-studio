@@ -773,6 +773,27 @@
     "keyword": "יד"
    },
    "posted": "scheduled Buffer 2026-12-22 18:00 Israel IG 6b277f06544619e160eda103 / FB 6b277f07ba690c34a129740c / TikTok 6b277f08ba690c34a12974d3 (nightly build 20.12, Ziv pre-approved 16.12). 56.3 s, occ + QA PASS. Fresh world: Jerusalem prosthetics workshop (stone view, workbench + 3D printer, hand prototypes, parallel bars); veteran style D with a generic myoelectric arm (engine/props/fx-ep050.js), x-ray muscles/sensors/board/motors, egg grip. Buffer asset 6b277eeb7d05501a253c0011. Caption factcheck 20.12 (2 soft fixes applied). DM: episodes/ep050-bionichand/dm.md. Media: media-ep050-bionichand."
+  },
+  {
+   "n": 58,
+   "slug": "ep058-droneshow",
+   "title": "איך מאות רחפנים במופע לא מתנגשים?",
+   "date": "2026-12-23",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "frame0": "eye",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "מופע"
+   },
+   "posted": "scheduled Buffer 2026-12-23 18:00 Israel IG 6b2853220a2e7b2b429efc46 / FB 6b2853220a2e7b2b429efc99 / TikTok 6b2853231ade8fa540c946ce (nightly build 20.12, Ziv pre-approved 16.12). 54.9 s, occ + QA PASS. Fresh world: seaside promenade at night (crowd filming, palms, street lamps), beach launch grid 25x20, crew tent + monitor, RTK base station, city across the bay. 500 instanced drones + LED dots; formations 500 -> sphere -> heart -> sailboat; failing drone lands by itself. Buffer asset 6b285296543423896f214e80. Caption factcheck 20.12 (1 fix + 1 optional applied). DM: episodes/ep058-droneshow/dm.md. Media: media-ep058-droneshow."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
