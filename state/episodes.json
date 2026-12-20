@@ -753,6 +753,26 @@
     "keyword": "אדם"
    },
    "posted": "scheduled Buffer 2026-12-21 18:00 Israel IG 6b2627e04d1fecd24a8fab6c / FB 6b2627e0a35e6e409da6587e / TikTok 6b2627e0d0c4ec9f2a40f7ce (nightly build 19.12, Ziv pre-approved 16.12). 51.1 s, occ + QA PASS. Fresh world: two-storey Israeli house at dusk (oak stair, front door, kitchen with high shelves, island). Buffer asset 6b2627cb71214e902cea12d5. Caption factcheck OK 19.12. DM: episodes/ep056-humanshape/dm.md."
+  },
+  {
+   "n": 50,
+   "slug": "ep050-bionichand",
+   "title": "איך יד רובוטית יודעת מתי לסגור אגרוף?",
+   "date": "2026-12-22",
+   "format": "long",
+   "look": "pro-v3",
+   "camera": "v2",
+   "light": "pro",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": null,
+    "biti": [],
+    "send": false,
+    "tag": true,
+    "keyword": "יד"
+   },
+   "posted": "scheduled Buffer 2026-12-22 18:00 Israel IG 6b277f06544619e160eda103 / FB 6b277f07ba690c34a129740c / TikTok 6b277f08ba690c34a12974d3 (nightly build 20.12, Ziv pre-approved 16.12). 56.3 s, occ + QA PASS. Fresh world: Jerusalem prosthetics workshop (stone view, workbench + 3D printer, hand prototypes, parallel bars); veteran style D with a generic myoelectric arm (engine/props/fx-ep050.js), x-ray muscles/sensors/board/motors, egg grip. Buffer asset 6b277eeb7d05501a253c0011. Caption factcheck 20.12 (2 soft fixes applied). DM: episodes/ep050-bionichand/dm.md. Media: media-ep050-bionichand."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."

@@ -239,7 +239,7 @@ st.frame(t => {
   NS.a = sm(A[33], A[33] + .3, t); NS.b = sm(A[34], A[34] + .3, t);
   NCARD.set(t, {show: win(t, A[33] + .1, B[35] + .2, .3), pos: vp(...NOS, 1.45, -.1, .2), face: V(...NOS[0]), target: null});
   PL.update(t, mid);
-  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(1.0, 2.4, t))) * (1 - .22 * shift);   // QA glare @0–1 s + re-hook dip
+  st.renderer.toneMappingExposure *= (1 - .58 * (1 - sm(1.0, 2.4, t))) * (1 - .22 * shift);   // QA glare @0–1 s + re-hook dip
   return {cp, ct, fov: 42, noFlash: true, overlay: t2 => {
     ECARD.leader(t2);
     const PJ = v => st.proj(v);
