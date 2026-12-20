@@ -26,6 +26,7 @@ Answer requests in `state/inbox/media.md` from the reels/carousel agents (missin
 - 2026-11-22 (Ziv, on the ep023 pool kit): "too bright" → darker version approved ("ככה אני מאוד אוהב"). Standing: tune the light per video to what's in it — no milky frames, real shadows, deep colours; always check brightness in the frames before showing Ziv.
 - 2026-11-20 (Ziv approved 1+2): reels test the realistic **pro-v3** look from ep022 (4 videos, ep019–021 stay hero-v2). Engine: engine/lib/look-pro.js (proLook, realWorld colour map REAL — add every new kit colour there).
 - 2026-12-13 (Ziv): approved — carousel humanoids always act out the slide (pose presets in engine/props/poses-soft.js; add new presets on request). Rejected — knit/fabric look for pro/humanoidSoft; don't propose again.
+- 2026-12-21 (Ziv): every visual proposal comes with a before/after image — side by side, labelled in Hebrew ("היום" / "ההצעה"); words alone confused him. Up to one image per proposal (still save tokens).
 
 ## Visual rules (learned the hard way — follow them)
 - Style: **classic** — dark navy 3D, matte materials, real key/rim light + soft shadows, no bloom, no glowing edges/rings/text. Accent colors cyan #2ee6ff, pink #ff5fd2, orange #ffa53a, purple #6b5cff used as solid colors (pills, chip side stripes, rings). Same for every episode = brand. **Ziv 2026-11-07: from ep012 on, lead with the brand cyan instead of pink** (chips, tags, rings, trails, caption active word; orange as the second accent). ep007–ep011 stay as built.
