@@ -1,0 +1,198 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP051-insulin — closed-loop insulin pump ("artificial pancreas"). pro-v3 studio light (cool night → warm dawn).
+// FRESH world: a school-age kid's bedroom at 3 AM (media kit-ep051: kidRoom51, light-blue duvet, star night-light, moonlit window, desk, bookshelf),
+// kid (style D 'boy') asleep, round glucose sensor on the upper arm, pager pump on the duvet with tubing to an infusion set.
+// Ziv 16.12: SCREEN "לילד שלכם יש סוכרת?". Keyword CTA 'לבלב' (DM = Maariv article, dm.md). No Biti on screen. Built AS RECORDED (Ziv 20.12).
+// Phrases: 0-1 hook (sugar trend dropping, red) | 2-4 3 AM, everyone asleep, sugar starts to drop | 5-6 'פעם': parent had to get up (flashback, dissolves)
+//          7-8 today: pumps that fix it alone | 9-13 sensor + thin wire under the skin (skin cutaway ×5, sugar dots) → every ~5 min → number to the pump
+//          14-17 small computer, trend, predicts | 18-22 down → less / stop · up → a bit more (pump x-ray: gear, plunger, drops)
+//          23-25 all night, small fixes (time-lapse 03:00 → dawn) | 26 the crazy part | 27-30 sensor · computer · motor = a robot's loop
+//          31-33 does the pancreas' job → artificial pancreas | 34-37 before food you still tell it (dawn, 'אוכלים?') | 38-39 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard, cardFrom} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {sleepKid, signal, xrayPump, dose, drops, sugarLevel, drawTrend, drawPump, drawLoop, drawMeal} from '/engine/props/fx-ep051.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+const st = await studio({look: 'hero', episode: 51, fog: .001, outro: 'card', outroAt: 38,
+  hook: ['לילד שלכם יש', '<span class="pill">סוכרת</span>?'], hookEnd: 3.1,
+  keys: ['סוכרת?', 'לרדת.', 'בעצמו.', 'לבד.', 'חוט', 'חמש', 'מחשב', 'מנחש', 'עוצרת.', 'קצת.', 'לקום.', 'המטורף:', 'רובוט.', 'מלאכותי.', 'הכול.', 'לבלב,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "לבלב"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.DBG = location.search.includes('dbg');
+window.__T = THREE;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const S = (o, n) => W3(o.getObjectByName(n));
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+// ---------------- WORLD: the kid's room at 3 AM ----------------
+const room = await M('buildings/kidRoom51'); room.updateMatrixWorld(true);
+const kp = S(room, 'kidSpot');
+const kid = await M('people/mannequin-child');
+const armP = sleepKid(kid, room);
+// extra life in the room: a rug lamp-less corner plant, a poster frame, slippers by the bed
+const plant = await st.prop('home/pottedPlant', {h: .9, x: -1.7, z: .6});
+const poster = box(.5, .7, .02, R(0xf0ede6, .5), .35, 1.85, -1.79);
+{ const c = document.createElement('canvas'); c.width = 256; c.height = 360; const x = c.getContext('2d'); x.fillStyle = '#1d2a4a'; x.fillRect(0, 0, 256, 360);
+  x.fillStyle = '#e8c27a'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc((i * 97) % 256, (i * 53) % 360, 1 + (i % 3), 0, 7); x.fill(); }
+  x.fillStyle = '#d9dde6'; x.beginPath(); x.moveTo(128, 70); x.lineTo(160, 200); x.lineTo(96, 200); x.fill(); x.fillStyle = '#c8573f'; x.fillRect(110, 200, 36, 40); x.fillStyle = '#8ea6ff'; x.beginPath(); x.arc(128, 150, 14, 0, 7); x.fill();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const pm = R(0xffffff, .8, 0, {map: tx}); const pp = new THREE.Mesh(new THREE.PlaneGeometry(.44, .64), pm); pp.position.set(.35, 1.85, -1.775); scene.add(pp); }
+for (const dx of [0, .13]) { const s = box(.09, .04, .22, R(0x6f86d6, .9), -.5 + dx, .02, -.45); s.rotation.y = .2 + dx; }
+// digital clock on the nightstand (time-lapse 03:00 → 06:50)
+const ns = S(room, 'nightSpot');
+const clk = box(.13, .065, .05, R(0x2c2f34, .4), ns.x + .05, .45 + .033, ns.z + .09); clk.rotation.y = .55;
+let clockMin = 180;
+const clkS = st.screen([.112, .046], (c, t, Wd, H) => { c.fillStyle = '#0d1118'; c.fillRect(0, 0, Wd, H); const h = Math.floor(clockMin / 60), m = Math.floor(clockMin % 60);
+  c.fillStyle = '#8ea6ff'; c.font = `700 ${H * .62}px Rubik`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`0${h}:${String(m).padStart(2, '0')}`, Wd / 2, H * .54); }, {light: .9});
+clkS.mesh.position.set(ns.x + .05 + Math.sin(.55) * .026, .45 + .033, ns.z + .09 + Math.cos(.55) * .026); clkS.mesh.rotation.y = .55; scene.add(clkS.mesh);
+
+// ---------------- devices ----------------
+const cgm = await M('robots/cgm51'); cgm.position.copy(armP).add(V(0, .055, 0)); cgm.scale.setScalar(1.6);
+const pump = await M('robots/pump51'); pump.position.set(kp.x + .35, kp.y + .19, kp.z + .25); pump.rotation.x = -Math.PI / 2; pump.rotation.z = -.25; pump.scale.setScalar(1.6);
+// magnified skin cutaway (×5) floating beside the arm — 'small skin cutaway' rule (Ziv 21.12)
+const SK = V(armP.x + .1, armP.y + .42, armP.z + .42);
+const skin = await M('robots/skinCut51'); skin.position.copy(SK); skin.scale.setScalar(5);
+const cg2 = await M('robots/cgm51'); cg2.position.copy(SK); cg2.scale.setScalar(5);
+scene.updateMatrixWorld(true);
+// tubing: re-route so it leaves the port sideways and dips under the duvet (to the infusion set on the belly) — never across the screen
+{ const tb = pump.getObjectByName('tube'), pts = [[.048, -.017, .011], [.07, -.019, .01], [.1, -.026, .006], [.13, -.04, -.002], [.16, -.058, -.012], [.19, -.07, -.03]];
+  const cv = new THREE.CatmullRomCurve3(pts.map(q => V(...q))); tb.geometry.dispose(); tb.geometry = new THREE.TubeGeometry(cv, 40, .0012, 8, false); tb.userData.path = pts.flat();
+  const is = pump.getObjectByName('infusionSet'); if (is) is.visible = false; }
+const PS = {state: 'ok'}; const pscr = st.screen(pump.getObjectByName('screen'), (c, t, Wd, H) => drawPump(c, t, Wd, H, PS), {light: .5});
+const sg = signal(scene), dr = drops(scene, pump);
+
+// ---------------- the parent (flashback 'פעם') ----------------
+const mom = await M('people/mannequin-sit'); mom.position.set(kp.x + .2, .02, kp.z + .64); mom.rotation.y = -.35;
+
+// ---------------- cards (Card v2) ----------------
+const TR = {u: 0, mode: 'drop'};
+const TCARD = cardFrom(st, {w: .3, h: .19, title: 'הסוכר בלילה', fn: drawTrend, state: TR});
+const LP = {k: 0};
+const LCARD = cardFrom(st, {w: .36, h: .15, title: 'הלולאה של רובוט', fn: drawLoop, state: LP});
+const ML = {k: 0};
+const MCARD = cardFrom(st, {w: .32, h: .145, title: 'רק תזכרו', fn: drawMeal, state: ML});
+const FV = {k: 0};
+const fvDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let i = 0; i < 6; i++) { const cx = x + w - w * (i + .5) / 6, on = (t * 1.6) % 6 >= i; c.fillStyle = on ? '#8ea6ff' : 'rgba(142,166,255,.16)'; c.beginPath(); c.arc(cx, y + h * .3, 4.2 * p, 0, 7); c.fill(); }
+  c.fillStyle = '#ffffff'; c.font = `700 ${10 * p}px Rubik`; c.fillText('מדידה כל 5 דקות', x + w / 2, y + h * .78); };
+const FCARD = glassCard(st, {w: .3, h: .13, title: 'חיישן', draw: fvDraw});
+
+// ---------------- light ----------------
+const moon = new THREE.SpotLight(0xbcd0ff, 6, 8, .7, .8, 1.2); moon.position.copy(S(room, 'moonSpot')); moon.target.position.copy(kp); moon.castShadow = true; moon.shadow.normalBias = .05; scene.add(moon, moon.target);
+const nl = new THREE.PointLight(0xffd59a, 1.2, 2.5, 1.6); nl.position.copy(ns).add(V(0, .1, 0)); scene.add(nl);
+const hl = new THREE.PointLight(0xffd8a8, 2, 4, 1.5); hl.position.copy(S(room, 'hallSpot')); scene.add(hl);
+const dawn = new THREE.DirectionalLight(0xffd2a0, 0); dawn.position.set(-4.5, 2.8, 2.0); dawn.target.position.copy(kp); dawn.castShadow = true; dawn.shadow.mapSize.set(2048, 2048);
+Object.assign(dawn.shadow.camera, {left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 12}); dawn.shadow.bias = -.0004; scene.add(dawn, dawn.target);
+const momL = new THREE.PointLight(0xdfe8ff, 0, 1.2, 1.8); scene.add(momL);   // her phone light in the flashback
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [], people: [], focus: V(-.9, .6, -1.2), exposure: .44});
+dressPerson(kid, 'boy'); setExpression(kid, 'calm');
+dressPerson(mom, 'mom'); setExpression(mom, 'worried');
+const momMats = []; mom.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.depthWrite = false; o.castShadow = false; momMats.push(o.material); } });
+const outside = room.getObjectByName('outside'), outC0 = outside ? outside.material.color.clone() : null;
+const starL = room.getObjectByName('starLamp');
+const blinds = room.getObjectByName('blinds');
+
+// ---------------- timing ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const FL0 = A[5] - .2, FL1 = B[6] + .25;                            // flashback window
+const NIGHT0 = A[23] - .1, NIGHT1 = B[25];                           // time-lapse
+const DAWN0 = A[34] - .3;                                            // morning for 'לפני אוכל'
+
+st.frame(t => {
+  // ---------- clock + time-lapse ----------
+  const tl = sm(NIGHT0, NIGHT1, t), dw = sm(DAWN0, A[35] + .2, t) * (1 - sm(A[38] + .2, B[38], t));
+  clockMin = 180 + 2 + t * .05 + 200 * tl + 22 * sm(DAWN0, A[35], t);
+  // ---------- light ----------
+  moon.intensity = 6 * (1 - .8 * dw); moon.position.z = S(room, 'moonSpot').z + .6 * tl;
+  dawn.intensity = 4 * dw; nl.intensity = 1.2 * (1 - dw); if (starL) starL.material.emissive?.setRGB?.(0, 0, 0);
+  if (outside) { const om = outside.material; om.emissiveMap = om.map; om.emissive.set(0xffc890); om.emissiveIntensity = 1.4 * dw; om.needsUpdate = om.needsUpdate || !om.__e; om.__e = 1; }
+  if (blinds) blinds.children.forEach(s => s.rotation.z = -.6 + .45 * dw);
+  const rh = sm(A[26], A[26] + .4, t) * (1 - sm(B[26] + .2, A[27] + .4, t));   // re-hook: cooler + darker for a beat
+  // ---------- the kid ----------
+  setExpression(kid, 'calm');
+  kid.getObjectByName('head')?.rotation.set(-.15, .35 + .05 * Math.sin(t * .4), 0);
+  const chest = kid.getObjectByName('torso') || kid.getObjectByName('spine'); if (chest) chest.scale.setScalar(1 + .012 * Math.sin(t * 1.6));
+  // ---------- flashback parent ----------
+  const fl = win(t, FL0, FL1, .45); mom.visible = fl > .01; momMats.forEach(m => m.opacity = fl * .92);
+  { const g = 1 - sm(.25, .75, fl); pump.scale.setScalar(1.6 * Math.max(.001, g)); cgm.scale.setScalar(1.6 * Math.max(.001, g)); pump.visible = cgm.visible = g > .01; }
+  { const J = n => mom.getObjectByName(n); const r = (n, x, y, z) => { const o = J(n); if (o) o.rotation.set(x, y, z); };
+    const rc = sm(A[6], A[6] + 1.0, t); r('shoulderL', -.75 - .25 * rc, 0, .25); r('elbowL', -.7 + .25 * rc, 0, 0); r('head', .35, .55, 0); r('torso', .15 + .1 * rc, .35, 0); }
+  momL.intensity = 1.6 * fl; momL.position.copy(mom.position).add(V(-.2, 1.15, -.35));
+  // ---------- sensor → pump, skin, pump ----------
+  const sugar = t < A[18] ? 1 - .7 * sm(A[4], B[4], t) * (1 - sm(A[7], B[8], t)) : t < A[21] ? .35 : t < A[23] ? .75 : .6;
+  const skinOn = win(t, A[10] - .2, B[13] + .2, .4);
+  skin.visible = cg2.visible = skinOn > .01; skin.scale.setScalar(5 * (.35 + .65 * sm(0, 1, skinOn))); cg2.scale.setScalar(skin.scale.x);
+  skin.position.copy(SK).add(V(0, -.25 * (1 - skinOn), 0));
+  sugarLevel(skin, t < B[11] ? .25 + .2 * Math.sin(t * 2) * 0 : .25);
+  const sig = Math.max(win(t, A[13] - .1, B[13] + .3, .2), win(t, A[27] - .1, B[29], .2) * .9, win(t, A[23], B[25], .3) * .7);
+  sg.set(W3(cgm.getObjectByName('antenna')), S(pump, 'btn1'), sig, t, 1.6);
+  const xr = win(t, A[14] - .1, B[22] + .3, .35) + win(t, A[29] - .1, B[29] + .3, .2) * .9;
+  xrayPump(pump, Math.min(1, xr));
+  const dosing = t > A[21] && t < B[22] + .2 || t > A[29] && t < B[29] + .1 || (t > A[23] && t < B[25] && Math.sin(t * 2.2) > .5);
+  const low = t > A[18] - .1 && t < A[21];
+  dose(pump, dosing ? (t * 1.2) % 1 : 0, t, dosing);
+  dr.set(dosing ? 1 : low ? 0 : (t > A[14] && t < A[18] ? .0 : 0), t);
+  PS.state = t < A[7] ? 'down' : t < A[18] ? 'ok' : t < A[19] ? 'ok' : t < A[20] ? 'down' : t < A[21] ? 'stop' : t < A[23] ? 'up' : t < A[34] ? 'ok' : 'meal';
+  pscr.update(t); clkS.update(t);
+  // ---------- camera ----------
+  const PP = W3(pump), AR = W3(cgm), SKc = skin.position.clone().add(V(0, -.025, -.06 * skin.scale.x / 2 * 0));
+  const EYE0 = [[.55, 1.5, .55], [-1.0, .62, -1.25]], EYE1 = [[.25, 1.42, .2], [-1.0, .62, -1.25]];
+  const WIDE = [[1.75, 2.35, 2.1], [-.7, .55, -1.0]];
+  const DROP = [[-.05, 1.25, .2], [-.85, .66, -1.1]];
+  const MOM = [[1.0, 1.65, .85], [-1.05, .8, -1.0]];
+  const PUMP = [[PP.x + .38, PP.y + .42, PP.z + .5], [PP.x - .02, PP.y, PP.z]];
+  const SENS = [[AR.x + .28, AR.y + .3, AR.z + .42], [AR.x, AR.y, AR.z]];
+  const SKN = [[SK.x + .03, SK.y + .05, SK.z + .78], [SK.x, SK.y - .05, SK.z - .08]], SKN2 = [[SK.x - .1, SK.y + .1, SK.z + .66], [SK.x, SK.y - .05, SK.z - .08]];
+  const AP = AR.clone().lerp(PP, .5);
+  const SIG = [[AP.x + .9, AP.y + .7, AP.z + .45], [AP.x, AP.y, AP.z]];
+  const PX = [[PP.x + .08, PP.y + .6, PP.z + .44], [PP.x, PP.y, PP.z - .015]], PX2 = [[PP.x - .29, PP.y + .42, PP.z + .26], [PP.x + .01, PP.y, PP.z - .015]];
+  const PX3 = [[PP.x + .2, PP.y + .26, PP.z + .24], [PP.x + .02, PP.y, PP.z]], PX3b = [[PP.x + .05, PP.y + .3, PP.z + .27], [PP.x + .01, PP.y, PP.z]];
+  const NIGHT = [[1.3, 1.85, 1.6], [-.9, .6, -1.1]], NIGHTb = [[.2, 2.0, 1.9], [-.9, .6, -1.1]];
+  const TOP = [[-.3, 2.5, .2], [-.6, .55, -1.05]];
+  const LOOP = [[AP.x + 1.55, AP.y + 1.2, AP.z + .5], [AP.x + .05, AP.y + .12, AP.z]];
+  const PAN = [[.5, 1.3, .4], [-1.0, .7, -1.2]];
+  const MEAL = [[-.1, 1.55, .5], [-.95, .72, -1.05]];
+  const kf = [k(0, EYE0), k(A[2] - .2, EYE1), k(A[2] + .45, WIDE), k(B[3], WIDE), k(A[4] + .35, DROP), k(B[4], DROP), k(A[5] + .3, MOM), k(B[6], MOM),
+    k(A[7] + .35, PUMP), k(B[8], PUMP), k(A[9] + .3, SENS), k(B[9], SENS), k(A[10] + .35, SKN), k(B[11], SKN2), k(A[13] + .1, SIG), k(B[13], SIG),
+    k(A[14] + .35, PX), k(B[17], PX2), k(A[18] + .3, PX3), k(B[22], PX3b), k(A[23] + .3, NIGHT), k(B[25], NIGHTb), k(A[26] + .3, TOP), k(B[26], TOP),
+    k(A[27] + .3, LOOP), k(B[30], LOOP), k(A[31] + .3, PAN), k(B[33], PAN), k(A[34] + .3, MEAL), k(B[37], MEAL), k(A[38] + .3, EYE0), k(END, EYE1)];
+  let [cp, ct] = camPath(t, kf); cp.x += .03 * Math.sin(t * 1.1); cp.z += .03 * Math.cos(t * 1.1); cp.y += .012 * Math.sin(t * .7);
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 1.9, hk = 1 - sm(A[2], A[2] + .4, t);
+  TR.mode = t < A[7] ? 'drop' : t < A[23] ? 'fix' : 'night';
+  TR.u = t < A[7] ? .58 + .42 * sm(0, B[4], t) : t < A[23] ? sm(A[15], B[17], t) : sm(A[23], B[25], t);
+  const trShow = Math.max(t < 1 ? 1 : win(t, -1, B[4] + .2, .3), win(t, A[15], B[17] + .2, .3), win(t, A[23] + .2, B[25] + .1, .3));
+  TCARD.set(t, {show: trShow, pos: vp(cp, ct, D, D * .11, D * ((t > A[14] && t < A[23] ? .2 : .19) - .09 * hk)), face: cp, target: t < A[7] ? null : t < A[23] ? PP : null});
+  FV.k = 1; FCARD.set(t, {show: win(t, A[11], B[12] + .2, .3), pos: vp(cp, ct, D, D * .1, D * .2), face: cp, target: null});
+  LP.k = sm(A[27], B[30] - .3, t) * .86 + .14 * sm(A[33] - .2, A[33] + .2, t);
+  LCARD.set(t, {show: win(t, A[27], B[33] + .2, .3), pos: vp(cp, ct, D, 0, D * .19), face: cp, target: null});
+  ML.k = sm(A[36], A[36] + .5, t);
+  MCARD.set(t, {show: win(t, A[34] + .1, B[37] + .2, .3), pos: vp(cp, ct, D, 0, D * .19), face: cp, target: null});
+  PL.update(t, ct);
+  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(.8, 2.2, t))) * (1 - .25 * rh) * (1 + .18 * dw);
+  return {cp, ct, fov: 42, noFlash: true, overlay: t2 => {
+    TCARD.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(AR, 'חיישן', A[9], B[9] + .3, 170, -190);
+    tag(PP, 'משאבה', A[7] + .3, B[8] + .2, -180, -200);
+    tag(S(pump, 'gear'), 'מנוע', A[29] - .05, B[29] + .5, 170, 170);
+    tag(S(pump, 'screen'), 'מחשב', A[28] - .05, B[28] + .6, -170, -190);
+    tag(AR, 'חיישן', A[27] - .05, B[27] + .7, 170, -190);
+    tag(S(pump, 'screen'), 'מחשב', A[14] + .1, B[14] + .2, -170, -200);
+    if (skin.visible) { tag(S(cg2, 'filament'), 'חוט דק', A[10] + .2, B[10] + .4, 190, 160); tag(S(skin, 'sugar5'), 'סוכר', A[12], B[12] + .3, -190, 170); }
+    tag(S(pump, 'screen'), 'מורידה', A[19], B[19] + .1, -190, -190); tag(S(pump, 'screen'), 'עוצרת', A[20], B[20] + .3, -190, -190); tag(S(pump, 'screen'), 'מוסיפה קצת', A[22] - .2, B[22] + .3, -190, -190);
+    tag(S(pump, 'screen'), 'אוכלים?', A[36] + .2, B[37] + .2, -190, -200);
+    // dashed magnifier lines: sensor on the arm → the magnified skin block
+    { const al = win(t2, A[10] - .1, B[13], .35); if (al > .01) { const [x0, y0, z0] = PJ(AR), [x1, y1, z1] = PJ(skin.position); if (z0 < 1 && z1 < 1) { c.save(); c.globalAlpha = al * .85; c.strokeStyle = '#8ea6ff'; c.lineWidth = 4; c.setLineDash([12, 9]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x0, y0, 9, 0, 7); c.fill(); c.restore(); } } }
+    // 'פעם' flashback label
+    { const al = win(t2, FL0 + .1, FL1 - .1, .3); if (al > .01) { c.save(); c.globalAlpha = al; c.font = '700 54px Rubik'; c.direction = 'rtl'; c.textAlign = 'center'; c.fillStyle = 'rgba(16,20,36,.85)'; c.beginPath(); c.roundRect(540 - 110, 300, 220, 84, 42); c.fill(); c.strokeStyle = '#8ea6ff'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#fff'; c.fillText('פעם', 540, 360); c.restore(); } }
+    if (window.DBG) { tag(AR, 'AR', 0, 99, 80, -80); tag(PP, 'PP', 0, 99, -80, -80); tag(SK, 'SK', 0, 99, 80, 80); }
+  }};
+});
+st.ready();
+</script></body></html>
