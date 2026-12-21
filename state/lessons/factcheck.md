@@ -13,3 +13,4 @@
 - 2026-12-19 ep056 caption: worked — single search on official Figure post settled it; watch adjacent bullets that imply a link the source doesn't make (internet videos vs Figure's own footage).
 - 2026-12-20 news/20261220: worked — primary pages settled all 3 claims fast; watch that the cited "מקור" link itself supports each sub-claim (MIT Press lacks Josef; MFA Accra too — Ottawa page has it).
 - 2026-12-20 ep058 caption: worked — vendor docs (Verge/Skybrush) settled tech claims in 2 fetches; watch safety claims phrased as guarantees ("נוחת לבד") when failure modes exist.
+- 2026-12-21 ep051 caption: worked — one search settled it; watch device-category claims ("התוכנה במשאבה") that hold for most brands but not all (CamAPS runs on phone).

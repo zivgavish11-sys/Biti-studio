@@ -139,3 +139,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-20 news/20261220 שוברים סטיגמות #1 (spec+caption+DMs): OK. IFR, Unitree G1 spec page, MIT Press Reader + Czech MFA Ottawa (Josef). Optional: DM 3 source link for Josef. No push.
 - 2026-12-20 ep050-bionichand caption deep-facts (posts 22.12): 2 soft fixes (EMG "~1 mV" → "אלפית וולט ואף פחות"; scan = residual limb not hand) + optional "רוב השרירים באמה" → inbox/video. No push.
 - 2026-12-20 ep058-droneshow caption deep-facts (posts 23.12): OK + 1 soft fix (fault → "המערכת מזהה תקלה... מנחיתה", not absolute) + optional "רגע אחרי רגע" → inbox/video. Verge Aero, Skybrush, NTSB/Fox13 Orlando. No push.
+- 2026-12-21 ep051-insulin caption deep-facts (posts 24.12): OK + 1 soft fix ("תוכנה במשאבה" → "למשאבה או לטלפון, ותוכנה" — CamAPS FX runs on phone) → inbox/video. No push.
