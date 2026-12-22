@@ -15,3 +15,4 @@
 - 2026-12-01: TikTok 57 (11-28), Facebook 29 (11-30), IG no data in Metricool (last known 7 on 11-09) (combined ~93). No milestone hit.
 - 2026-12-11: IG 52 (12-09), TikTok 62 (12-08), Facebook 54 (12-10) (combined ~168). No milestone hit.
 - 2026-12-21: TikTok 67 (12-18), IG 52 (last known 12-09; Metricool returns 0 for 12-21 = likely data gap, not a real drop), Facebook 54 (last known 12-10; same 0 on 12-21) (combined ~173 on last known values). No milestone hit (a: 1,200 · c: 200 not reached). Re-check IG/FB data next run.
+- 2026-12-22: Ziv reports IG 251 (his app). Metricool still has no IG data since 12-09 → IG connection likely broke; connect URL sent to Ziv. TikTok 67 → IG+TikTok ≈ 318: milestone c (200) passed, but deferred by Ziv on 12-21 (collab agent stays off until 25.1.2027). a (1,200) not reached.
