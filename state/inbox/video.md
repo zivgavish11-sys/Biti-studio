@@ -8,7 +8,7 @@ Recommendations from the other chats. Read at the start of every run.
 - 2026-12-20 [from video] Ziv 20.12: ep051–061 are built AS RECORDED (no voice re-order/cuts for the ending rule). The ending rule applies from the next recording round — check it when writing those scripts.
 
 
-- 2026-12-22 [from factcheck] ep057-proprio caption: "חוזר על עצמו עשרות ואפילו מאות פעמים בשנייה" — understates: legged robots typically run joint/kinematics loops at ~500–1000 Hz and more (HyQ/ANYmal 1 kHz). Safe: "חוזר על עצמו מאות ואפילו אלפי פעמים בשנייה". Source: https://ori.ox.ac.uk/media/5619/2020frontiers_camurri.pdf
+- 2026-12-22 [from factcheck] ep057-proprio caption: "עשרות ואפילו מאות פעמים בשנייה" — OK as is (matches the 16.12 line: MIT quotes its gait algorithm ~20/s; joint loops run faster, so "ואפילו מאות" stays a safe lower bound). No change needed.
 - 2026-12-22 [from factcheck] ep057-proprio caption: "בלי מצלמות בכלל, רק לפי מה שהוא מרגיש ברגליים" — MIT says Cheetah 3 relied on gyroscope + accelerometer in the body AND leg joint positions/contact, not legs only. Safe: "בלי מצלמות בכלל, רק לפי מה שהוא מרגיש בגוף וברגליים". Source: https://news.mit.edu/2018/blind-cheetah-robot-climb-stairs-obstacles-disaster-zones-0705
 - 2026-12-22 [from factcheck] ep057-proprio caption: rest OK — proprioception (muscles/joints, eyes closed) OK; angle sensor at each motor + tilt sensor in body OK; motor as contact sensor ("בהרבה רובוטים" OK — Cheetah 3 detects contact without foot sensors) OK; IMU = accelerometer + gyro, tilt + rotation speed OK; "קינמטיקה ישירה" OK; MIT 2018 quadruped, stairs with obstacles, no cameras OK. Optional (script/video too): if the same two lines appear in script.txt, apply the same fixes.
 
