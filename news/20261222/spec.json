@@ -15,14 +15,14 @@
     "hero": {
      "name": "robots/vacuumPro",
      "raw": true,
-     "ry": 2.6,
-     "az": 0.3,
-     "el": 0.35,
+     "ry": 2.7,
+     "az": 0.2,
+     "el": 0.3,
      "frac": 1.0,
      "pose": {
       "hatch": -1.9,
-      "armA": -1.1,
-      "armB": 2.0
+      "armA": 1.0,
+      "armB": -1.2
      }
     }
    },
@@ -42,14 +42,14 @@
     "hero": {
      "name": "robots/vacuumPro",
      "raw": true,
-     "ry": 2.6,
-     "az": 0.3,
-     "el": 0.35,
+     "ry": 2.5,
+     "az": 0.1,
+     "el": 0.3,
      "frac": 1.0,
      "pose": {
       "hatch": -1.9,
-      "armA": -1.1,
-      "armB": 2.0
+      "armA": 0.9,
+      "armB": -1.5
      }
     }
    },
@@ -57,18 +57,18 @@
    "source": "Roborock · איור להמחשה",
    "callouts": [
     {
-     "x": 300,
+     "x": 430,
      "y": 520,
      "to": 90,
      "val": "5 צירים",
      "label": "הזרוע"
     },
     {
-     "x": 760,
+     "x": 770,
      "y": 560,
      "to": 990,
-     "val": "22,000 Pa",
-     "label": "עוצמת שאיבה"
+     "val": "22,000",
+     "label": "פסקל"
     }
    ]
   },
@@ -83,19 +83,30 @@
     "robot": false,
     "look": "studio",
     "color": "orange",
-    "hero": {
-     "name": "robots/vacuumPro",
-     "raw": true,
-     "ry": 3.0,
-     "az": 0.2,
-     "el": 0.45,
-     "frac": 1.0,
-     "pose": {
-      "hatch": -1.9,
-      "armA": -1.1,
-      "armB": 2.0
+    "hero": [
+     {
+      "name": "robots/vacuumPro",
+      "raw": true,
+      "ry": 1.9,
+      "az": 0.1,
+      "el": 0.32,
+      "frac": 1.15,
+      "pose": {
+       "hatch": -1.9,
+       "armA": 0.45,
+       "armB": -1.5
+      }
+     },
+     {
+      "name": "everyday/sock",
+      "x": -0.3,
+      "z": 0.1,
+      "ry": 0.3,
+      "recolor": {
+       "sockBody": "#e8e2d0"
+      }
      }
-    }
+    ]
    },
    "topShade": 0.3,
    "source": "Roborock · איור להמחשה"
@@ -103,10 +114,10 @@
   {
    "type": "story",
    "stat": "כ־5,000 ₪",
-   "statSub": "בישראל, אצל יבואנים רשמיים",
+   "statSub": "מחיר רגיל בישראל",
    "statColor": "orange",
    "title": "כמה היא<br><span class=\"pill\">עולה</span>?",
-   "text": "לפי אתרי החנויות המחיר נע בערך בין 4,900 ל־5,300 ₪, ויש גם מבצעים. נמכרת בישראל דרך באג ומודן.",
+   "text": "המחיר הרגיל בחנויות בערך 4,900–5,300 ₪, ובמבצעים אפשר למצוא פחות. היבואנים הרשמיים: באג ומודן.",
    "scene": {
     "robot": false,
     "look": "studio",
@@ -114,7 +125,7 @@
     "hero": {
      "name": "robots/vacuumPro",
      "raw": true,
-     "ry": 2.2,
+     "ry": 2.3,
      "az": 0.1,
      "el": 0.3,
      "frac": 1.2
@@ -135,19 +146,30 @@
     "robot": false,
     "look": "studio",
     "color": "pink",
-    "hero": {
-     "name": "robots/vacuumPro",
-     "raw": true,
-     "ry": 1.6,
-     "az": -0.15,
-     "el": 0.3,
-     "frac": 1.2,
-     "pose": {
-      "hatch": -1.9,
-      "armA": -1.1,
-      "armB": 2.0
+    "hero": [
+     {
+      "name": "robots/vacuumPro",
+      "raw": true,
+      "ry": -1.9,
+      "az": -0.1,
+      "el": 0.3,
+      "frac": 1.15,
+      "pose": {
+       "hatch": -1.9,
+       "armA": 0.4,
+       "armB": -1.2
+      }
+     },
+     {
+      "name": "everyday/sock",
+      "x": 0.3,
+      "z": 0.15,
+      "ry": 1.2,
+      "recolor": {
+       "sockBody": "#e8e2d0"
+      }
      }
-    }
+    ]
    },
    "topShade": 0.3,
    "source": "TechRadar · Notebookcheck · איור להמחשה",
