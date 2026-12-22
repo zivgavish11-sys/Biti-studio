@@ -1,0 +1,181 @@
+{
+ "date_label": "מכירים רובוט · #2",
+ "slides": [
+  {
+   "type": "story",
+   "stat": "#2",
+   "statSub": "Roborock Saros Z70",
+   "statColor": "cyan",
+   "title": "מכירים<br><span class=\"pill\">רובוט</span>",
+   "text": "שואב אבק רובוטי עם זרוע. החליקו לתעודת הזהות.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "robots/vacuumPro",
+     "raw": true,
+     "ry": 2.6,
+     "az": 0.3,
+     "el": 0.35,
+     "frac": 1.0,
+     "pose": {
+      "hatch": -1.9,
+      "armA": -1.1,
+      "armB": 2.0
+     }
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "Z70",
+   "statSub": "תעודת זהות",
+   "statColor": "cyan",
+   "title": "שואב אבק<br><span class=\"pill\">עם יד</span>",
+   "text": "הנתונים לפי Roborock. הזרוע מתקפלת אל תוך הגוף כשהיא לא בשימוש.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "robots/vacuumPro",
+     "raw": true,
+     "ry": 2.6,
+     "az": 0.3,
+     "el": 0.35,
+     "frac": 1.0,
+     "pose": {
+      "hatch": -1.9,
+      "armA": -1.1,
+      "armB": 2.0
+     }
+    }
+   },
+   "topShade": 0.3,
+   "source": "Roborock · איור להמחשה",
+   "callouts": [
+    {
+     "x": 300,
+     "y": 520,
+     "to": 90,
+     "val": "5 צירים",
+     "label": "הזרוע"
+    },
+    {
+     "x": 760,
+     "y": 560,
+     "to": 990,
+     "val": "22,000 Pa",
+     "label": "עוצמת שאיבה"
+    }
+   ]
+  },
+  {
+   "type": "story",
+   "stat": "300 ג׳",
+   "statSub": "המשקל המרבי שהזרוע מרימה",
+   "statColor": "orange",
+   "title": "מה היא<br><span class=\"pill\">מרימה</span>?",
+   "text": "גרביים, סנדלים, ממחטות מקומטות ומגבות קלות. לפי החברה הזרוע כבויה כברירת מחדל, ורשימת החפצים אמורה לגדול בעדכוני תוכנה.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "orange",
+    "hero": {
+     "name": "robots/vacuumPro",
+     "raw": true,
+     "ry": 3.0,
+     "az": 0.2,
+     "el": 0.45,
+     "frac": 1.0,
+     "pose": {
+      "hatch": -1.9,
+      "armA": -1.1,
+      "armB": 2.0
+     }
+    }
+   },
+   "topShade": 0.3,
+   "source": "Roborock · איור להמחשה"
+  },
+  {
+   "type": "story",
+   "stat": "כ־5,000 ₪",
+   "statSub": "בישראל, אצל יבואנים רשמיים",
+   "statColor": "orange",
+   "title": "כמה היא<br><span class=\"pill\">עולה</span>?",
+   "text": "לפי אתרי החנויות המחיר נע בערך בין 4,900 ל־5,300 ₪, ויש גם מבצעים. נמכרת בישראל דרך באג ומודן.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "orange",
+    "hero": {
+     "name": "robots/vacuumPro",
+     "raw": true,
+     "ry": 2.2,
+     "az": 0.1,
+     "el": 0.3,
+     "frac": 1.2
+    }
+   },
+   "topShade": 0.3,
+   "source": "Bug · Modan · איור להמחשה",
+   "cta": "רוצים את כל הפרטים? כתבו <b>Z70</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "!",
+   "statSub": "לפני שקונים",
+   "statColor": "pink",
+   "title": "<span class=\"pill\">הקאץ׳</span>",
+   "text": "בביקורת של TechRadar הזרוע לא השלימה אף ניקוי אוטונומי מוצלח. Notebookcheck כתב שהיא השתפרה אחרי עדכון, אבל עדיין מוגבלת לכמה חפצים.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "pink",
+    "hero": {
+     "name": "robots/vacuumPro",
+     "raw": true,
+     "ry": 1.6,
+     "az": -0.15,
+     "el": 0.3,
+     "frac": 1.2,
+     "pose": {
+      "hatch": -1.9,
+      "armA": -1.1,
+      "armB": 2.0
+     }
+    }
+   },
+   "topShade": 0.3,
+   "source": "TechRadar · Notebookcheck · איור להמחשה",
+   "cta": "רוצים את כל הפרטים? כתבו <b>Z70</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "ביום חמישי",
+   "statColor": "cyan",
+   "title": "מה קרה<br><span class=\"pill\">השבוע</span>?",
+   "text": "חדשות השבוע בעולם הרובוטים, בחמישי ב־12:00.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.8,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 1.1,
+     "dark": true,
+     "raw": true
+    },
+    "dof": 0
+   },
+   "topShade": 0.3
+  }
+ ]
+}
