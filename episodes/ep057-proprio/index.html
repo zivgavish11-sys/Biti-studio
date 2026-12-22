@@ -1,0 +1,379 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP057-proprio — how does a robot know where its leg is (proprioception: joint encoders + IMU + forward kinematics + contact sensing). pro-v3 outdoor, golden hour.
+// FRESH world: a stone stairway between houses on a Haifa slope (two flights + landing, iron handrail, lamp post, bougainvillea, ficus, apartment blocks, bay far below).
+// Hero = pro/quadruped (generic, no brand), its cameras covered with black tape (climbs "blind"). Teen girl (style D) on the landing bench does the eyes-closed nose touch.
+// Ziv 16.12: SCREEN "איך הרובוט יודע איפה הרגל שלו?". Keyword CTA 'חוש' (DM = MIT Cheetah 3, dm.md). No Biti on screen. Built AS RECORDED (Ziv 20.12).
+// Phrases: 0-1 hook (climbing, cameras taped) | 2-4 close your eyes, touch your nose (girl) | 5-8 sense in muscles + joints (dots on her arm)
+//          9 the robot has one too | 10-12 encoder next to each motor | 13-14 knee bent / hip open (angle arcs) | 15-16 tilt sensor = inner ear (IMU + canals fly in)
+//          17 lengths | 18-22 angle + length + angle → foot | 23 crazy part | 24-25 tens, even hundreds per second (counter) | 26-29 contact: motor feels resistance
+//          30-32 walks, even climbs stairs, no cameras | 33-34 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {flyIn} from '/engine/lib/present.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+const st = await studio({look: 'hero', episode: 57, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['איך הרובוט יודע', 'איפה <span class="pill">הרגל</span> שלו?'], hookEnd: 3.4,
+  keys: ['הרגל', 'מסתכל', 'עיניים,', 'באף.', 'ובמפרקים.', 'בגוף.', 'כזה.', 'חיישן', 'הזווית.', 'כפופה,', 'פתוחה.', 'הטיה,', 'הפנימית', 'האורך', 'זווית,', 'אורך,', 'בדיוק', 'המטורף:', 'מאות', 'התנגדות.', 'דרך.', 'במדרגות,', 'מצלמות', 'חוש,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "חוש"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.DBG = location.search.includes('dbg');
+const Q = new URLSearchParams(location.search);
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 24) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------------- WORLD: Haifa stone stairway ----------------
+// flight 1: treads 1..10 from z 4 (street) to z .6, rise .15, run .34 → landing y 1.5 (z .6 .. −1.4) → flight 2: 10 treads to y 3.0 (z −1.4 .. −4.8) → upper street
+const RISE = .15, RUN = .34, NS = 10, W = 2.6, Z1 = 4, ZL0 = Z1 - NS * RUN, ZL1 = ZL0 - 2.0, Z2E = ZL1 - NS * RUN, HL = NS * RISE, HT = 2 * HL;
+const ground = z => { // real step height under z
+  if (z >= Z1) return 0; if (z > ZL0) return Math.ceil((Z1 - z) / RUN - 1e-6) * RISE; if (z > ZL1) return HL;
+  if (z > Z2E) return HL + Math.ceil((ZL1 - z) / RUN - 1e-6) * RISE; return HT; };
+const ramp = z => { // smooth slope (for the body)
+  const f = (a, b, h0, h1) => h0 + (h1 - h0) * sm(0, 1, (a - z) / (a - b));
+  if (z >= Z1 + .2) return 0; if (z > ZL0 + .1) return f(Z1 + .2, ZL0 + .1, 0, HL); if (z > ZL1 + .2) return HL; if (z > Z2E + .1) return f(ZL1 + .2, Z2E + .1, HL, HT); return HT; };
+const snap = z => { // centre of the tread nearest z (flat zones: as is)
+  if (z < Z1 && z > ZL0) return Z1 - (Math.min(NS, Math.max(1, Math.round((Z1 - z) / RUN + .5))) - .5) * RUN;
+  if (z < ZL1 && z > Z2E) return ZL1 - (Math.min(NS, Math.max(1, Math.round((ZL1 - z) / RUN + .5))) - .5) * RUN;
+  return z; };
+const MAT = {lime: R(0xd6c9b0, .88),riser: R(0x9a8a70, .95), wall: R(0xb9a888, .95), plaster: R(0xeee6d8, .93), plaster2: R(0xe7dcc8, .93), plaster3: R(0xf2ece2, .93),
+  iron: R(0x22262a, .45, .55), asph: R(0x3b3d40, .95), kerb: R(0xb8b4ac, .85), shutter: R(0x5d7a6a, .65), shutter2: R(0x8a6b4f, .65), glassD: R(0x26323d, .15, .2), leaf: R(0x3f5a34, .9), leaf2: R(0x4d6a3c, .9),
+  bloom: R(0xc2407e, .85), bloom2: R(0xd65a92, .85), wood: R(0x8e6440, .6), soil: R(0x5a4636, .95), pot: R(0xb4663e, .8), sea: R(0x4a86a8, .3, .05)};
+// treads with a little colour jitter (old limestone), risers set back 1 cm so nothing is coplanar
+const stepG = new THREE.Group(); scene.add(stepG);
+const tread = (zf, h, i) => { const m = R(new THREE.Color(0xd6c9b0).offsetHSL(0, 0, (rnd(i, 3) - .5) * .06).getHex(), .88);
+  box(W, .06, RUN + .03, m, 0, h - .03, zf - RUN / 2 + .015, stepG);              // tread slab with a small nosing
+  box(W - .02, h - .06, RUN - .01, MAT.riser, 0, (h - .06) / 2, zf - RUN / 2 - .005, stepG); };
+for (let i = 1; i <= NS; i++) tread(Z1 - (i - 1) * RUN, i * RISE, i);
+for (let i = 1; i <= NS; i++) tread(ZL1 - (i - 1) * RUN, HL + i * RISE, i + 20);
+box(W, HL - .02, 2.0, MAT.riser, 0, (HL - .02) / 2, (ZL0 + ZL1) / 2);              // landing body
+box(W, .05, 2.0, R(0xd2c4aa, .86), 0, HL - .025, (ZL0 + ZL1) / 2);                 // landing slab (top HL)
+// lower street (y 0) and upper street (y HT)
+box(16, .1, 8, MAT.asph, 0, -.05, Z1 + 4.6); box(16, .12, 1.2, MAT.kerb, 0, -.04, Z1 + .62);
+box(16, HT, 10, MAT.riser, 0, HT / 2 - .01, Z2E - 5 - .01); box(16, .06, 10, MAT.asph, 0, HT - .03, Z2E - 5.0);
+box(16, .1, 1.0, MAT.kerb, 0, HT + .02, Z2E - .5);
+// side retaining walls: rough stone, stepping with the stairs (left = −x, right = +x)
+const SW = new THREE.Group(); scene.add(SW);
+const stoneTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#b9a888'; x.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 12; r++) for (let k = 0; k < 7; k++) { const w = 60 + rnd(r * 7 + k, 1) * 30, xx = k * 76 + (r % 2) * 36 - 20, yy = r * 43; x.fillStyle = `hsl(${36 + rnd(r, k) * 8},${18 + rnd(k, r) * 10}%,${58 + rnd(r + k, 2) * 12}%)`;
+    x.beginPath(); x.roundRect(xx + 3, yy + 3, w, 37, 6); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const wallM = (rx, ry) => { const t = stoneTex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); const m = R(0xffffff, .95, 0, {map: t}); return m; };
+{ const sx = -1;
+  for (const [z0, z1, h0] of [[Z1 + .5, ZL0, 0], [ZL0, ZL1, HL], [ZL1, Z2E, HL], [Z2E, Z2E - 3, HT]]) {
+    const L = z0 - z1, hgt = 2.2 + (h0 === HL && z1 === Z2E ? HL : 0);
+    const w = box(.34, h0 + hgt, L, wallM(L / 1.6, (h0 + hgt) / 1.6), sx * (W / 2 + .17), (h0 + hgt) / 2, (z0 + z1) / 2, SW); w.material.userData.real = true; } }
+// handrail on the left wall (brackets into the stone), slanted pipe
+{ const xr = -W / 2 + .07; const seg = (z0, y0, z1, y1) => { const p0 = V(xr, y0, z0), p1 = V(xr, y1, z1), L = p0.distanceTo(p1); const r = cyl(.022, L, MAT.iron, 0, 0, 0, scene, 12); r.position.copy(p0).lerp(p1, .5); r.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize()); };
+  seg(Z1 + .2, .92, ZL0 + .1, HL + .92); seg(ZL0 + .1, HL + .92, ZL0 - .35, HL + .92); seg(ZL1 + .3, HL + .92, ZL1 - .1, HL + .92); seg(ZL1 - .1, HL + .92, Z2E - .1, HT + .92);
+  for (let i = 1; i <= 10; i += 3) for (const [zz, base] of [[Z1, 0], [ZL1, HL]]) { const z = zz - i * RUN; const y = base + (zz - z - .1) / RUN * RISE + .92; const b = cyl(.012, .08, MAT.iron, -W / 2 + .035, y, z, scene, 8); b.rotation.z = Math.PI / 2; } }
+// right edge: a low stone kerb on each tread end (the stair's stepped side is open to the garden below)
+for (const [zz, base] of [[Z1, 0], [ZL1, HL]]) for (let i = 1; i <= NS; i++) box(.12, .05, RUN, R(0xc4b598, .9), W / 2 - .06, base + i * RISE + .025, zz - (i - .5) * RUN);
+box(.12, .05, 2.0, R(0xc4b598, .9), W / 2 - .06, HL + .025, (ZL0 + ZL1) / 2);
+// left houses (set back, stepping up the slope) — plaster facades with shutters, small balconies
+async function house(z0, z1, base, h, mat, seed) {
+  const x0 = -W / 2 - .34, d = 6, cx = x0 - d / 2, L = z0 - z1; box(d, h, L, mat, cx, base + h / 2, (z0 + z1) / 2);
+  const rows = Math.floor((h - 1.2) / 2.9), cols = Math.max(1, Math.floor(L / 2.2));
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) { const z = z0 - (k + .5) * L / cols, y = base + 1.9 + r * 2.9; if (y < base + 2.4 && base < HL - .1 && z > ZL0 - .2) continue;   // keep the wall zone clean
+    const sh = rnd(seed + r * 5 + k, 4) > .5 ? MAT.shutter : MAT.shutter2, open = rnd(seed + r + k * 3, 6);
+    box(.03, 1.3, 1.0, MAT.glassD, x0 + .02, y, z); box(.05, .06, 1.16, MAT.plaster3, x0 + .03, y - .68, z);
+    if (open > .45) { box(.03, 1.3, .48, sh, x0 + .04, y, z - .76); box(.03, 1.3, .48, sh, x0 + .04, y, z + .76); }
+    else box(.035, 1.3 * (open + .3), 1.0, sh, x0 + .045, y + .65 - .65 * (open + .3), z);
+    if (rnd(seed + r * 2 + k, 9) > .62) { box(.7, .06, 1.4, MAT.plaster3, x0 + .35, y - .75, z); for (let j = 0; j < 7; j++) cyl(.008, .8, MAT.iron, x0 + .68, y - .35, z - .6 + j * .2, scene, 6); box(.02, .03, 1.4, MAT.iron, x0 + .68, y + .05, z); } }
+  box(d + .1, .18, L + .1, MAT.plaster3, cx, base + h + .09, (z0 + z1) / 2);                       // parapet
+  if (rnd(seed, 2) > .3) { const sh2 = await st.prop('tlv/solarHeater', {h: 1.4, x: cx + .6, y: base + h + .18, z: (z0 + z1) / 2, ry: Math.PI / 2}); } }
+await house(Z1 + 4, Z1 - .9, 0, 8.6, MAT.plaster, 11);
+await house(Z1 - .9, ZL1 - .6, HL - .2, 9.4, MAT.plaster2, 23);
+await house(ZL1 - .6, Z2E - 3, HT - .1, 8.2, MAT.plaster, 37);
+// house door on the landing (left wall) + number plate + wall lamp
+box(.06, 2.1, 1.0, R(0x5b4632, .55), -W / 2 - .02, HL + 1.05, ZL1 + .55);
+box(.03, .22, .3, R(0x2f5d8a, .5), -W / 2 + .005, HL + 2.4, ZL1 + 1.25);
+const bougain = (x, y, z, s, seed) => { const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+  for (let i = 0; i < 70; i++) { const fl = rnd(seed + i, 5) > .62; const b = new THREE.Mesh(new THREE.IcosahedronGeometry(s * (fl ? .045 + rnd(seed + i, 1) * .04 : .09 + rnd(seed + i, 1) * .08), fl ? 0 : 1), fl ? (i % 2 ? MAT.bloom : MAT.bloom2) : (i % 3 ? MAT.leaf : MAT.leaf2));
+    const hang = rnd(seed + i, 3); b.position.set((rnd(seed + i, 2) - .5) * s * .7 + (fl ? -.05 : 0), -hang * hang * s * 1.1, (rnd(seed + i, 4) - .5) * s * 1.8); b.rotation.set(i, i * 2, 0); b.castShadow = true; g.add(b); } return g; };
+// right side: terraced garden below the open side of the stairs (lower terrace y 0, upper terrace y HL behind a stone wall), olive + palm + ficus, bushes, a house beyond
+const grass = R(0x6b7a45, .95), dirt = R(0x7a6247, .95);
+box(9, .1, 12, grass, W / 2 + 4.5, -.05, 3.0);                                  // lower terrace (top 0), z −3 .. 9
+box(9, HL, 9, wallM(5, 1), W / 2 + 4.5, HL / 2 - .005, ZL1 - 4.5 + .01);            // upper terrace body (front face at z ZL1)
+box(9, .1, 9, grass, W / 2 + 4.5, HL - .04, ZL1 - 4.5);                          // upper terrace grass (top HL+.01)
+box(9, .1, 6, grass, W / 2 + 4.5, HT - .04, Z2E - 3);                            // top terrace by the upper street
+box(9, HT - HL, 6, wallM(5, 1), W / 2 + 4.5, HL + (HT - HL) / 2 - .01, Z2E - 3 + .01);
+for (const [x, z, y, h, n] of [[3.4, 5.6, 0, 1.0, 'outdoor/Bush_1'], [2.3, 2.0, 0, .8, 'outdoor/Bush_2'], [2.6, -3.0, HL, .9, 'outdoor/Bush_1'], [4.8, 3.5, 0, 1.1, 'outdoor/Bush_2'], [2.2, -5.6, HT, .8, 'outdoor/Bush_2']]) await st.prop(n, {h, x, y, z});
+await st.prop('tlv/ficus', {h: 6.8, x: 6.2, y: 0, z: 1.2}); await st.prop('tlv/ficus', {h: 6.5, x: 5.8, y: HL, z: -4.2});
+await st.prop('tlv/palm', {h: 7.5, x: 4.2, y: 0, z: Z1 + 2.2});
+{ const hx = 13.5; box(5, 6.5, 9, MAT.plaster3, hx, 3.25, -1); box(5.2, .18, 9.2, MAT.plaster, hx, 6.6, -1); for (let k = 0; k < 3; k++) for (let r = 0; r < 2; r++) box(.03, 1.2, 1.0, MAT.glassD, hx - 2.52, 1.9 + r * 2.8, -4 + k * 3); }
+bougain(-W / 2 - .22, HL + 2.3, ZL1 - .2, .9, 91); bougain(-W / 2 - .2, 2.25, Z1 - .4, .9, 3); bougain(W / 2 + .6, HL + .15, ZL1 - .2, .8, 55);
+// pots on the steps' left edge + landing bench
+for (const [i, f] of [[2, 1], [5, 1], [3, 2], [7, 2]]) { const z = (f === 1 ? Z1 : ZL1) - (i - .5) * RUN, y = (f === 1 ? 0 : HL) + i * RISE;
+  const p = cyl(.13, .26, MAT.pot, -W / 2 + .2, y + .13, z, scene, 18); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 1), rnd(i, f) > .5 ? MAT.leaf : MAT.leaf2); b.position.set(-W / 2 + .2, y + .38, z); b.castShadow = true; scene.add(b); }
+const BENCH = {x: -W / 2 + .3, z: ZL0 - .62, y: HL};
+box(.5, .44, 1.2, R(0xc9b99c, .9), BENCH.x, HL + .22, BENCH.z); box(.56, .05, 1.26, R(0xd9ccb4, .85), BENCH.x, HL + .465, BENCH.z);
+// lamp post on the landing (old iron, warm lantern)
+const LAMP = V(-W / 2 - .02 + .2, HL, ZL1 + 1.15);   // wall lantern on a bracket by the house door (no free-standing pole in front of the girl)
+{ const br = cyl(.012, .22, MAT.iron, -W / 2 + .1, HL + 2.62, LAMP.z, scene, 8); br.rotation.z = Math.PI / 2; }
+const lantern = box(.16, .24, .16, R(0xfff0d0, .5, 0, {emissive: 0xffc98a, emissiveIntensity: .7}), LAMP.x, HL + 2.5, LAMP.z); box(.2, .04, .2, MAT.iron, LAMP.x, HL + 2.64, LAMP.z);
+// the bay far below (seen in the wide/high shots)
+{ const s = new THREE.Mesh(new THREE.PlaneGeometry(900, 500), MAT.sea); s.rotation.x = -Math.PI / 2; s.position.set(0, -40, 280); scene.add(s);
+  for (let i = 0; i < 40; i++) { const h = 3 + rnd(i, 5) * 9; box(4 + rnd(i, 1) * 6, h, 4 + rnd(i, 2) * 6, i % 3 ? MAT.plaster3 : MAT.plaster2, (rnd(i, 3) - .5) * 70, -14 + h / 2 - rnd(i, 4) * 10, 20 + rnd(i, 6) * 30); } }
+
+// ---------------- the robot ----------------
+const dog = await M('pro/quadruped');
+const body = dog.getObjectByName('body'), head = dog.getObjectByName('sensorHead');
+const LEGS = ['FL', 'FR', 'BL', 'BR'];
+const hipN = {}, kneeN = {}, footN = {}; for (const L of LEGS) { hipN[L] = dog.getObjectByName('hip' + L); kneeN[L] = dog.getObjectByName('knee' + L); footN[L] = dog.getObjectByName('foot' + L); }
+const L1 = .3, L2 = .33;                                   // thigh, shin to the sole of the foot ball
+// black tape over the cameras
+const tapeM = R(0x111214, .9); box(.25, .07, .012, tapeM, 0, 0, .046, head).rotation.z = .05; box(.06, .09, .013, tapeM, .1, .005, .047, head).rotation.z = -.4;
+// encoder wheels (angle sensors) on the outer side of hip + knee motors, light blue code-wheel
+const encTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.translate(128, 128);
+  x.fillStyle = '#20263a'; x.beginPath(); x.arc(0, 0, 126, 0, 7); x.fill(); x.fillStyle = '#8ea6ff';
+  for (let i = 0; i < 36; i++) { x.save(); x.rotate(i / 36 * Math.PI * 2); x.fillRect(-4, -118, 8, 30); x.restore(); }
+  for (let i = 0; i < 18; i++) { x.save(); x.rotate(i / 18 * Math.PI * 2); x.fillRect(-6, -80, 12, 22); x.restore(); }
+  x.fillStyle = '#8ea6ff'; x.beginPath(); x.arc(0, 0, 30, 0, 7); x.fill(); x.fillStyle = '#20263a'; x.beginPath(); x.arc(0, 0, 14, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const encM = R(0xffffff, .5, 0, {map: encTex}); const encs = [];
+const encoder = (parent, r, x, spin) => { const g = new THREE.Group(); g.position.x = x; parent.add(g); const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .008, 40), [R(0x20263a, .5), encM, encM]); d.rotation.z = Math.PI / 2; g.add(d);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r + .004, .004, 8, 40), R(0x8ea6ff, .5)); ring.rotation.y = Math.PI / 2; g.add(ring); g.userData.spin = spin; g.scale.setScalar(.001); encs.push(g); return g; };
+for (const L of LEGS) { const s = L.includes('L') ? -1 : 1; encoder(hipN[L], .05, s * .082, 'hip'); encoder(kneeN[L], .03, s * .036, 'knee'); }
+// x-ray insides: IMU (tilt sensor) + computer board in the body
+const ins = new THREE.Group(); body.add(ins); ins.visible = false;
+const imu = new THREE.Group(); imu.position.set(0, .01, .05); ins.add(imu);
+box(.06, .014, .06, R(0x8ea6ff, .45), 0, 0, 0, imu); box(.04, .006, .04, R(0x20263a, .5), 0, .01, 0, imu);
+const axisArrows = new THREE.Group(); imu.add(axisArrows);
+for (const [d, c] of [[V(1, 0, 0), 0x8ea6ff], [V(0, 1, 0), 0x8ea6ff], [V(0, 0, 1), 0x8ea6ff]]) { const a = new THREE.ArrowHelper(d, V(0, .012, 0), .09, c, .025, .016); a.line.material.depthTest = true; axisArrows.add(a); }
+const board = new THREE.Group(); board.position.set(0, .0, -.18); ins.add(board);
+box(.2, .01, .22, R(0x1d3b33, .6), 0, 0, 0, board); box(.06, .012, .06, R(0x2a2d31, .4), 0, .01, 0, board); for (let i = 0; i < 6; i++) box(.02, .012, .03, R(0x8ea6ff, .5), -.07 + i * .028, .01, .08, board);
+// wires board → each leg (light-blue)
+const wires = []; for (const L of LEGS) { const hp = hipN[L].position; const pts = [V(0, .006, -.18), V(hp.x * .5, .01, hp.z * .5 - .05), V(hp.x * .9, 0, hp.z)];
+  const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .005, 6), R(0x8ea6ff, .5)); ins.add(w); wires.push(w); }
+const shellMeshes = []; body.traverse(o => { if (o.isMesh && (o.name === 'bodyShell' || o.name === 'bellyPlate' || o.parent === body) && !ins.getObjectById(o.id)) shellMeshes.push(o); });
+shellMeshes.forEach(o => { o.material = o.material.clone(); o.material.transparent = true; o.userData.op0 = 1; });
+const xrayBody = k => { shellMeshes.forEach(o => { o.material.opacity = 1 - .78 * k; o.material.depthWrite = k < .4; }); ins.visible = k > .02; };
+// inner ear (semicircular canals + cochlea) — flies in beside the robot for "like our inner ear"
+const EAR = new THREE.Group(); scene.add(EAR); { const em = R(0xead9c4, .55), em2 = R(0x8ea6ff, .5);
+  const t1 = new THREE.Mesh(new THREE.TorusGeometry(.09, .012, 12, 40, Math.PI * 1.6), em); t1.position.set(0, .1, 0); EAR.add(t1);
+  const t2 = new THREE.Mesh(new THREE.TorusGeometry(.085, .012, 12, 40, Math.PI * 1.6), em); t2.rotation.y = Math.PI / 2; t2.position.set(-.04, .09, 0); EAR.add(t2);
+  const t3 = new THREE.Mesh(new THREE.TorusGeometry(.075, .012, 12, 40, Math.PI * 1.6), em); t3.rotation.x = Math.PI / 2; t3.position.set(.02, .03, .04); EAR.add(t3);
+  const ves = new THREE.Mesh(new THREE.SphereGeometry(.04, 20, 14), em2); ves.position.set(0, .02, 0); EAR.add(ves);
+  const pts = []; for (let i = 0; i < 80; i++) { const a = i / 80 * Math.PI * 5, r = .06 * (1 - i / 95); pts.push(V(.1 + Math.cos(a) * r, -.03 - i * .0006, Math.sin(a) * r)); }
+  EAR.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, .012, 10), em)); EAR.traverse(o => o.castShadow = true); EAR.scale.setScalar(1.3); EAR.visible = false; }
+
+// ---------------- the girl on the landing bench ----------------
+const girl = await M('people/mannequin-sit');
+
+// ---------------- gait (stateless, from distance travelled) ----------------
+// body centre z(t): z0 − s(t). Crawl gait: per stride S each leg swings 20% of its cycle, offsets FL 0 · BR .25 · FR .5 · BL .75 (always 3 feet down).
+const S = .3, SWING = .2, OFF = {FL: 0, BR: .25, FR: .5, BL: .75}, HIPZ = {FL: .3, FR: .3, BL: -.3, BR: -.3}, HIPX = {FL: -.19, FR: .19, BL: -.19, BR: .19};
+const Z0 = 3.3, S1 = 12.225 * S, S2 = 28.725 * S;           // stops where no leg is mid-swing
+const profile = (() => { // s(t) table at 100 Hz from a speed profile, scaled to hit S1 / S2 exactly
+  const dt = .01, n = Math.ceil((END + 1) / dt), s = new Float32Array(n + 1);
+  const T1 = A[9] - .5, P3a = A[24] - .15, P3b = A[30] + 3.7;
+  const v1 = t => t < T1 ? 1 - sm(T1 - 1.6, T1, t) * .97 : 0;
+  const v3 = t => t < P3a || t > P3b ? 0 : sm(P3a, P3a + .9, t) * (1 - sm(P3b - .9, P3b, t)) * (1 - .45 * win(t, A[26] - .2, B[29], .5));
+  let a1 = 0, a3 = 0; for (let i = 0; i < n; i++) { a1 += v1(i * dt) * dt; a3 += v3(i * dt) * dt; }
+  let acc = 0; for (let i = 0; i < n; i++) { const t = i * dt; acc += (v1(t) * S1 / a1 + v3(t) * (S2 - S1) / a3) * dt; s[i + 1] = acc; }
+  return t => { const u = Math.max(0, Math.min(n - 1, t / dt)), i = Math.floor(u); return s[i] + (s[i + 1] - s[i]) * (u - i); }; })();
+const zc = s => Z0 - s;
+const foothold = (L, n) => { const sl = (n - OFF[L] + SWING) * S; const z = zc(Math.max(-1, sl)) - HIPZ[L] - S * .42; const zz = snap(z); return [zz, ground(zz + .001)]; };
+function footAt(L, s) { const c = s / S + OFF[L], n = Math.floor(c), u = c - n;
+  const [zb, yb] = foothold(L, n), [za, ya] = foothold(L, n - 1);
+  if (u >= SWING) return [zb, yb, 0];
+  const w = sm(0, 1, u / SWING), lift = Math.max(.07, yb - ya + .07) * Math.sin(Math.PI * Math.min(1, u / SWING * 1.1));
+  return [za + (zb - za) * w, ya + (yb - ya) * sm(0, .6, u / SWING) + lift, 1]; }
+// 2-link IK in the body's sagittal plane (knees forward, like the model's rest pose)
+function ik(z, y) { const r = Math.min(L1 + L2 - 1e-4, Math.max(.08, Math.hypot(z, y))); const cb = (r * r - L1 * L1 - L2 * L2) / (2 * L1 * L2); const b = Math.acos(Math.max(-1, Math.min(1, cb)));
+  const phi = Math.atan2(-z, -y); const a = phi - Math.atan2(L2 * Math.sin(b), L1 + L2 * Math.cos(b)); return [a, b]; }
+const KNEE0 = {}; for (const L of LEGS) KNEE0[L] = kneeN[L].rotation.x;
+let LEGSTATE = {};
+function poseDog(t, {demo = 0, demoT = 0, tilt = 0} = {}) {
+  const s = profile(t), z = zc(s);
+  const hf = ramp(z - .3), hb = ramp(z + .3), pitch = Math.atan2(hf - hb, .6);
+  dog.position.set(0, (hf + hb) / 2 + .02 - .52 + .43 + .005 * Math.sin(t * 9) * (profile(t + .05) - s > .001 ? 1 : 0), z); dog.rotation.set(0, Math.PI, 0);
+  body.rotation.set(-pitch + .05 * tilt * Math.sin(t * 2.4), 0, .09 * tilt * Math.sin(t * 1.7 + .6)); body.position.set(0, .52, 0);
+  dog.updateMatrixWorld(true);
+  LEGSTATE = {};
+  for (const L of LEGS) {
+    let [fz, fy, sw] = footAt(L, s);
+    let fw = V(dog.position.x - HIPX[L] * 1, fy + .03, fz);               // world target for the sole (x mirrored by the π turn)
+    if (L === 'FL' && demo > 0) { const hipW = W3(hipN.FL); const tt = demoT; const air = V(hipW.x, hipW.y - .42 + .1 * Math.sin(tt * 1.6), hipW.z - .12 - .1 * Math.sin(tt * 1.6 + 1.2));
+      fw.lerp(air, sm(0, 1, demo)); }
+    const loc = body.worldToLocal(fw.clone()); const hp = hipN[L].position;
+    const [a, b] = ik(loc.z - hp.z, loc.y - hp.y); hipN[L].rotation.x = a; kneeN[L].rotation.x = b;
+    LEGSTATE[L] = {sw, a, b, fy, fz}; }
+  dog.updateMatrixWorld(true); }
+
+// ---------------- cards (Card v2) ----------------
+const ANG = {hip: 0, knee: 0, k: 0};
+const encDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  // a dial with a needle at the live knee angle
+  const cx = x + w * .28, cy = y + h * .55, R0 = h * .36; c.strokeStyle = 'rgba(142,166,255,.35)'; c.lineWidth = 2.2 * p; c.beginPath(); c.arc(cx, cy, R0, Math.PI, 0); c.stroke();
+  for (let i = 0; i <= 8; i++) { const a = Math.PI + i / 8 * Math.PI; c.beginPath(); c.moveTo(cx + Math.cos(a) * R0 * .82, cy + Math.sin(a) * R0 * .82); c.lineTo(cx + Math.cos(a) * R0, cy + Math.sin(a) * R0); c.stroke(); }
+  const a = Math.PI + Math.min(1, Math.max(0, ANG.knee / 150)) * Math.PI; c.strokeStyle = '#8ea6ff'; c.lineWidth = 3 * p; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * R0 * .9, cy + Math.sin(a) * R0 * .9); c.stroke();
+  c.fillStyle = '#ffffff'; c.font = `800 ${17 * p}px Rubik`; c.fillText(`${Math.round(ANG.knee)}°`, x + w * .7, y + h * .45);
+  c.fillStyle = '#8ea6ff'; c.font = `700 ${8 * p}px Rubik`; c.fillText('מודד את הזווית', x + w * .7, y + h * .86); };
+const ECARD = glassCard(st, {w: .3, h: .17, title: 'חיישן זווית', draw: encDraw});
+const TILT = {deg: 0};
+const tiltDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const cx = x + w * .28, cy = y + h * .52; c.save(); c.translate(cx, cy); c.rotate(TILT.deg * Math.PI / 180);
+  c.fillStyle = 'rgba(142,166,255,.18)'; c.beginPath(); c.roundRect(-w * .2, -h * .14, w * .4, h * .28, h * .14); c.fill(); c.strokeStyle = '#8ea6ff'; c.lineWidth = 1.6 * p; c.stroke();
+  c.fillStyle = '#ffffff'; c.beginPath(); c.arc(TILT.deg * 1.6 * p, 0, h * .09, 0, 7); c.fill(); c.restore();
+  c.fillStyle = '#ffffff'; c.font = `800 ${16 * p}px Rubik`; c.fillText(`${Math.abs(TILT.deg).toFixed(0)}°`, x + w * .72, y + h * .45);
+  c.fillStyle = '#8ea6ff'; c.font = `700 ${8 * p}px Rubik`; c.fillText('הטיה', x + w * .72, y + h * .86); };
+const TCARD = glassCard(st, {w: .3, h: .17, title: 'חיישן הטיה', draw: tiltDraw});
+const CNT = {n: 0};
+const cntDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'ltr'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#ffffff'; c.font = `800 ${20 * p}px Rubik`; c.fillText(Math.floor(CNT.n).toLocaleString('en-US'), x + w / 2, y + h * .4);
+  c.direction = 'rtl'; c.fillStyle = '#8ea6ff'; c.font = `700 ${8.4 * p}px Rubik`; c.fillText('חישובים של כף הרגל', x + w / 2, y + h * .86); };
+const CCARD = glassCard(st, {w: .3, h: .17, title: 'כל שנייה', draw: cntDraw});
+const CUR = {hist: []};
+const curDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.strokeStyle = 'rgba(142,166,255,.25)'; c.lineWidth = 1 * p; c.beginPath(); c.moveTo(x, y + h * .8); c.lineTo(x + w, y + h * .8); c.stroke();
+  const hs = CUR.hist; if (hs.length > 1) { c.strokeStyle = '#4f6fe0'; c.lineWidth = 2.6 * p; c.lineJoin = 'round'; c.beginPath(); hs.forEach((v, i) => { const xx = x + w - (hs.length - 1 - i) / 59 * w, yy = y + h * .8 - v * h * .62; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }); c.stroke(); }
+  c.direction = 'rtl'; c.textAlign = 'right'; c.fillStyle = '#ffffff'; c.font = `700 ${8.4 * p}px Rubik`; c.fillText('כוח במנוע', x + w, y + h * .1); };
+const FCARD = glassCard(st, {w: .3, h: .17, title: 'התנגדות', draw: curDraw});
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'outdoor', sun: [.62, .52, .58], exposure: .62, vig: .18, env: .22, fill: .16, sunI: 3.0, focus: V(0, 1, 2)});
+// practical lights after proLook (outdoor mode removes scene lights)
+PL.sun.color.setHex(0xffd09a); PL.sun.intensity = 3.6; scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = .14; o.color.setHex(0xbcd0f0); o.groundColor.setHex(0x8a7a62); } });
+const lampL = new THREE.PointLight(0xffc98a, 1.4, 6, 1.6); lampL.position.set(LAMP.x + .1, HL + 2.4, LAMP.z); scene.add(lampL);
+dressPerson(girl, {skin: 0xd8a57f, shirt: 0x3f6fa8, pants: 0x2b2f38, shoes: 0xf2f2f2, hair: 0x2b1d16, hairStyle: 'long'});
+{ const b = new THREE.Box3().setFromObject(girl); girl.scale.multiplyScalar(1.22 / (b.max.y - b.min.y)); }
+girl.position.set(BENCH.x + .05, HL + .02, BENCH.z); girl.rotation.y = Math.PI / 2;
+const J = (o, n) => o.getObjectByName(n);
+const gpose = (o) => { for (const [n, r] of Object.entries(o)) { const j = J(girl, n); if (j) j.rotation.set(...r); } };
+if (window.DBG) { const ns = []; girl.traverse(o => o.name && ns.push(o.name)); console.warn('GIRL', ns.join(',')); }
+
+// ---------------- timing ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const DEMO0 = A[10] - .3, DEMO1 = B[22] + .3;
+st.frame(t => {
+  // ---------- robot ----------
+  const demo = win(t, DEMO0, DEMO1, .6), demoT = (t - DEMO0);
+  const tilt = win(t, A[15] - .1, B[16] + .1, .4);
+  poseDog(t, {demo, demoT, tilt});
+  ANG.knee = 180 - LEGSTATE.FL.b * 180 / Math.PI; ANG.hip = -LEGSTATE.FL.a * 180 / Math.PI;
+  TILT.deg = (body.rotation.z) * 180 / Math.PI;
+  // encoders appear + spin with the joint
+  const encK = Math.max(win(t, A[10] - .1, B[22] + .4, .4), win(t, A[24], B[29] + .3, .4) * .85);
+  encs.forEach(g => { g.scale.setScalar(Math.max(.001, sm(0, 1, encK))); g.rotation.x = 0; });
+  // x-ray of the body (IMU, computer, wires)
+  const xr = Math.max(win(t, A[15] - .2, B[22] + .3, .45), win(t, A[24] - .1, B[25] + .3, .4) * .9);
+  xrayBody(xr);
+  imu.children[0].material.color.setHex(0x8ea6ff); axisArrows.visible = tilt > .2;
+  // ---------- girl ----------
+  { const c = sm(A[2] - .1, A[2] + .5, t) * (1 - sm(B[8] + .3, B[8] + 1.0, t)), nose = sm(A[3] - .1, A[3] + .7, t) * (1 - sm(A[5] + 1.6, A[5] + 2.4, t));
+    gpose({shoulderR: [-.2, 0, 0], elbowR: [-.3, 0, 0], head: [-.05, -.15 * (1 - c), 0], shoulderL: [-.2, 0, .06], elbowL: [-.55, 0, 0]});
+    if (nose > .001) { // CCD IK: right hand to the nose
+      girl.updateMatrixWorld(true); const hm = J(girl, 'headMesh'), hb = new THREE.Box3().setFromObject(hm), hc = hb.getCenter(new THREE.Vector3()), hr = (hb.max.x - hb.min.x) / 2;
+      const tgt = hc.clone().add(V(hr * 1.05 + .035, -hr * .12, -.01));
+      const eff = J(girl, 'handR'), chain = [J(girl, 'elbowR'), J(girl, 'shoulderR')];
+      const q0 = chain.map(j => j.quaternion.clone());
+      for (let it = 0; it < 12; it++) for (const j of chain) { girl.updateMatrixWorld(true); const jp = W3(j), e = W3(eff); const a = e.sub(jp).normalize(), b = tgt.clone().sub(jp).normalize();
+        const wq = new THREE.Quaternion().setFromUnitVectors(a, b); const pq = j.parent.getWorldQuaternion(new THREE.Quaternion()); const jq = j.getWorldQuaternion(new THREE.Quaternion());
+        const nq = wq.multiply(jq); j.quaternion.copy(pq.invert().multiply(nq)); }
+      chain.forEach((j, i) => { const q1 = j.quaternion.clone(); j.quaternion.copy(q0[i]).slerp(q1, sm(0, 1, nose)); }); }
+    setExpression(girl, t > B[4] + .2 && t < A[5] + 1.5 ? 'happy' : 'calm');
+    const f = girl.userData.face; if (f && c > .5 && nose > .1) f.eyes.forEach(e => e.scale.y = .12); }
+  // ---------- inner ear ----------
+  // ---------- camera ----------
+  const zD = dog.position.z, yD = dog.position.y + .52;
+  const HD = W3(head), HF = W3(hipN.FL), KF = W3(kneeN.FL), FF = W3(footN.FL), BD = W3(body);
+  const RZ = zc(S1), RY = HL + .45, DF = [0, yD - .05, zD - .1];
+  const EYE0 = [[3.9, 1.5, Z0 + .5], [0, yD - .1, zD - .05]];
+  const EYE1 = [[3.4, 1.55, zD - .3], [0, yD - .1, zD - .15]];
+  const HEAD = [[.55, yD + .6, zD - 1.6], [0, yD, zD - .45]];
+  const GRL = [[BENCH.x + 1.75, HL + 1.25, BENCH.z + .55], [BENCH.x + .05, HL + .85, BENCH.z]];
+  const GRL2 = [[BENCH.x + 1.55, HL + 1.05, BENCH.z - .55], [BENCH.x + .1, HL + .82, BENCH.z + .05]];
+  const SIDE = [[1.25, HL + 1.05, RZ - 2.0], [-.15, HL + .45, RZ + .1]];
+  const HIPC = [[2.1, HL + .75, RZ - .5], [.19, HL + .42, RZ - .4]];
+  const KNC = [[2.0, HL + .58, RZ - .85], [.19, HL + .3, RZ - .55]];
+  const IMUC = [[1.25, HL + 1.55, RZ - 1.6], [0, HL + .48, RZ]];
+  const LEN = [[2.2, HL + .65, RZ - .6], [.19, HL + .3, RZ - .55]];
+  const CHN = [[2.15, HL + .58, RZ - 1.0], [.19, HL + .28, RZ - .6]];
+  const REH = [[2.8, HL + 3.0, 2.2], [0, HL + .4, RZ - .4]];
+  const FAST = [[1.3, yD + 1.05, zD - 2.0], [0, yD - .1, zD]];
+  const CTC = [[2.3, yD + .25, zD - .2], [.1, yD - .3, zD - .25]];
+  const WIDE = [[.8, HT + 1.5, Z2E - 1.8], [0, yD - .1, zD]];
+  const STAIR = [[-.4, HT + 2.2, Z2E - 2.6], [0, yD, zD + .6]];
+  const END0 = [[3.9, HT + 1.5, zc(S2) + .5], [0, HT + .32, zc(S2) - .05]];
+  const kf = [k(0, EYE0), k(A[1] - .1, EYE1), k(A[1] + .35, HEAD), k(B[1] + .2, HEAD), k(A[2] + .35, GRL), k(B[4], GRL), k(A[5] + .3, GRL2), k(B[8], GRL2),
+    k(A[9] + .35, SIDE), k(B[9], SIDE), k(A[10] + .35, HIPC), k(B[12], HIPC), k(A[13] + .3, KNC), k(B[14], KNC), k(A[15] + .3, IMUC), k(B[16], IMUC),
+    k(A[17] + .3, LEN), k(B[17], LEN), k(A[18] + .3, CHN), k(B[22], CHN), k(A[23] + .3, REH), k(B[23] + .2, REH),
+    k(A[24] + .4, FAST), k(B[25], FAST), k(A[26] + .35, CTC), k(B[29], CTC), k(A[30] + .35, WIDE), k(B[31], WIDE), k(A[32], STAIR), k(B[32] + .3, STAIR), k(A[33] + .3, END0), k(END, END0)];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('follow')) { cp = V(2.2, yD + .1, zD); ct = V(0, yD - .25, zD); }
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- inner ear fly-in ----------
+  { const ek = win(t, A[16] - .25, B[16] + .4, .45); EAR.userData.rest ??= null; const rest = (() => { const c0 = cp, d = ct.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(d, V(0, 1, 0)).normalize(); return c0.clone().addScaledVector(d, 1.5).addScaledVector(rt, -.2).add(V(0, .12, 0)); })();
+    if (ek > .001) { EAR.visible = true; flyIn(EAR, st.cam, ek, {side: 'right', dist: 1.0, spin: 1.2, rest}); EAR.rotation.y += t * .5 - (EAR.userData.lastT || 0) * 0; } else EAR.visible = false; }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 1.9;
+  ECARD.set(t, {show: win(t, A[11] + .1, B[14] + .2, .3), pos: vp(cp, ct, D, -D * .1, D * .2), face: cp, target: t < A[13] ? W3(encs[0]) : W3(encs[1])});
+  TCARD.set(t, {show: win(t, A[15] + .1, A[16] + .2, .3), pos: vp(cp, ct, D, -D * .1, D * .2), face: cp, target: W3(imu)});
+  CNT.n = 420 * Math.max(0, t - A[24]) * sm(A[24], A[24] + .3, t);
+  CCARD.set(t, {show: win(t, A[24] + .2, B[25] + .25, .3), pos: vp(cp, ct, D, -D * .1, D * .2), face: cp, target: null});
+  // motor force trace: spikes when the FL foot lands
+  { const sw = LEGSTATE.FL.sw; const land = sw < .5 && (CUR.prev ?? 0) > .5; CUR.prev = sw; CUR.spike = land ? 1 : (CUR.spike || 0) * .86;
+    if (Math.floor(t * 30) !== CUR.f) { CUR.f = Math.floor(t * 30); CUR.hist.push(sw > .5 ? .08 : .25 + .65 * CUR.spike); if (CUR.hist.length > 60) CUR.hist.shift(); } }
+  FCARD.set(t, {show: win(t, A[27] + .2, B[29] + .2, .3), pos: vp(cp, ct, D, -D * .1, D * .2), face: cp, target: W3(kneeN.FL)});
+  lantern.material.emissiveIntensity = .7;
+  PL.update(t, ct);
+  const rh = sm(A[23], A[23] + .3, t) * (1 - sm(B[23] + .1, A[24] + .5, t));
+  st.renderer.toneMappingExposure *= (1 - .7 * (1 - sm(1.2, 2.8, t))) * (1 - .22 * rh);
+  const fov = 40 + 14 * sm(A[1] - .6, A[1] + .3, t) + 5 * win(t, A[10], B[22], .5) + 5 * win(t, A[26], B[29], .5) - 8 * sm(A[33], A[33] + .6, t);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    ECARD.leader(t2); TCARD.leader(t2); FCARD.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(HD, 'מצלמות מכוסות', A[1] + .2, B[1] + .4, -120, 230);
+    // girl: joint dots (shoulder, elbow, wrist) + muscle dot
+    { const al = win(t2, A[5] + .1, B[8] + .2, .3); if (al > .01) { const pts = ['shoulderR', 'elbowR', 'handR', 'neck'].map(n => J(girl, n)).filter(Boolean).map(o => PJ(W3(o)));
+      c.save(); c.globalAlpha = al; c.strokeStyle = 'rgba(142,166,255,.8)'; c.lineWidth = 4; c.setLineDash([10, 8]); c.beginPath(); pts.slice(0, 3).forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.setLineDash([]);
+      pts.slice(0, 3).forEach(([x, y], i) => { const pu = 1 + .25 * Math.sin(t2 * 6 + i); c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, 11 * pu, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 11 * pu, 0, 7); c.stroke(); }); c.restore(); } }
+    if (J(girl, 'elbowR')) { tag(W3(J(girl, 'elbowR')), 'מפרקים', A[5] + .6, B[8] + .2, 190, 150); tag(W3(J(girl, 'shoulderR')), 'שרירים', A[5] + .2, B[8] + .2, 170, -170); }
+    // robot: encoders, angle arcs, lengths, chain → foot
+    tag(W3(encs[0]), 'חיישן', A[10] + .1, A[11] + .3, 170, -200); tag(W3(encs[0]), 'מנוע', A[11] - .2, A[11] + .5, -170, 190);
+    const P = v => PJ(v);
+    const [hx, hy] = P(HF), [kx, ky] = P(KF), [fx, fy] = P(FF);
+    const arc = (cx, cy, a0, a1, r, lab, al) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.strokeStyle = '#8ea6ff'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1)); c.stroke();
+      c.font = '800 46px Rubik'; c.textAlign = 'center'; c.textBaseline = 'middle'; const am = (a0 + a1) / 2; const lx = cx + Math.cos(am) * (r + 52), ly = cy + Math.sin(am) * (r + 52);
+      c.fillStyle = 'rgba(16,20,36,.82)'; c.beginPath(); c.roundRect(lx - 62, ly - 32, 124, 64, 32); c.fill(); c.fillStyle = '#fff'; c.fillText(lab, lx, ly + 2); c.restore(); };
+    const seg = (x0, y0, x1, y1, al, col = '#8ea6ff', w = 9) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); };
+    const dot = (x, y, al, r = 12) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke(); c.restore(); };
+    const aT = Math.atan2(ky - hy, kx - hx), aS = Math.atan2(fy - ky, fx - kx), aBack = Math.atan2(hy - ky, hx - kx);
+    // knee bent / hip open (13–14)
+    const kA = Math.max(win(t2, A[13], B[14] + .1, .25), win(t2, A[19] + .5, B[22] + .2, .25)), hA = Math.max(win(t2, A[14], B[14] + .2, .25), win(t2, A[19], B[22] + .2, .25));
+    { let a0 = aBack, a1 = aS; if (Math.abs(a1 - a0) > Math.PI) a1 += a1 < a0 ? 2 * Math.PI : -2 * Math.PI; arc(kx, ky, a0, a1, 54, `${Math.round(ANG.knee)}°`, kA); }
+    { const down = Math.PI / 2; let a1 = aT; arc(hx, hy, down, a1, 64, `${Math.round(Math.abs(ANG.hip))}°`, hA); }
+    // lengths (17) + chain build (18–22)
+    const lA = win(t2, A[17] + .1, B[22] + .2, .25), l2 = Math.max(lA * 0, win(t2, A[20], B[22] + .2, .25));
+    seg(hx, hy, kx, ky, Math.max(lA, l2)); seg(kx, ky, fx, fy, Math.max(lA * sm(A[17] + .5, A[17] + .9, t2), l2));
+    if (lA > .01) { tag(HF.clone().lerp(KF, .5), 'אורך', A[17] + .15, A[18] - .1, 190, -60); tag(KF.clone().lerp(FF, .5), 'אורך', A[17] + .6, A[18] - .1, 190, 60); }
+    dot(hx, hy, Math.max(lA, kA, hA)); dot(kx, ky, Math.max(lA, kA, hA));
+    const fA = win(t2, A[22], B[22] + .3, .25); if (fA > .01) { c.save(); c.globalAlpha = fA; c.strokeStyle = '#ffffff'; c.lineWidth = 4; const r = 26 + 6 * Math.sin(t2 * 6);
+      c.beginPath(); c.arc(fx, fy, r, 0, 7); c.stroke(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.beginPath(); c.moveTo(fx + dx * (r + 6), fy + dy * (r + 6)); c.lineTo(fx + dx * (r + 22), fy + dy * (r + 22)); c.stroke(); } c.restore(); }
+    tag(FF, 'כף הרגל', A[22] + .1, B[22] + .3, -200, 150);
+    tag(W3(imu), 'מחשב', A[17] - .05, B[17] + .1, -170, -220);
+    if (EAR.visible) tag(W3(EAR), 'אוזן פנימית', A[16], B[16] + .3, -160, -190);
+    // fast loop (24–25): ghost leg chains on all four legs, flickering
+    { const al = win(t2, A[24] + .1, B[25] + .2, .25); if (al > .01) for (const L of LEGS) { const [a1, b1] = P(W3(hipN[L])), [a2, b2] = P(W3(kneeN[L])), [a3, b3] = P(W3(footN[L]));
+        const fl = .55 + .45 * Math.sin(t2 * 40 + L.length * 2 + (L === 'FR' ? 1 : 0)); seg(a1, b1, a2, b2, al * fl, '#8ea6ff', 6); seg(a2, b2, a3, b3, al * fl, '#8ea6ff', 6); dot(a1, b1, al * fl, 8); dot(a2, b2, al * fl, 8); dot(a3, b3, al * fl, 8); } }
+    // contact (26–29): force arrow up at every FL/FR touchdown + 'דרך'
+    { const al = win(t2, A[27] - .1, B[29] + .2, .25); if (al > .01) for (const L of ['FL', 'BL']) { const st2 = LEGSTATE[L]; if (st2.sw > .5) continue; const [x, y] = P(W3(footN[L]).add(V(0, -.03, 0)));
+        const pu = sm(0, 1, al); c.save(); c.globalAlpha = pu; c.strokeStyle = '#4f6fe0'; c.fillStyle = '#4f6fe0'; c.lineWidth = 10; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + 10); c.lineTo(x, y - 70); c.stroke();
+        c.beginPath(); c.moveTo(x - 20, y - 62); c.lineTo(x, y - 96); c.lineTo(x + 20, y - 62); c.fill(); c.restore(); } }
+    tag(FF, 'דרך ✓', A[29], B[29] + .3, -190, 120);
+    tag(W3(kneeN.FL), 'מנוע', A[28], B[28] + .3, 190, -190);
+    tag(HD, 'בלי מצלמות', A[32] - .1, B[32] + .3, -150, -210);
+    if (window.DBG) { tag(HF, 'HF', 0, 99, 80, -80); tag(FF, 'FF', 0, 99, -80, 80); }
+  }};
+});
+st.ready();
+</script></body></html>
