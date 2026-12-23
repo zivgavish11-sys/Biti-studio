@@ -833,6 +833,25 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2026-12-25 18:00 Israel IG 6b2a1de2b3b57be55d2669a2 / FB 6b2a1de257f52dcb1106f85c / TikTok 6b2a1de2b73269c5662b2a41 (nightly build 22.12, Ziv pre-approved 16.12). 55.4 s, occ + QA PASS (loop WARN). Fresh world: Haifa stone stairway at golden hour (two flights + landing, open side over a terraced garden, left houses with shutters, bougainvillea, wall lantern, bay below). Generic quadruped (pro/quadruped) with cameras taped, own stateless crawl-gait + 2-link IK on real treads; teen girl style D on the landing bench, eyes closed + CCD-IK hand to nose; encoders on hip/knee, body x-ray (IMU + board + wires), inner-ear canals flyIn, angle arcs + lengths + foot crosshair, counter, contact force arrows. Buffer asset 6b2a1d5fffe73299a48dd38a. Caption factcheck 22.12 (1 fix applied: 'בגוף וברגליים'). DM: episodes/ep057-proprio/dm.md. Media: media-ep057-proprio."
+  },
+  {
+   "id": null,
+   "slug": "ep052-exobelt",
+   "date": "2026-12-26",
+   "status": null,
+   "scheduled": null,
+   "look": "pro-v3",
+   "light": "pro",
+   "frame0": "eye",
+   "type": "buy",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם יוצאים לטיול עם חגורה כזאת? כן או לא.",
+    "keyword": "חגורה",
+    "biti": []
+   },
+   "posted": "scheduled Buffer 2026-12-26 18:00 Israel IG 6b2b6c730e2d6912ecdbe61f / FB 6b2b6c74e4cc67a486f10ec0 / TikTok 6b2b6c74c966e5f43c143d67 (nightly build 23.12, Ziv pre-approved 16.12). 45.5 s, occ + QA PASS (loop WARN). Fresh world: media hillTrail52 (pine/olive hill trail, stone steps, top railing) extended with my own rolling hills, valley view + white village, instanced pines/olives/rocks, gravel path below. Female hiker style D + generic hip exo (hipBelt52, no brand on screen): belt pops in on 'אבל יש חגורה', orbit over belt/motors/strut/strap, belt x-ray (motion sensors, computer), live gait-phase card, assist arc + deep-blue force arrows lift/push, muscle-force bars, full camera circle, crane re-hook, learn-the-gait waveform, second hiker walking DOWN for 'בירידה', terrain card, top viewpoint end. Buffer asset 6b2b6b889799ba0187cd7b4b. Caption factcheck 23.12 (2 soft fixes applied: hip-only sensors, carbon 'בדגמים רבים'). DM: episodes/ep052-exobelt/dm.md. Media: media-ep052-exobelt."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
