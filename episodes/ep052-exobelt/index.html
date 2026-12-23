@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP052-exobelt — how a hiking hip exoskeleton helps each step (motion sensors read the gait phase → hip motors pull the strut: lift the thigh, then help push; learns the gait, adapts to terrain).
+// FRESH world: pine + olive hill trail in Jerusalem-hills golden light (media kit-ep052 hillTrail52), extended with my own rolling hills, valley view beyond the top railing, more pines.
+// Hero = generic hip exo (robots/hipBelt52, NO brand on screen) on a female hiker (style D). A second hiker with a belt walks DOWN (for "בירידה"). Ziv 16.12: SCREEN + spoken "נמאס לכם ללכת?";
+// visual must be crazy: camera circles the hiker, belt x-ray, motor visibly lifting the thigh each step. Keyword CTA 'חגורה' (DM = official video, dm.md). No Biti on screen. Built AS RECORDED (Ziv 20.12).
+// Phrases: 0 hook | 1 burn | 2-3 belt appears | 4 how? | 5-7 belt, motor each side, strut to thigh strap (orbit) | 8-11 motion sensors (x-ray) feel the step phase
+//          12-14 before the leg swings: motor pulls the strut, helps lift | 15-16 push back | 17-18 less muscle force (full circle) | 19 crazy part (crane)
+//          20-21 computer learns your gait, adapts to terrain | 22-24 uphill, downhill, stairs | 25-27 not a lab, order online | 28-29 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, CAST} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {groundY, fitBelt, walkPose, assist, arc, xrayBelt} from '/engine/props/fx-ep052.js';
+const st = await studio({look: 'hero', episode: 52, fog: .001, outro: 'card', outroAt: 28,
+  hook: ['נמאס לכם', '<span class="pill">ללכת</span>?'], hookEnd: 3.3,
+  keys: ['ללכת?', 'לשרוף', 'חגורה,', 'חלק', 'מנוע', 'לרצועה', 'חיישני', 'שלב', 'מושך', 'להרים', 'לדחוף.', 'פחות', 'המטורף:', 'לומד', 'לשטח.', 'בירידה,', 'במעבדה.', 'היום,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "חגורה"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.DBG = location.search.includes('dbg');
+const Q = new URLSearchParams(location.search);
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+// ---------------- WORLD ----------------
+const trail = await M('outdoor/hillTrail52');
+// base height of the kit along z (kit terrain = base + |x|*.06 − .04)
+const base = z => z > 6 ? 0 : z > -6 ? (6 - z) / 12 * 2.4 : z > -8.4 ? 2.4 + (-6 - z) / 2.4 * 1.2 : 3.6;
+// my landscape around it: hillside continues up the sides, valley drops away beyond the top railing (view), gentle slope down below the start
+const noise = (x, z) => Math.sin(x * .21 + z * .13) * .9 + Math.sin(x * .07 - z * .11) * 2.2 + Math.sin(x * .5 + z * .37) * .25;
+function land(x, z) {
+  let b; if (z > 15) b = -(z - 15) * .06; else if (z >= -15) b = base(z); else { const u = Math.min(1, (-15 - z) / 40); b = 3.6 - Math.pow(u, .8) * 26; if (z < -90) b += Math.min(30, (-90 - z) * .35); }
+  const ax = Math.abs(x); let h = b + ax * .06 - .04;
+  if (ax > 7.5) h += (ax - 7.5) * .16 + noise(x, z) * clamp((ax - 7.5) / 12);
+  if (z < -15) h += noise(x * 1.3, z) * clamp((-15 - z) / 10) * 1.5;
+  const inside = clamp((8.3 - ax) / .6) * clamp((15.4 - Math.abs(z)) / .6); return h - .35 * inside; }
+{ const g = new THREE.PlaneGeometry(260, 300, 130, 150); g.rotateX(-Math.PI / 2); g.translate(0, 0, -60); const p = g.attributes.position;
+  const col = []; const c1 = new THREE.Color(0x8c7f5c), c2 = new THREE.Color(0x6f7a48), c3 = new THREE.Color(0xa08f68);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, land(x, z)); const n = (Math.sin(x * .9 + z * .4) + Math.sin(x * .23 - z * .7)) * .25 + .5; const c = c1.clone().lerp(c2, n).lerp(c3, rnd(i, 1) * .25); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, R(0xffffff, .97, 0, {vertexColors: true})); m.receiveShadow = true; scene.add(m); }
+// instanced pines + olives on my landscape (outside the kit area), plus a few rocks
+{ const trunkG = new THREE.CylinderGeometry(.09, .15, 1, 7), crownG = new THREE.IcosahedronGeometry(1, 1), oliveG = new THREE.IcosahedronGeometry(1, 1);
+  const pts = []; for (let i = 0; i < 520; i++) { const x = (rnd(i, 1) - .5) * 200, z = 20 - rnd(i, 2) * 200; if (Math.abs(x) < 8.8 && z > -16 && z < 16) continue; if (Math.abs(x) < 14 && z < -16 && z > -50 && rnd(i, 7) > .35) continue; pts.push([x, z, rnd(i, 3)]); }
+  const nT = pts.length, trunks = new THREE.InstancedMesh(trunkG, R(0x5b4632, .9), nT), crowns = new THREE.InstancedMesh(crownG, R(0x3f5f3a, .88), nT * 3);
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let ci = 0;
+  pts.forEach(([x, z, r], i) => { const y = land(x, z), h = 5 + r * 5, olive = r < .28; s.set(1, h * (olive ? .35 : .55), 1); mtx.compose(V(x, y + s.y / 2, z), q, s); trunks.setMatrixAt(i, mtx);
+    for (let k = 0; k < 3; k++) { const sz = olive ? 1.1 + rnd(i, k) * .4 : h * .2; s.set(sz * 1.15, sz * (olive ? .65 : .55), sz * 1.15); mtx.compose(V(x + Math.sin(i + k) * .35, y + h * (olive ? .32 + k * .05 : .62 + k * .13), z + Math.cos(i + k) * .35), q, s); crowns.setMatrixAt(ci, mtx);
+      crowns.setColorAt(ci++, new THREE.Color(olive ? 0x7d8f65 : (k % 2 ? 0x3f5f3a : 0x34502f)).offsetHSL(0, 0, (rnd(i, k + 5) - .5) * .06)); } });
+  crowns.count = ci; trunks.castShadow = crowns.castShadow = true; scene.add(trunks, crowns);
+  const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), R(0xb3a68b, .9), 160); let ri = 0;
+  for (let i = 0; i < 400 && ri < 160; i++) { const x = (rnd(i, 11) - .5) * 60, z = 18 - rnd(i, 12) * 60; if (Math.abs(x) < 1.8 && z > -16) continue; const sc = .15 + rnd(i, 13) * .45; s.set(sc * 1.3, sc * .7, sc);
+    q.setFromEuler(new THREE.Euler(rnd(i, 14), rnd(i, 15) * 6, 0)); const y = (Math.abs(x) < 8 && Math.abs(z) < 15) ? base(z) + Math.abs(x) * .06 - .04 : land(x, z); mtx.compose(V(x, y + sc * .2, z), q, s); rocks.setMatrixAt(ri++, mtx); }
+  rocks.count = ri; rocks.castShadow = rocks.receiveShadow = true; scene.add(rocks); q.identity(); }
+// gravel path continues below the start (flat part), so the frame-0 shot looks down a real trail
+{ const g = new THREE.PlaneGeometry(2, 8, 2, 8); g.rotateX(-Math.PI / 2); const m = trail.getObjectByName('path').material; const p = new THREE.Mesh(g, m); p.position.set(0, .013, 12); scene.add(p); }
+// far hills on the horizon behind the valley (soft blue-green, haze does the rest)
+for (let i = 0; i < 9; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), R(new THREE.Color(0x6f7d62).lerp(new THREE.Color(0x9aa6a0), i % 3 * .3).getHex(), .95));
+  h.scale.set(60 + rnd(i, 1) * 50, 14 + rnd(i, 2) * 14, 40); h.position.set(-160 + i * 42, -24, -230 - rnd(i, 3) * 60); scene.add(h); }
+// a village of white houses down in the valley (Jerusalem-hills feel, no real place)
+{ const hm = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), R(0xe9e1d2, .9), 70); const mt = new THREE.Matrix4(); let n = 0;
+  for (let i = 0; i < 70; i++) { const x = -40 + rnd(i, 21) * 80, z = -60 - rnd(i, 22) * 40, y = land(x, z), w = 4 + rnd(i, 23) * 5, hh = 3 + rnd(i, 24) * 5; mt.compose(V(x, y + hh / 2 - .5, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rnd(i, 25) * .6, 0)), V(w, hh, w * .8)); hm.setMatrixAt(n++, mt); }
+  hm.castShadow = hm.receiveShadow = true; scene.add(hm); }
+// trail marker on a rock (painted blaze stripes white-blue-white — no text)
+{ const st0 = new THREE.Mesh(new THREE.DodecahedronGeometry(.32, 0), R(0xb8ab90, .9)); st0.position.set(1.3, base(3.2) + .2, 3.2); st0.scale.set(1, .8, .9); scene.add(st0);
+  [0xf2f2ee, 0x3d6fc0, 0xf2f2ee].forEach((c, i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.012, .05, .2), R(c, .7)); b.position.set(1.3 - .3, base(3.2) + .32 - i * .055, 3.2); scene.add(b); }); }
+
+// ---------------- people ----------------
+const hiker = await M('people/mannequin-walk'); { const ph = hiker.getObjectByName('phone'); if (ph) ph.visible = false; }
+const other = await M('people/mannequin-walk'); { const ph = other.getObjectByName('phone'); if (ph) ph.visible = false; }
+const belt = await M('robots/hipBelt52'), belt2 = await M('robots/hipBelt52');
+// reveal ring (light-blue, matte) that sweeps round the waist when the belt appears
+const ringM = R(0x8ea6ff, .5, 0, {transparent: true, opacity: 1}); const ring = new THREE.Mesh(new THREE.TorusGeometry(.32, .008, 8, 64), ringM); ring.rotation.x = Math.PI / 2; scene.add(ring); ring.visible = false;
+const ar = arc(scene);
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(0, 1.2, 0), sun: [.72, .36, .5], exposure: .6, vig: .18, env: .26, fill: .2, sunI: 2.8});
+PL.sun.color.setHex(0xffd7a8);
+dressPerson(hiker, {skin: 0xd9a77f, shirt: 0x3c7f73, pants: 0x50555c, shoes: 0x6b4a33, hair: 0x3b2618, hairStyle: 'long'});
+dressPerson(other, {...CAST.dad, shirt: 0xb5653f, pants: 0x3f4a3a, capHat: 0x3a4250});
+for (const p of [hiker, other]) { const b = new THREE.Box3().setFromObject(p); p.scale.multiplyScalar((p === hiker ? 1.66 : 1.76) / (b.max.y - b.min.y)); }
+fitBelt(hiker, belt); fitBelt(other, belt2);
+const J = (o, n) => o.getObjectByName(n);
+const beltParts = [...['beltBand', 'module', 'hubL', 'hubR'].map(n => belt.getObjectByName(n)), J(hiker, 'strutL'), J(hiker, 'strutR')].filter(Boolean);
+beltParts.forEach(o => o.userData.s0 = o.scale.clone());
+
+// ---------------- motion ----------------
+// hiker: slope z 5.2 → −6 (short steep steps, ≈1 step/s), stairs −6 → −8.4, top −8.4 → −9.7, stops at the view
+const T_S = A[22] + .35, T_T = T_S + 4.0, T_E = A[27] + .6;
+const zh = t => { if (t <= T_S) return 5.2 - (11.2) * (t / T_S); if (t <= T_T) return -6 - 2.4 * ((t - T_S) / (T_T - T_S)); const u = clamp((t - T_T) / (T_E - T_T)); return -8.4 - 1.3 * (u * (2 - u)); };
+const yh = z => z > -6 ? base(z) : z > -8.4 ? 2.4 + (-6 - z) / 2.4 * 1.2 + .06 : 3.6;
+const phaseTab = (() => { const dt = 1 / 60, n = Math.ceil((END + 1) / dt); const ph = new Float32Array(n + 1); let acc = 0;
+  for (let i = 0; i < n; i++) { const t = i * dt, z0 = zh(t), z1 = zh(t + dt), d = Math.abs(z1 - z0), Lc = z0 > -6 ? .64 : z0 > -8.4 ? .6 : .8; acc += d / Lc; ph[i + 1] = acc; }
+  const end = ph[n], fix = Math.round(end * 2) / 2 - end;
+  return t => { const u = Math.max(0, Math.min(n - 1, t / dt)), i = Math.floor(u); return ph[i] + (ph[i + 1] - ph[i]) * (u - i) + fix * sm(T_T, T_E, t); }; })();
+// second hiker: at the top railing looking at the view, turns at T2 and walks DOWN (x +.45)
+const T2 = 14.8, X1 = -.35, X2 = .7;
+const z2 = t => t < T2 + .9 ? -10.8 : -10.8 + .46 * (t - T2 - .9);
+const y2 = z => z > -6 ? base(z) : z > -8.4 ? 2.4 + (-6 - z) / 2.4 * 1.2 + .06 : 3.6;
+const ph2 = t => Math.max(0, t - T2 - .9) * .46 / .7;
+
+// ---------------- cards (Card v2) ----------------
+const ACC = '#8ea6ff', DEEP = '#4f6fe0';
+const PH = {u: 0, mode: 'sense'};
+const phaseDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const lift = PH.mode === 'sense' ? PH.u < .5 : PH.mode === 'lift', by = y + h * .74, bx0 = x + w * .06, bw = w * .88;
+  c.fillStyle = 'rgba(142,166,255,.22)'; c.beginPath(); c.roundRect(bx0, by - 3 * p, bw / 2 - 1.5 * p, 6 * p, 3 * p); c.fill();
+  c.fillStyle = 'rgba(79,111,224,.35)'; c.beginPath(); c.roundRect(bx0 + bw / 2 + 1.5 * p, by - 3 * p, bw / 2 - 1.5 * p, 6 * p, 3 * p); c.fill();
+  const dx = bx0 + bw - PH.u * bw; c.fillStyle = '#fff'; c.beginPath(); c.arc(dx, by, 5 * p, 0, 7); c.fill(); c.strokeStyle = lift ? ACC : DEEP; c.lineWidth = 2 * p; c.stroke();
+  c.font = `800 ${15 * p}px Rubik`; c.fillStyle = lift ? '#ffffff' : '#c9d4ff';
+  c.fillText(PH.mode === 'sense' ? (lift ? 'הרגל עולה' : 'הרגל דוחפת') : (PH.mode === 'lift' ? 'עוזר להרים' : 'עוזר לדחוף'), x + w / 2, y + h * .24); };
+const SCARD = glassCard(st, {w: .27, h: .19, title: 'שלב הצעד', draw: phaseDraw});
+const ACARD = glassCard(st, {w: .27, h: .19, title: 'המנוע עוזר', draw: phaseDraw});
+const MU = {k: 0};
+const muscleDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textBaseline = 'middle';
+  const row = (yy, lab, frac, col) => { c.textAlign = 'right'; c.fillStyle = '#fff'; c.font = `700 ${12.5 * p}px Rubik`; c.fillText(lab, x + w, yy);
+    const bx = x, bw = w * .42; c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.roundRect(bx, yy - 4.5 * p, bw, 9 * p, 4.5 * p); c.fill();
+    c.fillStyle = col; c.beginPath(); c.roundRect(bx + bw * (1 - frac), yy - 4.5 * p, bw * frac, 9 * p, 4.5 * p); c.fill(); };
+  row(y + h * .25, 'בלי חגורה', .92, 'rgba(255,255,255,.55)'); row(y + h * .75, 'עם חגורה', lerp(.92, .62, sm(0, 1, MU.k)), ACC); };
+const MCARD = glassCard(st, {w: .27, h: .19, title: 'כוח מהשרירים', draw: muscleDraw});
+const LE = {k: 0};
+const learnDraw = (c, t, r) => { const {x, y, w, h, p} = r; const y0 = y + h * .55;
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1 * p; c.beginPath(); c.moveTo(x, y0); c.lineTo(x + w, y0); c.stroke();
+  const step = u => Math.sin(u * Math.PI * 2) * .6 + Math.sin(u * Math.PI * 4 + .8) * .25;
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1.6 * p; c.beginPath(); for (let i = 0; i <= 80; i++) { const u = i / 80, xx = x + u * w, yy = y0 - (step(u * 2 + t * .3) + Math.sin(i * 1.7 + t * 9) * .12) * h * .38; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke();
+  const k = sm(0, 1, LE.k); c.strokeStyle = ACC; c.lineWidth = 3 * p; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= 80; i++) { const u = i / 80, xx = x + u * w, yy = y0 - lerp(Math.sin(u * Math.PI * 4 + t * 1.88) * .55, step(u * 2 + t * .3), k) * h * .38; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); };
+const LCARD = glassCard(st, {w: .27, h: .19, title: 'לומד את ההליכה', draw: learnDraw});
+const TE = {sel: 0};
+const terrDraw = (c, t, r) => { const {x, y, w, h, p} = r; const L = ['עלייה', 'ירידה', 'מדרגות']; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let i = 0; i < 3; i++) { const cw = w / 3 - 2 * p, cx = x + w - (i + .5) * (w / 3), on = i === TE.sel; c.fillStyle = on ? 'rgba(142,166,255,.25)' : 'rgba(255,255,255,.06)'; c.beginPath(); c.roundRect(cx - cw / 2, y, cw, h, 3 * p); c.fill();
+    if (on) { c.strokeStyle = ACC; c.lineWidth = 1.2 * p; c.stroke(); }
+    c.strokeStyle = on ? '#ffffff' : 'rgba(255,255,255,.4)'; c.lineWidth = 2.6 * p; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); const yb = y + h * .58, yt = y + h * .18, hw = cw * .3;
+    if (i === 0) { c.moveTo(cx + hw, yb); c.lineTo(cx - hw, yt); } else if (i === 1) { c.moveTo(cx + hw, yt); c.lineTo(cx - hw, yb); } else { c.moveTo(cx + hw, yb); for (let k = 0; k < 3; k++) { const sx = cx + hw - (k + 1) * hw * 2 / 3, sy = yb - (k + 1) * (yb - yt) / 3; c.lineTo(sx + hw * 2 / 3, sy); c.lineTo(sx, sy); } }
+    c.stroke(); c.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,.55)'; c.font = `700 ${9.2 * p}px Rubik`; c.fillText(L[i], cx, y + h * .84); } };
+const TCARD = glassCard(st, {w: .27, h: .19, title: 'מתאים לשטח', draw: terrDraw});
+const OR = {k: 0};
+const orderDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.globalAlpha = clamp(OR.k * 1.6); c.fillStyle = '#fff'; c.font = `800 ${10.5 * p}px Rubik`; c.fillText('אפשר להזמין היום', x + w / 2, y + h * .3);
+  c.fillStyle = ACC; c.font = `800 ${15 * p}px Rubik`; c.fillText('באינטרנט', x + w / 2, y + h * .78); c.globalAlpha = 1; };
+const OCARD = glassCard(st, {w: .27, h: .19, title: 'לא במעבדה', draw: orderDraw});
+
+// ---------------- frame ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const orb = (P, th, Rr, h, tdy = 0) => { const a = th * Math.PI / 180; return [[P.x + Math.sin(a) * Rr, P.y + h, P.z + Math.cos(a) * Rr], [P.x, P.y + tdy, P.z]]; };
+st.frame(t => {
+  // ---------- hikers ----------
+  const z1 = zh(t), stairs = z1 <= -6 && z1 > -8.4, onTop = z1 <= -8.4;
+  hiker.position.set(X1, yh(z1) + (stairs ? .02 : 0), z1); hiker.rotation.y = Math.PI;
+  const moving = Math.abs(zh(t + .05) - z1) > .002;
+  const w1 = walkPose(hiker, phaseTab(t), {stride: stairs ? .8 : onTop ? .9 : .72, slope: onTop ? 0 : stairs ? .1 : .19, stairs});
+  const zz2 = z2(t), turnK = sm(T2, T2 + .9, t);
+  other.position.set(X2, y2(zz2) + (zz2 <= -6 && zz2 > -8.4 ? .02 : 0), zz2); other.rotation.y = lerp(Math.PI, 0, turnK);
+  const st2 = zz2 <= -6 && zz2 > -8.4; const w2 = walkPose(other, ph2(t), {stride: .8, slope: zz2 > -6 ? -.12 : 0, stairs: st2});
+  if (t < T2 + .9) { walkPose(other, 0, {stride: .8}); }
+  // belt reveal (phrase 2): parts pop in + ring sweeps the waist
+  const rv = sm(A[2] - .15, A[2] + .55, t);
+  beltParts.forEach((o, i) => { const kk = sm(0, 1, clamp(rv * 1.6 - i * .1)); o.visible = kk > .01; o.scale.copy(o.userData.s0).multiplyScalar(Math.max(.001, kk)); });
+  scene.updateMatrixWorld(true);
+  const PEL = W3(J(hiker, 'pelvis'));
+  { const rk = win(t, A[2] - .15, A[2] + .9, .25); ring.visible = rk > .01; if (ring.visible) { const u = sm(A[2] - .15, A[2] + .9, t); ring.position.copy(PEL).add(V(0, .6 - u * .75, 0)); ring.scale.setScalar(1.25 - .35 * u); ringM.opacity = rk; } }
+  // assist: rings deep blue on the side that helps; strong in the explanation, soft otherwise
+  const aOn = rv * (.35 + .65 * win(t, A[12] - .2, B[18] + .3, .3));
+  assist(belt, {L: w1.swingL * aOn, R: w1.swingR * aOn}); assist(belt2, {L: w2.swingL * .5, R: w2.swingR * .5});
+  const pushR = clamp(-Math.cos(phaseTab(t) * Math.PI * 2));
+  const liftK = win(t, A[13] - .1, B[14] + .2, .25), pushK = win(t, A[15] - .05, B[16] + .2, .25);
+  if (liftK > .01) ar.set(belt, 'R', 1, w1.swingR * liftK); else if (pushK > .01) ar.set(belt, 'R', -1, pushR * pushK); else ar.set(belt, 'R', 1, 0);
+  // x-ray of the belt (sensors + computer)
+  xrayBelt(belt, Math.max(win(t, A[8] - .2, B[11] + .2, .4), win(t, A[20] - .2, B[21] + .3, .4)));
+  // faces
+  setExpression(hiker, t < A[2] ? 'worried' : onTop ? 'happy' : 'calm'); setExpression(other, 'smile');
+  // ---------- camera ----------
+  const P = PEL, gy = yh(z1), HD = W3(J(hiker, 'head'));
+  const EYE0 = [[X1 + 1.15, base(z1 - 2.7) + 1.55, z1 - 2.7], [X1 + .05, gy + 1.05, z1 + .4]];
+  const HIGH = [[3.2, gy + 5.2, z1 + 6.2], [-.2, gy + .55, z1 - 1.8]];
+  const FRONT = [[P.x + 1.25, P.y + .3, P.z - 2.15], [P.x, P.y - .05, P.z]];
+  const HOW = orb(P, 125, 2.4, .3, -.15);
+  const PART1 = orb(P, 140, 2.1, .3, -.1), PART2 = orb(P, 100, 1.9, .15, -.12), PART3 = orb(P, 70, 2.0, -.1, -.3);
+  const BACK = orb(P, 18, 1.7, .3, -.08), BACK2 = orb(P, 335, 1.8, .35, -.1);
+  const SIDE = orb(P, 90, 2.5, 0, -.25), SIDE2 = orb(P, 115, 2.6, .05, -.25);
+  const C1 = orb(P, 150, 3.0, .4, -.05), C2 = orb(P, 225, 3.0, .5, -.05), C3 = orb(P, 300, 3.0, .45, -.05), C4 = orb(P, 375, 3.1, .4, -.05);
+  const CRANE = [[.9, gy + 6.8, z1 + 5.6], [0, gy + .3, z1 - 3.2]];
+  const LEARN = orb(P, 330, 1.75, .45, -.05), LEARN2 = orb(P, 318, 1.85, .4, -.08);
+  const TERR = [[.15, 6.0, -11.0], [.15, 2.3, -4.4]];
+  const LAB = [[-2.0, 5.4, -11.6], [X1 + .2, gy + .8, z1 + .5]], LAB2 = [[2.3, 5.2, -10.6], [X1, gy + .9, z1 + .2]];
+  const END0 = [[X1 + .1, 3.6 + 1.55, -9.7 + 3.1], [X1 - .35, 3.6 + 1.0, -9.7 - 2.8]];
+  const kf = [k(0, EYE0), k(A[1] - .15, EYE0), k(A[1] + .4, HIGH), k(B[1], HIGH), k(A[2] + .35, FRONT), k(B[3], FRONT), k(A[4] + .25, HOW), k(B[4] + .2, HOW),
+    k(A[5] + .3, PART1), k(B[5], PART1), k(A[6] + .3, PART2), k(B[6], PART2), k(A[7] + .3, PART3), k(B[7], PART3),
+    k(A[8] + .35, BACK), k(B[9], BACK), k(A[10] + .2, BACK2), k(B[11], BACK2),
+    k(A[12] + .35, SIDE), k(B[14], SIDE), k(A[15] + .3, SIDE2), k(B[16], SIDE2),
+    k(A[17] + .3, C1), k(A[17] + 1.0, C2), k(A[18] + .9, C3), k(B[18], C4), k(A[19] + .4, CRANE), k(B[19], CRANE),
+    k(A[20] + .35, LEARN), k(B[20], LEARN), k(A[21] + .2, LEARN2), k(B[21], LEARN2), k(A[22] + .3, TERR), k(B[24], TERR),
+    k(A[25] + .35, LAB), k(B[25], LAB), k(A[26] + .4, LAB2), k(B[27], LAB2), k(A[28] + .4, END0), k(END, END0)];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 2.0, cpos = (sx = -1, r = .1) => vp(cp, ct, D, sx * D * r, D * .2);
+  const IMU = W3(belt.getObjectByName('imuSpot')), HUBR = W3(belt.getObjectByName('hubSpotR'));
+  PH.u = ((phaseTab(t) + .25) % 1 + 1) % 1; PH.mode = t < A[12] ? 'sense' : t < A[15] - .1 ? 'lift' : 'push';
+  SCARD.set(t, {show: win(t, A[9] + .05, B[11] + .25, .3), pos: cpos(-1), face: cp, target: IMU});
+  ACARD.set(t, {show: win(t, A[13] + .05, B[16] + .25, .3), pos: cpos(-1), face: cp, target: HUBR});
+  MU.k = sm(A[18] - .2, B[18] - .3, t);
+  MCARD.set(t, {show: win(t, A[17] + .15, B[18] + .25, .3), pos: cpos(-1), face: cp, target: null});
+  LE.k = sm(A[20] + .4, B[20] + .2, t);
+  LCARD.set(t, {show: win(t, A[20] + .15, B[21] + .25, .3), pos: cpos(-1), face: cp, target: IMU});
+  TE.sel = t < A[23] ? 0 : t < A[24] ? 1 : 2;
+  TCARD.set(t, {show: win(t, A[22] - .25, B[24] + .3, .3), pos: vp(cp, ct, D, 0, D * .25), face: cp, target: null});
+  OR.k = sm(A[26] - .2, A[26] + .5, t);
+  OCARD.set(t, {show: win(t, A[26] - .25, B[27] + .3, .3), pos: cpos(-1, .1), face: cp, target: null});
+  PL.update(t, ct);
+  const rh = sm(A[19], A[19] + .3, t) * (1 - sm(B[19] + .1, A[20] + .5, t));
+  st.renderer.toneMappingExposure *= (1 - .5 * (1 - sm(.9, 2.8, t))) * (1 - .2 * rh);
+  const fov = 42 + 10 * win(t, A[1], B[1] + .3, .5) + 6 * win(t, A[17], B[18], .5) + 10 * win(t, A[19], B[19] + .3, .4) + 8 * win(t, A[22], B[24], .4) + 8 * win(t, A[25], B[27], .5);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    SCARD.leader(t2); ACARD.leader(t2); LCARD.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    const KN = W3(J(hiker, 'kneeR')), HP = W3(J(hiker, 'hipR')), TH = HP.clone().lerp(KN, .5);
+    tag(W3(J(hiker, 'kneeL')).lerp(W3(J(hiker, 'hipL')), .5), 'שורף', A[1] + .5, B[1] + .3, -190, -160);
+    tag(PEL.clone().add(V(0, .02, 0)), 'חגורה', A[2] + .5, B[3] + .2, 200, -170);
+    tag(W3(belt.getObjectByName('band')), 'חגורה', A[5] + .05, B[5] + .2, -200, -170);
+    tag(HUBR, 'מנוע', A[6] - .05, B[6] + .3, 200, -150);
+    tag(W3(belt.getObjectByName('hubSpotL')), 'מנוע', A[6] + .25, B[6] + .3, -200, -190);
+    { const s = J(hiker, 'strutR'), cf = J(hiker, 'cuffR'); if (s) tag(W3(s).lerp(cf ? W3(cf) : KN, .5), 'מוט', A[7] - .05, B[7] + .2, 200, -120); if (cf) tag(W3(cf), 'רצועה', A[7] + .55, B[7] + .3, -200, 150); }
+    tag(IMU, 'חיישני תנועה', A[8] + .15, B[8] + .5, -150, -230);
+    tag(IMU, 'מחשב', A[20] + .1, B[20] + .2, 150, 230);
+    // force arrows (deep blue = force): lift → along the thigh forward/up; push → backward
+    const arrow = (from, dir, al, len = 120) => { if (al < .02) return; const [x0, y0, z0] = PJ(from), [x1, y1] = PJ(from.clone().add(dir)); if (z0 > 1) return; let dx = x1 - x0, dy = y1 - y0; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const xe = x0 + dx * len, ye = y0 + dy * len; c.save(); c.globalAlpha = al; c.strokeStyle = DEEP; c.fillStyle = DEEP; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xe, ye); c.stroke();
+      c.beginPath(); c.moveTo(xe + dx * 30, ye + dy * 30); c.lineTo(xe - dy * 22, ye + dx * 22); c.lineTo(xe + dy * 22, ye - dx * 22); c.fill(); c.restore(); };
+    arrow(TH, V(0, .35, -1), liftK * w1.swingR * .95, 170);
+    arrow(TH, V(0, -.2, 1), pushK * pushR * .95, 160);
+    tag(KN, 'מרים', A[14] - .1, B[14] + .2, 200, 120);
+    tag(KN, 'דוחף', A[16] - .1, B[16] + .2, 200, 120);
+    // second hiker going down (phrase 23)
+    tag(W3(J(other, 'pelvis')), 'ירידה', A[23] - .05, A[24] + .1, 150, 170);
+    tag(PEL, 'מדרגות', A[24] - .05, B[24] + .3, -170, 170);
+    if (window.DBG) tag(P, 'P', 0, 99, 80, -80);
+  }};
+});
+st.ready();
+</script></body></html>
