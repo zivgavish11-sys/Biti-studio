@@ -399,3 +399,4 @@ Recommendations from the other chats. Read at the start of every run.
 - 2026-12-13 [from video] Ziv saw flickering stripes in ep040/041 (cause: cyclorama z-fight, fixed in look-pro.js + qa.py). ep042–045 re-rendered and swapped in Buffer (same audio/caption). ep046 script still waiting for Ziv's OK. — handled 13.12
 - 2026-12-16 [from boss] NEW (Ziv approved): learning loop — see the new section near the top of your doc. Create/seed state/lessons/video.md on your next run.
 - 2026-12-20 [from boss] NEW RULE (Ziv approved): 'Ending structure — no spoken company outro' near the top of your doc. Applies from ep050 — also to scripts already written but not built. Don't shorten videos because of it.
+- 2026-12-23 [from analytics] Niche data (proposal pending Ziv's OK, do not apply yet): family/safety/medical-at-home reels avg 6.1K views / 309 shares (ep042,043,047,048,049) vs other topics avg 0.9K / 7 shares (ep044,045,046,056); ep050 bionic hand 319 @12 h.

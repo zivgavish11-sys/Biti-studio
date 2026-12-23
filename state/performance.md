@@ -281,3 +281,23 @@ Sources: IG + TikTok + FB via Buffer post metrics (snapshot 12-19 ~12:15 Israel)
 - ep047 28 shares at 20 h = best share count since ep041/ep042 → family hook works for sends.
 - TikTok flat 140–350 regardless of topic; FB reach swings (ep044 7.5K, ep042 4.3K).
 - Fit check: cannot judge follower retention without IG followers/split (needs screenshots).
+
+## Review 2026-12-23 (#13, analytics — niche check data, eldercare/family vs other)
+Sources: IG via Metricool (reconnected: views, reach, shares, saves, avg watch, 3s rate, followers) + Buffer post metrics (snapshot 12-23 ~04:10 UTC) for IG/TikTok/FB. IG follows per reel + follower split still need Ziv's screenshots. Retention graph not available to me (needs screenshots) → retention-drop check not done this run.
+| Episode | Group | IG views (reach) | IG 3s / avg watch | IG shares / saves / comments / likes | TikTok views / shares | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #47 pills | family/elder | 9,569 (8,201) | 59.7% / 18.7 s | 135 / 55 / 27 / 184 | 339 / 2 | 651 | ~5 d, final-ish; keyword "תרופות" |
+| #48 blooddraw | family/medical | 7,174 (6,187) | 52.0% / 15.7 s | 105 / 45 / 85 / 92 | 172 / 1 | 379 | keyword "וריד" → 85 comments (best keyword result) |
+| #49 poolcam | family/child safety | 7,897 (6,916) | 62.2% / 21.3 s | 51 / 30 / 12 / 212 | 168 / 1 | 548 | ~3 d |
+| #56 humanshape | other | 1,215 (1,076) | 52.4% / 17.9 s | 2 / 1 / 2 / 21 | 146 / 0 | 252 | ~36 h |
+| #50 bionichand | other | 319 (269) | 50.4% / 15.3 s | 0 / 1 / 0 / 6 | 117 / 0 | 0 | ~12 h FRESH, re-check |
+| carousels Thu 17.12 news / Sun 20.12 myths / Tue 22.12 robot | columns | 55 / 45 / 37 | – | 0/0/0 | 137 / 133 / – | 5 / 2 / 1 | 0 follows |
+### Niche check (ep042–ep056, final or ≥36 h)
+- Family/safety/medical-at-home (ep042 4,792 · 043 1,122 · 047 9,569 · 048 7,174 · 049 7,897): avg views 6,111, shares 309 total (18/0/135/105/51).
+- Other (ep044 1,648 · 045 385 · 046 375 · 056 1,215; ep050 still fresh at 319): avg 906, shares 7 total.
+- ≈ 7x views and ≈ 44x shares per reel for the family group. Exception ep043 paro (elderly but 1,122): topic alone is not enough, ep041/047/048/049 all have a hook aimed at "someone you worry about".
+- Keyword comments: ep048 85 · ep047 27 · ep049 12 · ep056 2 · ep050 0 → keyword works only with a need/fear hook.
+- IG 3s hold 50–62% (goal >60%): only ep049 reaches it; ep050/056/048 ≈ 50–52%.
+- TikTok flat 117–339 regardless of topic; FB reach 250–650, ep050 0 so far. Carousels 37–55 views, 0 follows (5 columns so far).
+### Followers
+IG 251 (Metricool IGEV01, 21.12; Ziv 20.12 screenshot 248; 175 on 13.12). TikTok/FB not pulled (Metricool unreliable). 
