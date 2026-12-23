@@ -843,7 +843,7 @@
    "look": "pro-v3",
    "light": "pro",
    "frame0": "eye",
-   "type": "buy",
+   "type": "explainer",
    "cta": {
     "mid_follow_s": null,
     "end": "keyword",
