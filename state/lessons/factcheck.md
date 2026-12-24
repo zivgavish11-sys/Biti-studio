@@ -18,3 +18,4 @@
 - 2026-12-22 ep057 caption: worked — MIT News settled the stairs claim in one search; watch rate numbers that understate ("עשרות/מאות") and "only X" phrasing that drops a second sensor.
 - 2026-12-23 ep052 caption: worked — official page + 2 reviews in 3 fetches; watch body parts the device never touches (knee on a hip-only belt) and model-specific materials stated for the whole category. Note: old clone fetch hung → fresh --filter=blob:none clone worked.
 - 2026-12-24 news/20261224: worked — Humanoids Daily + Robot Report/eWeek settled 4 items fast; R&A News lacked TianYi payload/1,000 plan (Humanoids Daily has it); watch "הראשונים" history claims about big labs (OpenAI robotics since 2017).
+- 2026-12-24 ep059 caption: worked — DJI manuals settled RTH in 3 fetches; DJI store pages redirect (skip them); watch "good surface" examples (grass) that the vendor says can fail, and before/after timing words ("לפני ההמראה").
