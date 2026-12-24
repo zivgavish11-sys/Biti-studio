@@ -852,6 +852,25 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2026-12-26 18:00 Israel IG 6b2b6c730e2d6912ecdbe61f / FB 6b2b6c74e4cc67a486f10ec0 / TikTok 6b2b6c74c966e5f43c143d67 (nightly build 23.12, Ziv pre-approved 16.12). 45.5 s, occ + QA PASS (loop WARN). Fresh world: media hillTrail52 (pine/olive hill trail, stone steps, top railing) extended with my own rolling hills, valley view + white village, instanced pines/olives/rocks, gravel path below. Female hiker style D + generic hip exo (hipBelt52, no brand on screen): belt pops in on 'אבל יש חגורה', orbit over belt/motors/strut/strap, belt x-ray (motion sensors, computer), live gait-phase card, assist arc + deep-blue force arrows lift/push, muscle-force bars, full camera circle, crane re-hook, learn-the-gait waveform, second hiker walking DOWN for 'בירידה', terrain card, top viewpoint end. Buffer asset 6b2b6b889799ba0187cd7b4b. Caption factcheck 23.12 (2 soft fixes applied: hip-only sensors, carbon 'בדגמים רבים'). DM: episodes/ep052-exobelt/dm.md. Media: media-ep052-exobelt."
+  },
+  {
+   "id": null,
+   "slug": "ep059-rth",
+   "date": "2026-12-27",
+   "status": null,
+   "scheduled": null,
+   "look": "pro-v3",
+   "light": "pro",
+   "frame0": "eye",
+   "type": "explainer",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם סומכים על רחפן שיחזור לבד? כן או לא.",
+    "keyword": "הביתה",
+    "biti": []
+   },
+   "posted": "scheduled Buffer 2026-12-27 18:00 Israel IG 6b2cc064a67e7d5caa76d7bf / FB 6b2cc064f3f624c49fc32803 / TikTok 6b2cc064f4651c6202dd9f95 (nightly build 24.12, Ziv pre-approved 16.12). 48.9 s, occ + QA PASS (loop WARN). Fresh world: late-afternoon neighbourhood park in a new Israeli city (lawn, paths, ficus/pines/palms, benches, lamps, street with parked cars, procedural stone-clad blocks with balconies + solar heaters), own generic folding camera drone + controller (engine/props/fx-ep059-video.js, no brand), teen pilot style D. Satellites + dashed lines, home ring/pin, link line cut at the building, timer card, RTH height plane + gauge card, straight line home, battery x-ray + battery/mini-map card, controller alert close-up, takeoff ground photo (real snapshot) + match card, what-if ghost hits the building. Media's kit-ep059 arrived after the build (unused). Buffer asset 6b2cbfb9a8521f015f9aefff. Caption factcheck 24.12 (2 soft fixes + 1 optional applied). DM: episodes/ep059-rth/dm.md. Media: media-ep059-rth."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
