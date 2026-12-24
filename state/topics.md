@@ -142,3 +142,4 @@
 - HOOKS locked 24.12: #1 מדרס GPS = ep062 (episodes/ep062-gpsinsole/hooks.md) · #5 כביסה: SCREEN "למה רובוט שעושה סלטה לא מצליח לקפל מגבת?" · spoken "רובוט שעושה סלטה לאחור, ונתקע מול מגבת. למה דווקא מגבת?" (Ziv wants curiosity QUESTIONS that open a gap)
 - Ziv 24.12: work hooks only for the whole batch now (no script texts to him until hooks are done).
 - HOOK locked 24.12 #7 כיסא מדרגות: SCREEN "איך כיסא גלגלים עולה מדרגות, בלי ליפול אחורה?" · spoken "סבתא שלכם בקומה שלישית, ואין מעלית. אז איך כיסא גלגלים עולה 40 מדרגות, ולא נופל אחורה?"
+- HOOK locked 24.12 #9 ניתוח עיניים: SCREEN "איך מנתחים בתוך עין, כשהיד רועדת?" · spoken "היד של כל מנתח רועדת קצת. אז איך מנתחים בתוך העין של אמא שלכם, במקום דק יותר משערה?" (claim "דק משערה" → factcheck)
