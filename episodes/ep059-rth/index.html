@@ -1,0 +1,369 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP059-rth — how a drone knows how to fly home (home point from satellites at takeoff → signal lost behind a building → after a few seconds it climbs to the preset RTH height → straight line home;
+// keeps computing the battery needed to return → alert + return; some models photograph the ground at takeoff → compare at landing → lands almost on the same spot; low RTH height = may hit a building).
+// FRESH world: late-afternoon neighbourhood park in a new Israeli city (no real place): lawn + paths + ficus/pines, a street with parked cars, rows of stone-clad apartment blocks with balconies,
+// solar water heaters and tanks on the roofs. Hero = generic folding camera drone (fx-ep059 drone59, NO brand), teen pilot style D with a generic controller. Built AS RECORDED (Ziv 20.12).
+// Phrases: 0 hook | 1-3 satellites | 4-5 home point | 6 fly | 7-8 behind building, signal lost | 9-11 few seconds → understands | 12-13 climb to preset height | 14-16 straight line home
+//          17 crazy part | 18-19 battery needed | 20-22 alert + return | 23-24 ground photo at takeoff | 25-27 compare + land | 28-30 low RTH height → building | 31-32 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, CAST} from '/engine/lib/people.js';
+import {flyIn} from '/engine/lib/present.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {dashLine, viewCone} from '/engine/props/fx-city.js';
+import {instanceModel} from '/engine/props/fx-tlv.js';
+import {walkPose} from '/engine/props/fx-ep052.js';
+import {drone59, controller59, blocks, mat as R} from '/engine/props/fx-ep059-video.js';
+const st = await studio({look: 'hero', episode: 59, fog: .001, outro: 'card', outroAt: 31,
+  hook: ['איך רחפן יודע', 'לחזור <span class="pill">הביתה</span>?'], hookEnd: 3.0,
+  keys: ['הביתה?', 'לוויינים,', 'הבית.', 'בניין,', 'נעלמת.', 'לבד', 'לגובה', 'בקו', 'המטורף:', 'סוללה', 'מתריע,', 'צילם', 'משווה', 'נמוך', 'להתנגש'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "הביתה"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.__st = st; window.DBG = location.search.includes('dbg');
+const Q = new URLSearchParams(location.search); window.__Q = Q;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const lerp = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+
+// ---------------- WORLD ----------------
+// base ground (beyond everything), park lawn, paths, street, sidewalks
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), R(0x9b917e, .97)); g.position.y = -.06; g.receiveShadow = true; scene.add(g); }
+{ const g = new THREE.PlaneGeometry(84, 52, 84, 52); g.rotateX(-Math.PI / 2); g.translate(0, 0, 16); const p = g.attributes.position, col = [];
+  const c1 = new THREE.Color(0x5f8a3e), c2 = new THREE.Color(0x77984a), c3 = new THREE.Color(0x4f7a37);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); const n = (Math.sin(x * .7 + z * .3) + Math.sin(x * .21 - z * .9)) * .25 + .5; const c = c1.clone().lerp(c2, n).lerp(c3, rnd(i, 2) * .35); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); const m = new THREE.Mesh(g, R(0xffffff, .96, 0, {vertexColors: true})); m.receiveShadow = true; scene.add(m); }
+const pave = R(0xcfc6b4, .9), asph = R(0x3e4146, .95), side = R(0xb9b2a5, .9), kerbW = R(0xeeeeea, .7), kerbR = R(0xb8453a, .7), dash = R(0xe9e6dc, .7);
+const slab = (w, d, x, z, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, .04, d), m); o.position.set(x, y, z); o.receiveShadow = true; scene.add(o); return o; };
+slab(2.4, 48, -9, 16, .015, pave); slab(56, 2.2, 0, 9.5, .016, pave); slab(2.2, 20, 14, 18, .015, pave);   // park paths
+slab(84, 3.2, 0, -10.6, .1, side); slab(110, 8, 0, -16.2, .0, asph); slab(110, 3.4, 0, -21.9, .1, side);   // sidewalk, street, sidewalk
+for (let i = 0; i < 40; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(1.0, .16, .22), i % 2 ? kerbW : kerbR); k.position.set(-20 + i, .08, -12.15); scene.add(k); }
+for (let i = 0; i < 20; i++) slab(2.6, .16, -52 + i * 5.6, -16.2, .025, dash);
+// back road behind the first row (for the climb / straight-line shots) + lots between rows
+slab(140, 9, 0, -49, .0, asph); slab(140, 3, 0, -44, .1, side); slab(140, 3, 0, -54, .1, side);
+// landing pad on the lawn (home point): grey pad, white H; slightly raised (no coplanar faces)
+const pad = new THREE.Group(); scene.add(pad);
+{ const d = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, .02, 48), R(0x3b3f46, .7)); d.position.y = .01; d.receiveShadow = true; pad.add(d);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.48, .018, 6, 60).rotateX(Math.PI / 2), R(0xf0efe9, .6)); ring.position.y = .022; pad.add(ring);
+  const hb = (w, d2, x) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, .006, d2), R(0xf0efe9, .6)); b.position.set(x, .023, 0); pad.add(b); };
+  hb(.07, .42, -.14); hb(.07, .42, .14); hb(.28, .07, 0); }
+
+// ---------------- buildings (procedural Israeli blocks) ----------------
+const STONE = [0xdcd0b8, 0xe6e1d6, 0xd3c6ab, 0xe9e3d3, 0xcfc8ba];
+const L1 = [
+  {name: 'B0', x: -26, z: -30, w: 17, d: 12, floors: 6, col: STONE[1]}, {name: 'B1', x: -4, z: -30, w: 18, d: 12, floors: 7, col: STONE[0]}, {name: 'B2', x: 19, z: -30, w: 14, d: 12, floors: 8, col: STONE[2]},
+  {name: 'B3', x: -24, z: -64, w: 16, d: 12, floors: 9, col: STONE[3]}, {name: 'B4', x: 0, z: -64, w: 20, d: 12, floors: 6, col: STONE[4]}, {name: 'B5', x: 24, z: -64, w: 15, d: 12, floors: 10, col: STONE[1]},
+  {name: 'W0', x: -50, z: 4, w: 16, d: 12, floors: 5, ry: Math.PI / 2, col: STONE[2]}, {name: 'W1', x: -50, z: 26, w: 16, d: 12, floors: 7, ry: Math.PI / 2, col: STONE[0]},
+  {name: 'E0', x: 50, z: 2, w: 18, d: 12, floors: 8, ry: -Math.PI / 2, col: STONE[3]}, {name: 'E1', x: 50, z: 26, w: 14, d: 12, floors: 6, ry: -Math.PI / 2, col: STONE[4]},
+  {name: 'S0', x: -16, z: 52, w: 20, d: 12, floors: 6, ry: Math.PI, col: STONE[1]}, {name: 'S1', x: 12, z: 52, w: 18, d: 12, floors: 9, ry: Math.PI, col: STONE[0]},
+  {name: 'T0', x: 46, z: -40, w: 18, d: 18, floors: 15, col: STONE[3]}, {name: 'T1', x: -52, z: -40, w: 16, d: 16, floors: 13, col: STONE[2]}];
+// far rows (fill the horizon, a few towers)
+for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, r = 110 + rnd(i, 1) * 50; L1.push({x: Math.cos(a) * r, z: Math.sin(a) * r - 10, w: 14 + rnd(i, 2) * 10, d: 12, floors: 5 + Math.floor(rnd(i, 3) * (rnd(i, 5) > .8 ? 18 : 6)), ry: -a + Math.PI / 2, col: STONE[i % 5], heaters: 2}); }
+const BL = blocks(scene, L1);
+const B1 = L1[1]; const B1top = B1.H + .9;   // roof parapet height ≈ 22.9 m
+{ const heat = await st.model('tlv/solarHeater'); const o = heat.object; fitH(o, 1.6); const pl = BL.tops.map(tp => { const w = V(tp.x, tp.y + .05, tp.z).applyMatrix4(tp.base); return {x: w.x, y: w.y, z: w.z, ry: Math.atan2(tp.base.elements[8], tp.base.elements[10])}; });
+  instanceModel(scene, o, pl); }
+
+// ---------------- park life: trees, benches, lamps, cars ----------------
+{ const fic = (await st.model('tlv/ficus')).object, pine = (await st.model('outdoor/CommonTree_2')).object, palm = (await st.model('tlv/palm')).object;
+  fitH(fic, 8.5); fitH(pine, 10); fitH(palm, 9);
+  const pf = [], pp = [], pa = [];
+  for (let i = 0; i < 46; i++) { const x = (rnd(i, 1) - .5) * 80, z = -6 + rnd(i, 2) * 46; if (Math.hypot(x - .5, z - 1) < 13) continue; if (Math.abs(x + 9) < 2.5 || Math.abs(z - 9.5) < 2.5) continue; (i % 3 ? pf : pp).push({x, z, ry: rnd(i, 3) * 6, s: .8 + rnd(i, 4) * .45}); }
+  for (let i = 0; i < 12; i++) { const x = -40 + i * 7.3; if (x > -3 && x < 14) continue; pa.push({x, z: -8.6, ry: rnd(i, 7) * 6, s: .9 + rnd(i, 8) * .2}); }   // no palm on the flight path / camera whips      // palms along the street
+  for (let i = 0; i < 14; i++) pf.push({x: -44 + i * 6.8, z: -46.2 + (i % 2) * .4, ry: i, s: .75});                      // ficus row on the back road
+  instanceModel(scene, fic, pf); instanceModel(scene, pine, pp); instanceModel(scene, palm, pa); }
+{ const bench = (await st.model('outdoor/Bench_1')).object; fitH(bench, .85); instanceModel(scene, bench, [{x: -6.5, z: 6, ry: Math.PI / 2}, {x: -6.5, z: 14, ry: Math.PI / 2}, {x: 6, z: 11.6, ry: 0}, {x: -3, z: 11.6}]);
+  const lamp = (await st.model('outdoor/Streetlight_Single')).object; fitH(lamp, 5.2); instanceModel(scene, lamp, [-30, -15, 0, 15, 30].map((x, i) => ({x, z: -11.6, ry: Math.PI})).concat([{x: -10.6, z: 2}, {x: -10.6, z: 22}])); }
+{ const names = ['car/familyCar', 'car/sedanLite', 'vehicles/car-suv', 'car/familyCar', 'vehicles/car-sedan', 'car/sedanLite'];
+  const cols = [0xe8e8e8, 0x2f3540, 0x8c939c, 0x7a2f2a, 0xdcdcd8, 0x324a6b];
+  for (let i = 0; i < 9; i++) { const o = await M(names[i % names.length]); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); const len = Math.max(s.x, s.z); o.scale.multiplyScalar(4.4 / len);
+    if (s.x > s.z) o.rotation.y = Math.PI / 2; const x = -34 + i * 8.2 + rnd(i, 3) * 1.5, z = i % 3 === 2 ? -19.4 : -13.2; o.position.set(x, 0, z); if (z < -16) o.rotation.y += Math.PI;
+    o.traverse(m => { if (m.isMesh && m.material && m.material.color && rnd(i, 9) > .1) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(cols[i % 6]); } } }); } }
+
+// ---------------- hero: drone, pilot, controller, satellites ----------------
+const DR = drone59(); const drone = DR.root; drone.scale.setScalar(2.2); scene.add(drone);
+const GH = drone59(); const ghost = GH.root; ghost.scale.setScalar(2.2); scene.add(ghost); GH.ghost(true, 0x4f6fe0); ghost.visible = false;       // "flashback" / what-if drone
+const pilot = await M('people/mannequin-walk'); { const ph = pilot.getObjectByName('phone'); if (ph) ph.visible = false; }
+const ctrl = controller59(); scene.add(ctrl);
+const ctrl2 = controller59(); scene.add(ctrl2); ctrl2.scale.setScalar(1); ctrl2.visible = false;   // big close-up copy (flyIn)
+const sitter = await M('people/mannequin-sit'), kid = await M('people/mannequin-child'), walker = await M('people/mannequin-walk');
+for (const p of [sitter, walker]) { const ph = p.getObjectByName('phone'); if (ph) ph.visible = false; }
+const sats = []; for (let i = 0; i < 3; i++) { const s = await M('space/gpsSatellite'); s.scale.setScalar(2.2); sats.push(s); }
+const SATP = [V(-6, 40, -22), V(7, 47, -26), V(-16, 34, -12)];
+sats.forEach((s, i) => { s.position.copy(SATP[i]); s.lookAt(V(0, 0, 0)); s.rotateX(-Math.PI / 2); });
+const satLines = SATP.map(() => dashLine(scene, {dash: 1.2, gap: .8}));
+// home pin (light blue, matte) + home ring on the lawn
+const ACCm = R(0x8ea6ff, .5), DEEPm = R(0x4f6fe0, .55);
+const homeRing = new THREE.Mesh(new THREE.TorusGeometry(1, .03, 6, 72).rotateX(Math.PI / 2), R(0x8ea6ff, .5, 0, {transparent: true})); homeRing.position.y = .04; scene.add(homeRing);
+const pin = new THREE.Group(); scene.add(pin);
+{ const stem = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1, 10), ACCm); stem.name = 'stem'; pin.add(stem);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.14, 24, 16), ACCm); head.name = 'head'; pin.add(head);
+  const hcv = document.createElement('canvas'); hcv.width = hcv.height = 128; const hc = hcv.getContext('2d'); hc.fillStyle = '#fff'; hc.font = '900 92px Rubik, Arial'; hc.textAlign = 'center'; hc.textBaseline = 'middle'; hc.fillText('H', 64, 70);
+  const ht = new THREE.CanvasTexture(hcv); ht.colorSpace = THREE.SRGBColorSpace; const hs = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map: ht, transparent: true, depthTest: false, toneMapped: false})); hs.name = 'hs'; hs.renderOrder = 15; pin.add(hs); }
+// straight line home, link line, RTH height plane (+ low what-if plane)
+const homeLine = dashLine(scene, {dash: 1.0, gap: .7}), downLine = dashLine(scene, {dash: .8, gap: .6}), ghostLine = dashLine(scene, {dash: .8, gap: .6});
+const RTH = 38, LOW = 15;
+const plane = (y, op) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(40, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color: 0x8ea6ff, roughness: .9, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide}));
+  m.material.userData.real = true; m.position.set(1, y, -22); m.renderOrder = 4; scene.add(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(40, 48).rotateX(-Math.PI / 2)), new THREE.LineBasicMaterial({color: 0x8ea6ff, transparent: true})); e.position.copy(m.position); scene.add(e); return {m, e, op}; };
+const P_RTH = plane(RTH, .07), P_LOW = plane(LOW, .09);
+const setPlane = (P, k) => { P.m.visible = P.e.visible = k > .01; P.m.material.opacity = P.op * k; P.e.material.opacity = .65 * k; };
+const cone = viewCone(scene, {fov: .9, aspect: 1}), cone2 = viewCone(scene, {fov: .9, aspect: 1});
+const impact = new THREE.Mesh(new THREE.TorusGeometry(1, .04, 6, 48), R(0xffffff, .5, 0, {transparent: true})); scene.add(impact); impact.visible = false;
+// link (controller → drone): dashed light-blue line, cut at the building when blocked
+const link = dashLine(scene, {dash: .5, gap: .35}); link.line.renderOrder = 6;
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(0, 1.2, 0), sun: [-.62, .42, -.6], exposure: .6, vig: .18, env: .27, fill: .2, sunI: 2.7});
+PL.sun.color.setHex(0xffdcae);
+dressPerson(pilot, {...CAST.teen, shirt: 0xd9643a, pants: 0x3a4250});
+dressPerson(sitter, {...CAST.dad, shirt: 0x5f7d9b}); dressPerson(kid, {...CAST.girl}); dressPerson(walker, {...CAST.mom, shirt: 0x7d9a6a});
+fitH(pilot, 1.74 * .93); fitH(sitter, 1.3); fitH(kid, 1.15); fitH(walker, 1.68);
+pilot.position.set(1.35, 0, 1.9); pilot.rotation.y = Math.PI * .97;
+sitter.position.set(-6.2, 0, 6); sitter.rotation.y = Math.PI / 2; kid.position.set(-5.2, 0, 7.2); kid.rotation.y = Math.PI * .8;
+// pilot pose: both forearms forward holding the controller at chest height
+const J = (o, n) => o.getObjectByName(n);
+const poseArms = (p) => { for (const n of ['hipL', 'hipR', 'kneeL', 'kneeR']) { const o = J(p, n); if (o) o.rotation.set(0, 0, 0); } for (const s of ['L', 'R']) { const sh = J(p, 'shoulder' + s), el = J(p, 'elbow' + s); if (sh) sh.rotation.set(-.3, 0, (s === 'L' ? 1 : -1) * .04); if (el) el.rotation.set(-1.2, (s === 'L' ? -1 : 1) * .8, 0); } };
+poseArms(pilot);
+
+// ---------------- ground snapshot (what the drone's down camera saw at takeoff) ----------------
+const SNAP = document.createElement('canvas'); SNAP.width = SNAP.height = 512;
+{ const sc = new THREE.PerspectiveCamera(62, 1080 / 1920, .1, 400); sc.position.set(0, 7.0, 0); sc.up.set(0, 0, -1); sc.lookAt(0, 0, 0); sc.updateMatrixWorld();
+  drone.visible = false; pin.visible = false; homeRing.visible = false; sats.forEach(s => s.visible = false);
+  const r = st.renderer, ex = r.toneMappingExposure; r.toneMappingExposure = .62; r.setRenderTarget(null); r.render(scene, sc);
+  const cv = r.domElement, s = cv.width; SNAP.getContext('2d').drawImage(cv, 0, (cv.height - s) / 2, s, s, 0, 0, 512, 512); r.toneMappingExposure = ex;
+  drone.visible = true; pin.visible = true; homeRing.visible = true; sats.forEach(s => s.visible = true); }
+
+// ---------------- flight ----------------
+const T_UP = A[5] + .15, T_UP2 = T_UP + 1.5, T_OUT = A[6] - .05, T_HID = A[9] - .1, T_CL = A[12] - .05, T_CL2 = A[13] + 1.0, T_RET = A[15] - .1, T_ARR = A[23] - .3, T_LAND = A[27] + 1.2;
+const OUT = new THREE.CatmullRomCurve3([V(0, 6, 0), V(2.5, 8.6, -6), V(6.2, 10, -14), V(8.5, 11, -24), V(8.0, 11.3, -34), V(2.4, 11.5, -43)]);
+const W3p = V(2.4, 11.5, -43);
+const dpos = t => {
+  if (t < T_UP) return V(0, 0, 0);
+  if (t < T_UP2) return V(0, 6 * sm(T_UP, T_UP2, t), 0);
+  if (t < T_OUT) return V(0, 6, 0);
+  if (t < T_HID) { const u = (t - T_OUT) / (T_HID - T_OUT); return OUT.getPointAt(clamp(u * u * (3 - 2 * u) * .35 + u * .65)); }
+  if (t < T_CL) return W3p.clone().add(V(Math.sin(t * 1.3) * .05, Math.sin(t * 1.9) * .04, 0));
+  if (t < T_CL2) return V(W3p.x, lerp(W3p.y, RTH, sm(T_CL, T_CL2, t)), W3p.z);
+  if (t < T_RET) return V(W3p.x, RTH, W3p.z);
+  if (t < T_ARR) { const u = (t - T_RET) / (T_ARR - T_RET), e = u * u * (3 - 2 * u) * .3 + u * .7; return V(lerp(W3p.x, 0, e), RTH, lerp(W3p.z, 0, e)); }
+  if (t < T_LAND) { const t1 = A[25] - .1, t2 = A[27] - .1; let y; if (t < t1) { const u = clamp((t - (T_ARR + .3)) / (t1 - T_ARR - .3)); y = lerp(RTH, 3.0, u * u * (3 - 2 * u)); } else if (t < t2) y = lerp(3.0, 2.2, (t - t1) / (t2 - t1)); else { const u = clamp((t - t2) / (T_LAND - t2)); y = 2.2 * (1 - u * u * (3 - 2 * u)); }
+    const off = 1 - sm(A[26], A[27], t); return V(.55 * off + .03, Math.max(0, y), -.4 * off + .02); }
+  return V(.03, 0, .02); };
+const yawAt = t => { const a = dpos(t - .12), b = dpos(t + .12); const dx = b.x - a.x, dz = b.z - a.z; return Math.hypot(dx, dz) > .02 ? Math.atan2(dx, dz) : null; };
+let YAW = Math.PI; const yawTab = []; { let y = Math.PI; for (let i = 0; i <= Math.ceil(END * 30) + 30; i++) { const t = i / 30; const w = yawAt(t); if (w !== null) { let d = w - y; d = Math.atan2(Math.sin(d), Math.cos(d)); y += d * .35; }
+  if (t > A[14] - .9 && t < T_RET) { const tg = Math.atan2(0 - W3p.x, 0 - W3p.z); let d = tg - y; d = Math.atan2(Math.sin(d), Math.cos(d)); y += d * .2; } yawTab.push(y); } }
+const yawT = t => { const u = clamp(t * 30 / (yawTab.length - 1)) * (yawTab.length - 1), i = Math.floor(u); return lerp(yawTab[i], yawTab[Math.min(i + 1, yawTab.length - 1)], u - i); };
+// ghost what-if flight (phrases 28-30): climbs only to LOW, flies home, hits B1's back wall
+const B1back = B1.z - B1.d / 2 - .45;
+const gpos = t => { const t0 = A[28] - .2; if (t < t0 + .9) return V(W3p.x, W3p.y, W3p.z); if (t < A[29] + .3) return V(W3p.x, lerp(W3p.y, LOW, sm(t0 + .9, A[29] + .3, t)), W3p.z);
+  const u = sm(A[29] + .3, A[30] - .05, t), z = lerp(W3p.z, B1back, u); const hit = sm(A[30] - .1, A[30] + .25, t); return V(W3p.x - .02 * u, LOW - .25 * hit, z + .35 * Math.sin(hit * Math.PI) * (1 - hit) * -1); };
+
+// ---------------- cards (Card v2, ≤ 1/3 width) ----------------
+const ACC = '#8ea6ff', DEEP = '#4f6fe0';
+const SG = {bars: 4, k: 0, mode: 'sig'};
+const sigDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (SG.mode === 'sig') { for (let i = 0; i < 4; i++) { const bh = h * (.22 + i * .16), bx = x + w * .2 + i * w * .11, on = i < SG.bars; c.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,.14)'; c.beginPath(); c.roundRect(bx, y + h * .78 - bh, w * .07, bh, 2 * p); c.fill(); }
+    c.font = `800 ${10 * p}px Rubik`; c.fillStyle = SG.bars ? '#fff' : ACC; c.fillText(SG.bars ? 'יש קליטה' : 'אין קליטה', x + w * .76, y + h * .52); }
+  else { const cx = x + w * .3, cy = y + h * .52, rr = h * .36; c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 6 * p; c.beginPath(); c.arc(cx, cy, rr, 0, 7); c.stroke();
+    c.strokeStyle = ACC; c.lineCap = 'round'; c.beginPath(); c.arc(cx, cy, rr, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * SG.k); c.stroke();
+    c.font = `800 ${10 * p}px Rubik`; c.fillStyle = '#fff'; c.fillText(SG.k < 1 ? 'מחכה...' : 'חוזר הביתה', x + w * .72, cy); } };
+const SCARD = glassCard(st, {w: .27, h: .17, title: 'קליטה מהשלט', draw: sigDraw});
+const AL = {k: 0};
+const altDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textBaseline = 'middle';
+  const gx = x + w * .12, y0 = y + h * .95, y1 = y + h * .06, Y = v => lerp(y0, y1, v / 44);
+  c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(gx - 2 * p, y1, 4 * p, y0 - y1);
+  c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(gx + 7 * p, Y(B1top), w * .3, Y(0) - Y(B1top)); c.fillStyle = 'rgba(120,170,110,.7)'; c.beginPath(); c.arc(gx + w * .5, Y(7), 6 * p, 0, 7); c.fill(); c.fillRect(gx + w * .5 - 1 * p, Y(7), 2 * p, Y(0) - Y(7));
+  c.setLineDash([5 * p, 4 * p]); c.strokeStyle = ACC; c.lineWidth = 2.2 * p; c.beginPath(); c.moveTo(gx - 4 * p, Y(RTH)); c.lineTo(x + w * .62, Y(RTH)); c.stroke(); c.setLineDash([]);
+  c.textAlign = 'right'; c.fillStyle = ACC; c.font = `800 ${11 * p}px Rubik`; c.fillText('הגובה שהגדרתם', x + w, Y(RTH) - 9 * p);
+  const dy = lerp(11.5, RTH, sm(0, 1, AL.k)); c.fillStyle = '#fff'; c.beginPath(); c.arc(gx, Y(dy), 4.5 * p, 0, 7); c.fill(); };
+const ACARD = glassCard(st, {w: .27, h: .22, title: 'גובה חזרה', draw: altDraw});
+const BT = {u: 0};
+const batDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  // u 0..1: flying away (battery drains, 'needed for the way back' grows with distance) → they meet at .62 → alert, turns home
+  const u = BT.u, meet = .62, out = Math.min(u, meet) / meet, back = clamp((u - meet) / (1 - meet));
+  const lvl = lerp(.95, .36, out) - .12 * back, need = lerp(.06, .36, out) * (1 - back * .85);
+  const bx = x + w * .04, by = y + h * .08, bw = w * .92, bh = h * .3;
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.6 * p; c.beginPath(); c.roundRect(bx, by, bw, bh, 3 * p); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(bx - 2.2 * p, by + bh * .3, 2.2 * p, bh * .4);
+  c.fillStyle = DEEP; c.beginPath(); c.roundRect(bx + bw * (1 - lvl), by + 1.5 * p, bw * lvl - 1.5 * p, bh - 3 * p, 2 * p); c.fill();
+  const nx = bx + bw * (1 - need); c.strokeStyle = '#fff'; c.lineWidth = 2.4 * p; c.beginPath(); c.moveTo(nx, by - 3 * p); c.lineTo(nx, by + bh + 3 * p); c.stroke();
+  c.fillStyle = '#fff'; c.font = `700 ${8.6 * p}px Rubik`; c.fillText('לדרך חזרה', Math.min(bx + bw - 14 * p, Math.max(bx + 14 * p, nx)), by + bh + 9 * p);
+  // mini map: H on the right, drone dot moves left (away) then back
+  const my = y + h * .82, hx = x + w * .9, fx = x + w * .14, dx = lerp(hx, fx, out) + (hx - fx) * back * .35;
+  c.setLineDash([4 * p, 3 * p]); c.strokeStyle = 'rgba(142,166,255,.7)'; c.lineWidth = 1.6 * p; c.beginPath(); c.moveTo(hx, my); c.lineTo(dx, my); c.stroke(); c.setLineDash([]);
+  c.fillStyle = ACC; c.beginPath(); c.arc(hx, my, 7 * p, 0, 7); c.fill(); c.fillStyle = '#10142a'; c.font = `900 ${8.5 * p}px Rubik`; c.fillText('H', hx, my + .5 * p);
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(dx, my, 4.5 * p, 0, 7); c.fill();
+  if (u > meet) { c.globalAlpha = clamp((u - meet) * 12); c.fillStyle = '#fff'; c.font = `800 ${10.5 * p}px Rubik`; c.fillText('חוזר הביתה', (hx + fx) / 2, my - 9 * p); c.globalAlpha = 1; } };
+const BCARD = glassCard(st, {w: .27, h: .22, title: 'סוללה', draw: batDraw});
+const PH = {k: 0};
+const photoDraw = (c, t, r) => { const {x, y, w, h, p} = r; const s = Math.min(w, h); const ox = x + (w - s) / 2;
+  c.drawImage(SNAP, 60, 60, 392, 392, ox, y, s, s); c.strokeStyle = '#fff'; c.lineWidth = 1.4 * p; c.strokeRect(ox, y, s, s);
+  const f = 1 - clamp(PH.k * 3); if (f > 0) { c.fillStyle = `rgba(255,255,255,${f * .8})`; c.fillRect(ox, y, s, s); } };
+const PCARD = glassCard(st, {w: .25, h: .29, title: 'צילום בהמראה', draw: photoDraw});
+const MT = {k: 0};
+const matchDraw = (c, t, r) => { const {x, y, w, h, p} = r; const s = Math.min(w, h); const ox = x + (w - s) / 2, cx = ox + s / 2, cy = y + s / 2;
+  c.drawImage(SNAP, 60, 60, 392, 392, ox, y, s, s);
+  const k = sm(0, 1, MT.k), dx = (1 - k) * s * .2, dy = (1 - k) * -s * .14, rot = (1 - k) * .22;
+  c.save(); c.globalAlpha = .55; c.translate(cx + dx, cy + dy); c.rotate(rot); c.drawImage(SNAP, 60, 60, 392, 392, -s / 2, -s / 2, s, s); c.restore();
+  c.strokeStyle = k > .97 ? '#fff' : ACC; c.lineWidth = 2 * p; c.beginPath(); c.moveTo(cx - 9 * p + dx, cy + dy); c.lineTo(cx + 9 * p + dx, cy + dy); c.moveTo(cx + dx, cy - 9 * p + dy); c.lineTo(cx + dx, cy + 9 * p + dy); c.stroke();
+  c.strokeStyle = '#fff'; c.lineWidth = 1.4 * p; c.strokeRect(ox, y, s, s);
+  if (k > .97) { c.fillStyle = ACC; c.beginPath(); c.roundRect(cx - 19 * p, y + s - 11 * p, 38 * p, 8 * p, 4 * p); c.fill(); c.fillStyle = '#10142a'; c.font = `800 ${6 * p}px Rubik`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; c.fillText('תואם', cx, y + s - 7 * p); } };
+const MCARD = glassCard(st, {w: .25, h: .29, title: 'משווה תמונה', draw: matchDraw});
+const WN = {k: 0};
+const warnDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textBaseline = 'middle';
+  const Y = v => lerp(y + h * .95, y + h * .05, v / 26), bx = x + w * .68;
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(bx - w * .14, Y(B1top), w * .28, Y(0) - Y(B1top));
+  c.setLineDash([5 * p, 4 * p]); c.strokeStyle = ACC; c.lineWidth = 2.2 * p; c.beginPath(); c.moveTo(x + w * .04, Y(LOW)); c.lineTo(bx - w * .14, Y(LOW)); c.stroke(); c.setLineDash([]);
+  const gx = lerp(x + w * .06, bx - w * .16, sm(0, 1, WN.k)); c.fillStyle = '#fff'; c.beginPath(); c.arc(gx, Y(LOW), 4.5 * p, 0, 7); c.fill();
+  c.textAlign = 'right'; c.fillStyle = ACC; c.font = `800 ${8.5 * p}px Rubik`; c.fillText('גובה חזרה', x + w * .52, Y(LOW) - 8 * p);
+  c.fillStyle = '#10142a'; c.textAlign = 'center'; c.font = `800 ${9 * p}px Rubik`; c.fillText('בניין', bx, Y(B1top * .7)); };
+const WCARD = glassCard(st, {w: .27, h: .22, title: 'נמוך מבניין', draw: warnDraw});
+
+// controller phone screen (small; the cards carry the words)
+const CS = {bars: 4, bat: .9, alert: 0, rth: 0};
+const scrDraw = (c, t, W, H, words = true) => { c.fillStyle = '#0d1424'; c.fillRect(0, 0, W, H);
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5f7f9c'); g.addColorStop(1, '#3d5a45'); c.fillStyle = g; c.fillRect(0, H * .16, W, H * .84);   // live view
+  c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, 0, W, H * .16);
+  for (let i = 0; i < 4; i++) { c.fillStyle = i < CS.bars ? '#fff' : 'rgba(255,255,255,.2)'; c.fillRect(W * .04 + i * W * .022, H * .12 - (i + 1) * H * .022, W * .014, (i + 1) * H * .022); }
+  c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeRect(W * .86, H * .04, W * .1, H * .08); c.fillStyle = CS.bat < .4 ? '#8ea6ff' : '#fff'; c.fillRect(W * .865, H * .05, W * .09 * CS.bat, H * .06);
+  if (CS.alert > .01 && words) { c.globalAlpha = CS.alert; c.fillStyle = 'rgba(16,20,42,.92)'; c.beginPath(); c.roundRect(W * .2, H * .36, W * .6, H * .36, 18); c.fill(); c.strokeStyle = '#8ea6ff'; c.lineWidth = 5; c.stroke();
+    c.fillStyle = '#fff'; c.font = `800 ${H * .14}px Rubik`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; c.fillText('סוללה לחזרה', W / 2, H * .54); c.globalAlpha = 1; }
+  if (CS.rth > .01) { c.globalAlpha = CS.rth; c.fillStyle = '#8ea6ff'; c.beginPath(); c.arc(W * .5, H * .58, H * .14, 0, 7); c.fill(); c.fillStyle = '#10142a'; c.font = `900 ${H * .17}px Rubik`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('H', W * .5, H * .59); c.globalAlpha = 1; } };
+const S1 = st.screen(ctrl.getObjectByName('screen'), (c, t, W, H) => scrDraw(c, t, W, H, false), {light: .9, px: 512}); S1.mesh.userData.noText = true;   // pilot's own small screen: icons only, faces him (the words live on the cards / the close-up copy)
+const S2 = st.screen(ctrl2.getObjectByName('screen'), scrDraw, {light: .9, px: 768});
+
+// ---------------- line of sight vs buildings ----------------
+const ray = new THREE.Ray(), hitP = new THREE.Vector3();
+const blocked = (a, b) => { ray.origin.copy(a); ray.direction.copy(b).sub(a).normalize(); const L = a.distanceTo(b); let best = null;
+  for (const bb of BL.boxes) { const h = ray.intersectBox(bb, hitP); if (h && a.distanceTo(h) < L) { const d = a.distanceTo(h); if (!best || d < best.d) best = {d, p: h.clone()}; } } return best; };
+
+// ---------------- frame ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const orb = (P, th, Rr, h, tdy = 0) => { const a = th * Math.PI / 180; return [[P.x + Math.sin(a) * Rr, P.y + h, P.z + Math.cos(a) * Rr], [P.x, P.y + tdy, P.z]]; };
+st.frame(t => {
+  // ---------- drone ----------
+  const P = dpos(t); drone.position.copy(P).add(V(0, .02, 0));
+  const vel = dpos(t + .1).sub(dpos(t - .1)).multiplyScalar(5), sp = Math.hypot(vel.x, vel.z);
+  drone.rotation.set(0, yawT(t), 0); drone.rotateX(Math.min(.28, sp * .035));
+  const spinRate = t < T_LAND + .2 ? 1 : 1 - sm(T_LAND + .2, T_LAND + 1.4, t); DR.spin(t, spinRate);
+  DR.xray(Math.max(win(t, A[17] + .3, B[19] + .2, .4), .0));
+  { const cells = DR.battery.getObjectByName('cells'); const lv = t < A[18] ? 1 : lerp(1, .4, sm(A[18], B[20], t)); cells.children.forEach((c, i) => c.visible = i < Math.ceil(lv * 4)); }
+  // ghost: phrase 23-24 takeoff photo flashback (hovers 5 m above the pad), phrases 28-30 what-if low flight
+  const gFlash = win(t, A[23] - .1, B[24] + .3, .3), gWhat = win(t, A[28] - .2, END - .4, .3);
+  ghost.visible = gFlash > .01 || gWhat > .01;
+  if (gFlash > .01) { ghost.position.set(0, 3.4, 0); ghost.rotation.set(0, Math.PI, 0); }
+  else if (gWhat > .01) { const G = gpos(t); ghost.position.copy(G); ghost.rotation.set(0, 0, 0); ghost.rotateX(t > A[29] + .3 && t < A[30] - .1 ? .2 : 0); }
+  GH.spin(t, 1);
+  // ---------- pilot + controller ----------
+  scene.updateMatrixWorld(true);
+  const hL = W3(J(pilot, 'elbowL')), hR = W3(J(pilot, 'elbowR'));
+  { const hand = J(pilot, 'handL') ? W3(J(pilot, 'handL')).lerp(W3(J(pilot, 'handR')), .5) : null;
+    const cpos = hand || hL.clone().lerp(hR, .5).add(V(0, -.1, 0)).add(V(Math.sin(pilot.rotation.y), 0, Math.cos(pilot.rotation.y)).multiplyScalar(.25));
+    ctrl.position.copy(cpos); ctrl.rotation.set(0, pilot.rotation.y, 0); ctrl.rotateX(-.35); }
+  const lookUp = clamp((P.y - 1.6) / 20);
+  { const hd = J(pilot, 'head'); if (hd) { hd.rotation.x = -.25 - .45 * lookUp + .25 * (1 - sm(0, 1.5, t)) * 0; } }
+  setExpression(pilot, t < A[7] ? 'smile' : t < A[14] ? 'worried' : t < A[27] + .6 ? 'calm' : 'happy');
+  setExpression(sitter, 'smile'); setExpression(kid, 'happy');
+  // walker on the far sidewalk
+  { const z = -21.8, x = -30 + t * 1.25; walker.position.set(x, .12, z); walker.rotation.y = Math.PI / 2; walkPose(walker, t * 1.25 / .72, {stride: .8}); }
+  // signal + phone screen state
+  const ANT = W3(ctrl.getObjectByName('antTip'));
+  const blk = t > A[6] && t < A[12] ? blocked(ANT, P) : null;
+  const linkOn = win(t, A[6] - .3, A[9] + .5, .3);
+  SG.bars = blk ? 0 : t < A[6] ? 4 : Math.max(1, 4 - Math.floor(P.distanceTo(ANT) / 16)); SG.mode = t < A[10] ? 'sig' : 'timer'; SG.k = sm(A[10] - .1, A[11] + .4, t);
+  CS.bars = SG.bars; CS.bat = t < A[18] ? .9 : lerp(.9, .34, sm(A[18], A[22], t)); CS.alert = win(t, A[21] - .25, B[22] + .25, .2); CS.rth = win(t, A[11] - .1, A[17], .3) * (1 - CS.alert);
+  S1.update(t); S2.update(t);
+  // satellites + dashed lines to the drone (phrases 1-3)
+  const satK = win(t, A[1] - .2, A[4] + .3, .3);
+  sats.forEach((s, i) => { s.visible = satK > .01; });
+  SATP.forEach((sp2, i) => satLines[i].set(sp2, P.clone().add(V(0, .2, 0)), sm(A[2] - .1 + i * .25, A[2] + .5 + i * .25, t) * satK));
+  satLines.forEach(l => l.line.material.opacity = satK);
+  // home point: ring + pin (phrase 4 →)
+  const hk = sm(A[4] - .15, A[4] + .35, t) * (1 - sm(A[28] - .5, A[28], t)) + sm(A[31] - .1, A[31] + .3, t) * 0;
+  homeRing.visible = hk > .01; homeRing.scale.setScalar(.8 + .6 * hk); homeRing.material.opacity = hk;
+  const pinH = 1.2 + 4 * clamp((P.y - 6) / 20) * (t > T_RET ? 1 : .4);
+  pin.visible = hk * (1 - sm(A[23] - .5, A[23] - .1, t)) > .01; pin.position.set(0, 0, 0); { const s0 = J(pin, 'stem'), hd = J(pin, 'head'), hs = J(pin, 'hs'); const sc = 1 + clamp((t - A[14]) / 2) * 3 * (1 - sm(A[23] - .4, A[23], t));
+    s0.scale.set(sc, pinH * hk, sc); s0.position.y = pinH * hk / 2; hd.position.y = pinH * hk + .2 * sc; hd.scale.setScalar(hk * sc); hs.position.copy(hd.position); hs.quaternion.copy(st.cam.quaternion); hs.scale.setScalar(.23 * hk * sc); }
+  // link line (controller → drone), cut at the wall when blocked
+  if (linkOn > .01) { const end = blk ? blk.p : P; link.set(ANT, end, 1); link.line.material.opacity = linkOn * (blk ? .9 * (1 - sm(A[8] + .4, A[9] + .3, t)) : .95); } else link.line.visible = false;
+  // RTH height plane, straight line home, vertical line down
+  setPlane(P_RTH, win(t, A[12] - .2, A[17] + .2, .4) + win(t, A[28] - .3, END, .4) * .7);
+  setPlane(P_LOW, win(t, A[28] + .1, END, .4));
+  { const hl = win(t, A[14] - .1, A[17] + .4, .3); homeLine.set(V(P.x, RTH, P.z), V(0, RTH, 0), sm(A[14], A[15] + .6, t) * hl > .01 ? 1 : 0); homeLine.line.material.opacity = hl;
+    downLine.set(V(0, RTH, 0), V(0, .1, 0), hl > .01 ? sm(A[15] + .2, A[16] + .6, t) : 0); downLine.line.material.opacity = hl; }
+  { const gl = win(t, A[29] + .1, END - .3, .3); ghostLine.set(V(W3p.x, LOW, W3p.z), V(0, LOW, 0), gl > .01 ? 1 : 0); ghostLine.line.material.opacity = gl * .7; }
+  // camera cones: takeoff photo (ghost), landing compare (real)
+  { const c1 = gFlash * sm(A[24] - .2, A[24] + .3, t); cone.aim(V(0, 3.3, 0), V(0, 0, 0), 1); cone.set(c1); const c2 = win(t, A[25] - .2, B[27] + .1, .3); cone2.aim(P.clone().add(V(0, .02, 0)), V(P.x, 0, P.z), 1); cone2.set(c2 * (P.y > .5 ? 1 : 0)); }
+  // impact ring on the wall
+  { const ik = sm(A[30] - .1, A[30] + .6, t), ia = win(t, A[30] - .1, END - .4, .2); impact.visible = ia > .01 && gWhat > .01; if (impact.visible) { impact.position.set(W3p.x, LOW, B1.z - B1.d / 2 - .1); impact.scale.setScalar(.6 + ik * 2.2); impact.material.opacity = ia * (1 - ik * .6); } }
+
+  // ---------- camera ----------
+  const PD = P.clone().add(V(0, .12, 0));
+  const EYE0 = [[2.2, 1.6, 4.4], [0, .35, 0]];
+  const PADC = [[-1.7, .9, 2.1], [0, .15, 0]];
+  const SATV = [[2.2, 1.4, 4.2], [-2.5, 25, -20]];
+  const HOMEV = [[1.3, 3.6, 2.9], [0, .1, 0]];
+  const TAKE = [[3.2, 1.25, 4.4], [0, 2.2, -.2]];
+  const CHASE = [[P.x + 1.3, P.y + .9, P.z + 3.6], [P.x, P.y, P.z - .6]];
+  const PILOTV = [[3.6, 2.2, 6.4], [6.5, 10, -25]];
+  const BEHIND = [[W3p.x + 3.6, W3p.y + 1.0, W3p.z - 3.4], [W3p.x, W3p.y, W3p.z]], BEHIND2 = [[W3p.x - 3.4, W3p.y + 1.4, W3p.z - 3.0], [W3p.x, W3p.y - .2, W3p.z]];
+  const CLOSE = orb(W3p, 205, 3.2, .4, 0);
+  const CLIMB = [[P.x - 9, P.y + 1.2, -47], [P.x, P.y - .8, P.z]];
+  const HIGH = [[P.x + 5, P.y + 2.5, P.z - 7], [P.x, P.y - 4, P.z + 8]];
+  const RE = orb(PD, 35, 3.4, .5, 0), BAT1 = orb(PD, 70, 3.6, .8, 0), BAT2 = orb(PD, 140, 3.7, .6, 0), BAT3 = orb(PD, 210, 3.9, .7, 0);
+  const PHOTO = [[2.6, 8.2, 4.4], [0, 1.4, -.4]];
+  const LAND = [[-3.6, 2.0, 4.8], [0, 1.3, 0]], LAND2 = [[-2.6, 1.4, 3.6], [0, .6, 0]];
+  const WHAT = [[13, 24, -54], [2, 17, -38]], WHAT2 = [[11, 25, -56], [2.2, 16.5, -38]];
+  const GAP = [[8.6, 10.5, -21], [W3p.x, W3p.y, W3p.z]], GAP2 = [[8.6, 13, -21], [2, 15.5, -38]], GAP3 = [[8.6, 11, -21], [1, 2, 0]];
+  const END0 = [[2.25, 1.55, 4.5], [0, .3, 0]];
+  const kf = [k(0, EYE0), k(A[1] - .1, EYE0), k(A[1] + .3, PADC), k(B[1] + .05, PADC), k(A[2] + .55, SATV), k(B[2] + .15, SATV), k(A[3] + .55, HOMEV), k(B[4] + .1, HOMEV), k(A[5] + .3, TAKE), k(B[5], TAKE),
+    k(A[6] + .35, CHASE), k(B[6], CHASE), k(A[7] + .4, PILOTV), k(B[8], PILOTV),
+    k(A[9] - .05, GAP), k(A[9] + .45, BEHIND), k(B[10], BEHIND), k(A[11] + .3, BEHIND2), k(B[11], BEHIND2),
+    k(A[12] + .35, CLIMB), k(B[13], CLIMB), k(A[14] + .3, HIGH), k(B[16], HIGH),
+    k(A[17] + .3, RE), k(B[17] + .1, RE), k(A[18] + .3, BAT1), k(B[19], BAT1), k(A[20] + .3, BAT2), k(A[21] + .1, BAT2), k(A[22] + .05, BAT3), k(B[22], BAT3),
+    k(A[23] + .35, PHOTO), k(B[24], PHOTO), k(A[25] + .3, LAND), k(B[26], LAND), k(A[27] + .1, LAND2), k(B[27] + .2, LAND2),
+    k(A[28] + .02, GAP2), k(A[28] + .45, WHAT), k(B[29], WHAT), k(A[30] - .2, WHAT2), k(B[30], WHAT2), k(A[31] - .05, GAP3), k(A[31] + .45, END0), k(END, END0)];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const fov = 44 + 8 * win(t, A[1], B[3] + .2, .5) - 16 * win(t, A[7], B[8] + .2, .5) + 8 * win(t, A[12], B[16], .5) + 6 * win(t, A[28], B[30], .5);
+  const D = 1.9 * Math.tan(22 * Math.PI / 180) / Math.tan(fov / 2 * Math.PI / 180), cpos = (sx = -1, r = .1, u = .12) => vp(cp, ct, D, sx * 1.9 * r, 1.9 * u);
+  SCARD.set(t, {show: win(t, A[7] + .25, B[11] + .3, .3), pos: cpos(-1), face: cp, target: null});
+  AL.k = sm(T_CL, T_CL2, t);
+  ACARD.set(t, {show: win(t, A[12] + .2, B[13] + .3, .3), pos: cpos(1, .12, .12), face: cp, target: null});
+  BT.u = sm(A[18] + .2, A[21] + .3, t) * .62 + sm(A[21] + .3, B[22], t) * .38;
+  BCARD.set(t, {show: win(t, A[18] + .1, B[22] + .25, .3), pos: cpos(-1, .1, .21), face: cp, target: DR.battery.getWorldPosition(new THREE.Vector3())});
+  PH.k = sm(A[24] - .1, A[24] + .9, t);
+  PCARD.set(t, {show: win(t, A[24] - .1, B[24] + .3, .3), pos: cpos(-1, .155, .06), face: cp, target: null});
+  MT.k = sm(A[26] - .1, B[27] - .2, t);
+  MCARD.set(t, {show: win(t, A[25] + .1, B[27] + .3, .3), pos: cpos(-1, .1, .1), face: cp, target: null});
+  WN.k = sm(A[29] + .3, A[30] - .05, t);
+  WCARD.set(t, {show: win(t, A[28] + .5, B[30] + .3, .3), pos: cpos(-1, .1, .12), face: cp, target: null});
+  // controller close-up (phrase 21 alert): slides in from the right, rests beside the drone
+  { const fk = win(t, A[20] + .3, B[22] + .2, .7); ctrl2.visible = fk > .001; if (ctrl2.visible) { ctrl2.scale.setScalar(1.7); const rest = vp(cp, ct, 1.55, .13, -.36); flyIn(ctrl2, st.cam, fk, {side: 'right', dist: 1.3, spin: .6, rest}); const e = fk * fk * (3 - 2 * fk); ctrl2.lookAt(cp); ctrl2.rotateY(.7 * (1 - e) - .25); ctrl2.rotateX(.45); } S2.mesh.visible = fk > .96; }
+  PL.update(t, ct);
+  const rh = sm(A[17], A[17] + .3, t) * (1 - sm(B[17] + .1, A[18] + .5, t));
+  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(.9, 2.6, t))) * (1 - .2 * rh);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    BCARD.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    tag(SATP[0].clone(), 'לוויינים', A[2] - .05, B[3] + .1, 170, 140);
+    tag(V(0, .05, 0), 'הבית', A[4] - .05, B[5] + .2, -170, -190);
+    tag(PD, 'רחפן', A[7] + .3, B[8] + .2, -150, -150);
+    if (blk) tag(blk.p, 'בניין חוסם', A[8] - .1, B[8] + .4, 180, 160);
+    tag(PD, 'מבין לבד', A[11] + .1, B[11] + .3, -160, 190);
+    tag(V(-6, RTH, -36), 'הגובה שהגדרתם', A[12] + .6, B[13] + .2, 0, 130);
+    tag(V(0, RTH, -2), 'קו ישר הביתה', A[15] - .1, B[16] + .2, -150, -150);
+    tag(DR.battery.getWorldPosition(new THREE.Vector3()), 'סוללה', A[18] - .1, A[18] + 1.1, -170, 170);
+    tag(V(0, .05, 0), 'כמעט באותה נקודה', A[27] + .1, B[27] + .4, -60, -230);
+    tag(V(-12, LOW, -40), 'גובה נמוך', A[29] - .1, B[29] + .2, 80, -130);
+    if (window.DBG) tag(P, 'P', 0, 99, 80, -80);
+  }};
+});
+st.ready();
+</script></body></html>
