@@ -143,3 +143,4 @@
 - Ziv 24.12: work hooks only for the whole batch now (no script texts to him until hooks are done).
 - HOOK locked 24.12 #7 כיסא מדרגות: SCREEN "איך כיסא גלגלים עולה מדרגות, בלי ליפול אחורה?" · spoken "סבתא שלכם בקומה שלישית, ואין מעלית. אז איך כיסא גלגלים עולה 40 מדרגות, ולא נופל אחורה?"
 - HOOK locked 24.12 #9 ניתוח עיניים: SCREEN "איך מנתחים בתוך עין, כשהיד רועדת?" · spoken "היד של כל מנתח רועדת קצת. אז איך מנתחים בתוך העין של אמא שלכם, במקום דק יותר משערה?" (claim "דק משערה" → factcheck)
+- HOOK locked 24.12 #12 משקפי מצלמה (Ziv's words): SCREEN "אבא כבר לא רואה טוב? יש לזה פתרון." · spoken "אבא כבר לא רואה טוב? יש לזה פתרון: מצלמה קטנה על המשקפיים, שמקריאה לו כל מה שהוא מצביע עליו." (told Ziv: it does not fix eyesight — script says it reads for him)
