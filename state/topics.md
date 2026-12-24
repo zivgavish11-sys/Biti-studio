@@ -124,3 +124,9 @@
 - Rejected (not picked): הליכון רובוטי · מיטה-כיסא גלגלים · פתיחת דלת · כורסת עיסוי · בלימת חירום מול ילד
 - Round 4 (16.12, humanoids/drones per Ziv — interleave between ep049–055): PICKED למה רובוט בצורת אדם (ep056) · איך רובוט יודע איפה הרגל שלו (ep057, deep) · מופע רחפנים לא מתנגש (ep058) · רחפן חוזר הביתה לבד (ep059). Rejected: Figure ב-BMW · רובוט מלצר. Ziv asked for a military robots/drones idea too.
 - ✅ Ziv 16.12 posting order (18:00 IL daily): 20.12 ep049 · 21.12 ep056 · 22.12 ep050 · 23.12 ep058 · 24.12 ep051 · 25.12 ep057 ✅built · 26.12 ep052 ✅built · 27.12 ep059 ✅built · 28.12 ep053 · 29.12 ep060 · 30.12 ep054 · 31.12 ep061 · 1.1 ep055 (after ep046 17.12, ep047 18.12, ep048 19.12).
+## Ideas round 24.12 (THE METHOD; analytics review #13 mix: ≥3/5 family-at-home, buy ×3 overlapping family, deep ×2) — waiting for Ziv's pick
+- 1 [ילד+קנייה] גרב חכמה לתינוק (דופק+חמצן, FDA) · hook "התינוק ישן. מי בודק שיש לו חמצן?" · early_product + keyword "חמצן"
+- 2 [הורה+קנייה] שעון שמזהה נפילה ומחייג לבד · hook "אבא נפל במטבח, ואין אף אחד בבית." · early_product + keyword "נפילה"
+- 3 [הורה+קנייה] רובוט נוכחות מרחוק (מסך על גלגלים אצל אמא) · hook "אתם בחו"ל. אמא לבד בבית." · early_product
+- 4 [העמקה] רובוט ניקוי חלונות — ואקום, חיישני קצה, סוללת גיבוי + חבל · hook "אמא שלכם עדיין עולה על סולם לנקות חלונות?" · keyword "חלון"
+- 5 [העמקה] 1X NEO — מפעיל מרחוק רואה דרכו · hook "מישהו זר רואה את הילדים שלכם דרך הרובוט?" · no test
