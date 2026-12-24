@@ -132,3 +132,5 @@
   3 [ילד+קנייה] פעמון מצלמה עם זיהוי פנים "הילד הגיע" · hook "הילד חוזר לבד מבית הספר. הגיע?" · early_product
   4 [העמקה/חולה] כפפה רובוטית רכה לשיקום אחרי שבץ · hook "אבא אחרי שבץ. היד לא נסגרת." · keyword "שבץ"
   5 [העמקה] Figure מקפל כביסה (חפצים רכים) · hook "רובוט עושה סלטה, אבל לא מצליח לקפל חולצה." · no test (curiosity slot)
+- Screening approved by Ziv 24.12 (trial; becomes a rule if these reels do well): the leads-sheet video tests — emotion scene 0–3 · explainable mechanism 0–3 · strong 3D visual 0–3; pass ≥8/9, none <2; no price test; not in leads sheet / done / rejected.
+- Set 3 sent 24.12 (pick 3): 6 [חולה+קנייה] מכונת חמצן ביתית 9 · 7 [הורה+קנייה] כיסא גלגלים עולה מדרגות 9 · 8 [הורה+קנייה] מכשיר נשימה לשינה (דום נשימה) 8 · 9 [העמקה] רובוט ניתוחי עיניים (Preceyes, אוקספורד 2016) 9
