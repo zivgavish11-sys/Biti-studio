@@ -141,3 +141,4 @@
 - BATCH 24.12 (11 reels): 1 מדרס GPS · 5 כביסה (Figure) · 7 כיסא מדרגות · 9 ניתוח עיניים · 12 · 13 · 14 · 15 · 16 · 17 · 19. Next: hooks one by one (THE METHOD step 2).
 - HOOKS locked 24.12: #1 מדרס GPS = ep062 (episodes/ep062-gpsinsole/hooks.md) · #5 כביסה: SCREEN "למה רובוט שעושה סלטה לא מצליח לקפל מגבת?" · spoken "רובוט שעושה סלטה לאחור, ונתקע מול מגבת. למה דווקא מגבת?" (Ziv wants curiosity QUESTIONS that open a gap)
 - Ziv 24.12: work hooks only for the whole batch now (no script texts to him until hooks are done).
+- HOOK locked 24.12 #7 כיסא מדרגות: SCREEN "איך כיסא גלגלים עולה מדרגות, בלי ליפול אחורה?" · spoken "סבתא שלכם בקומה שלישית, ואין מעלית. אז איך כיסא גלגלים עולה 40 מדרגות, ולא נופל אחורה?"
