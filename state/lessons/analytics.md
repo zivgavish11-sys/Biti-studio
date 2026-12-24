@@ -9,3 +9,4 @@
 
 - 2026-12-19: Metricool IG ריק שוב (אין עוקבים/3s) — עבדתי מ-Buffer בלבד; ביקשתי מזיו צילומי מסך. מה לשפר: לבדוק חיבור IG לפני שמתחילים.
 - 2026-12-23: Metricool IG worked again (reconnected) — pulled IG from it + Buffer for TikTok/FB; retention graph needs screenshots (asked). Worked: grouping by topic made the niche check clear in one table.
+- 2026-12-24: Ziv sent ep047 IG screenshots right after the review (without text) → logged + retention mapping done in-session. Worked: timeline.json maps graph seconds to script lines.

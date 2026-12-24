@@ -301,3 +301,9 @@ Sources: IG via Metricool (reconnected: views, reach, shares, saves, avg watch, 
 - TikTok flat 117–339 regardless of topic; FB reach 250–650, ep050 0 so far. Carousels 37–55 views, 0 follows (5 columns so far).
 ### Followers
 IG 251 (Metricool IGEV01, 21.12; Ziv 20.12 screenshot 248; 175 on 13.12). TikTok/FB not pulled (Metricool unreliable). 
+
+### ep047-pills — Ziv's IG insights screenshots (2026-12-24, ~6 d)
+Views 10,386 · viewers 8,739 · avg watch 18 s (of 47 s) · **follows 10** (≈0.96 per 1K views; ep041 was 82/70.6K ≈1.2) · likes 199 · comments 27 · reposts 6 · shares 159 (1.8%) · saves 61 (0.7%). Skip rate 40.0% (better than typical); share/like/save rates "higher" than typical, comment/repost lower. Sources: Reels tab 88.8%, Explore 7.5%, Feed 1.8%, Profile 0.5%.
+Retention curve: steep fall 100% → ~35% over the first ~11 s (≈75% at 2 s), then a flat plateau ~33% until ~41 s, then a drop to ~10% at 44–47 s.
+Script mapping (timeline.json): the fall runs through the hook (0–3 s "אם סבא או סבתא… אל תעבירו") and the problem setup (4.2–10.8 s "עשר תרופות… קל להתבלבל… לשכוח כדור או לקחת פעמיים") and levels off exactly when the product appears (10.8 s "אז בארצות הברית יש קופסה רובוטית"). End drop starts at the keyword CTA (43.4 s "כתבו תרופות, ונשלח לכם כתבה"), after the last feature line (41.8 s).
+Learnings: (1) whoever survives the setup stays to the end (plateau) → middle is fine; the loss is the first 11 s, mostly the problem-restatement before the product. (2) Family topics bring ~7x the views but the same ~1 follow per 1K views → growth scales with views, not with conversion; profile source only 0.5%.
