@@ -318,3 +318,10 @@ Views 8,176 · viewers 7,350 · avg watch 21 s (of 53 s) · **follows 2 (≈0.24
 Retention: 100% → ~50% by ~10 s, slow slope to ~38% at 43 s, then a step down to ~28% at 44–46 s, then slide to ~5%. Script map: the step = the Israeli-company credit "המכשיר הזה פותח בישראל, בחברה בשם Coral" (42.2–45 s) + the caveat "אבל הוא לא מחליף אתכם" (45.2 s). Keyword CTA starts 50.0 s.
 ### Follows vs keyword comments (ep041 / 047 / 048 / 049)
 Follows per comment: 82/276 = 0.30 · 10/27 = 0.37 · 25/91 = 0.27 · 2/12 = 0.17. Follows per 1K views: 1.2 / 0.96 / 3.4 / 0.24. Follows track comments (~0.3 per comment), not views. Hypothesis (4 points, correlation): follows come through the keyword/DM flow, so the lever for growth is the comment rate (ep048 1.4% vs 0.2–0.3% on the others).
+
+### ep050-bionichand — Ziv's IG insights screenshots + Metricool (2026-12-24, ~33 h)
+Metricool: views 1,236 (reach 1,078) · 3s hold 60.6% · avg watch 19.0 s (of 56 s) · shares 0 · saves 1. Screenshots: skip rate 39.7% (lower = good) · share 0.1% · like 2.1% · save 0.1% · comments 0.0%. Total views/follows not visible in the screenshots (curve flat at ~1.3K since 23.12). Sources: Reels tab 89.3%, Explore 7.1%, Feed 3.1%, Profile 0.3%, Search 0.1%.
+Retention: 100% → ~50% by ~5 s, ~35% at 20 s, plateau ~28%, small slide, drop at ~54 s = keyword CTA "כתבו יד" (53.0 s). Hook 0–5 s ("הוא איבד את כף היד בקרב. אז איך היד החדשה שלו יודעת…") lost half.
+Note: the final-second fall is partly the natural end-of-video exit; only the ep049 mid-video step (credit/caveat) is clearly line-caused.
+"Other" group (ep044 1,648 · 045 385 · 046 375 · 050 1,236 · 056 1,215): avg 972 views, 7 shares total.
+Also (Metricool, FRESH, ~9 h): ep058 droneshow, first frame0:"eye" reel — views 133, 3s hold 46.8% (lowest of the period), avg watch 11.6 s. Re-check next review before judging the eye-frame test.
