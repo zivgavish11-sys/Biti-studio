@@ -264,3 +264,10 @@ Send scripts to the fact-checker in small pieces: fire it first for ONE script (
 - **Ziv pre-approves all videos and captions:** no preview/approval wait. QA PASS + fact-checked caption → host → Buffer 18:00 Israel → state. Tell him in one short message what got scheduled.
 - **Best quality, don't save tokens** (Ziv): no cheaper model, no reused sets to save effort, full previews for your own QA.
 - Render in the foreground in 5.5 s chunks (≤2 parallel, each call < 10 min) — background jobs die when the turn ends.
+
+## Topic mix, hooks and tests from the analytics review (Ziv 2026-12-24, approved all 4)
+Data (ep042–ep056, IG): "device that watches over someone at home" reels avg 6.1K views / 309 shares vs other topics ~970 views / 7 shares. Follows track keyword comments (~0.3 follow per comment).
+1. **Topic mix from the ideas round ~27.12:** at least 3 of every 5 reels = "device that watches over a parent/child/patient at home", hook aimed at the viewer who worries about that person. The 'robot for the home: cost, worth it?' test + deep explainers fill the rest. The final niche decision stays on 2.1.2027 (analytics).
+2. **Curiosity reels with no close person** (rehab hand, massage, autism robot, humanoid shape type): at most 1 per round, and only if the hook names a person ("סבא", "הילד שלך").
+3. **Product by ~5 s test (3 reels):** name/show the product by ~5 s and shorten the problem restatement before it. Compare retention at 10 s and 3 s hold vs the running average. Tag the episodes in episodes.json (`early_product: true`).
+4. **Keyword-comment test + credit/caveat placement:** copy what ep048 did (fear/need keyword "וריד", hook "לפני שהיא דוקרת… איך?") on 3 reels and track comment rate (ep048 1.4% vs 0.2–0.3%). Move the company credit and the "doesn't replace you" caveat out of the 40–47 s zone: into the caption/pinned comment or after the CTA (ep049: −10 points of viewers at 44–46 s).
