@@ -134,3 +134,6 @@
   5 [העמקה] Figure מקפל כביסה (חפצים רכים) · hook "רובוט עושה סלטה, אבל לא מצליח לקפל חולצה." · no test (curiosity slot)
 - Screening approved by Ziv 24.12 (trial; becomes a rule if these reels do well): the leads-sheet video tests — emotion scene 0–3 · explainable mechanism 0–3 · strong 3D visual 0–3; pass ≥8/9, none <2; no price test; not in leads sheet / done / rejected.
 - Set 3 sent 24.12 (pick 3): 6 [חולה+קנייה] מכונת חמצן ביתית 9 · 7 [הורה+קנייה] כיסא גלגלים עולה מדרגות 9 · 8 [הורה+קנייה] מכשיר נשימה לשינה (דום נשימה) 8 · 9 [העמקה] רובוט ניתוחי עיניים (Preceyes, אוקספורד 2016) 9
+- Ziv PICKED from set 3 (24.12): 7 כיסא גלגלים עולה מדרגות · 9 רובוט ניתוחי עיניים. Rejected: 6 מכונת חמצן · 8 מכשיר נשימה לשינה. Picks so far: 1 · 5 · 7 · 9 (need 1 more family-at-home for 3/5).
+- Hooks sent for 1 (מדרס GPS): א "אבא יצא. ולא חזר." · ב "המדרס הזה יודע איפה אבא" (recommended, product at 1 s) · ג "הוא לא זוכר איך חוזרים הביתה"
+- Set 4 sent 24.12 (Ziv: "send more until I say stop"): 10 שעון אפילפסיה לילד 9 · 11 זרוע על כיסא גלגלים 8 · 12 משקפי מצלמה מקריאים (ישראלי) 9 · 13 ברך תותבת עם מחשב 9 · 14 מכשיר שמיעה AI 8 · 15 שבב במוח + זרוע רובוטית 9 · 16 מזרק אדרנלין מדבר 9 · 17 שלד הליכה לילד עם שיתוק מוחין 9 · 18 מזרן חכם נגד פצעי לחץ 8 · 19 ניתוח רובוטי מרחוק 9
