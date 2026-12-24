@@ -139,3 +139,5 @@
 - Set 4 sent 24.12 (Ziv: "send more until I say stop"): 10 שעון אפילפסיה לילד 9 · 11 זרוע על כיסא גלגלים 8 · 12 משקפי מצלמה מקריאים (ישראלי) 9 · 13 ברך תותבת עם מחשב 9 · 14 מכשיר שמיעה AI 8 · 15 שבב במוח + זרוע רובוטית 9 · 16 מזרק אדרנלין מדבר 9 · 17 שלד הליכה לילד עם שיתוק מוחין 9 · 18 מזרן חכם נגד פצעי לחץ 8 · 19 ניתוח רובוטי מרחוק 9
 - Ziv PICKED from set 4 (24.12): 12 משקפי מצלמה · 13 ברך תותבת · 14 מכשיר שמיעה AI · 15 שבב במוח + זרוע · 16 מזרק אדרנלין · 17 שלד הליכה לילד · 19 ניתוח מרחוק. Rejected: 10 שעון אפילפסיה · 11 זרוע על כיסא · 18 מזרן.
 - BATCH 24.12 (11 reels): 1 מדרס GPS · 5 כביסה (Figure) · 7 כיסא מדרגות · 9 ניתוח עיניים · 12 · 13 · 14 · 15 · 16 · 17 · 19. Next: hooks one by one (THE METHOD step 2).
+- HOOKS locked 24.12: #1 מדרס GPS = ep062 (episodes/ep062-gpsinsole/hooks.md) · #5 כביסה: SCREEN "למה רובוט שעושה סלטה לא מצליח לקפל מגבת?" · spoken "רובוט שעושה סלטה לאחור, ונתקע מול מגבת. למה דווקא מגבת?" (Ziv wants curiosity QUESTIONS that open a gap)
+- Ziv 24.12: work hooks only for the whole batch now (no script texts to him until hooks are done).
