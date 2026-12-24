@@ -1,0 +1,114 @@
+{
+ "date_label": "חדשות השבוע · 24.12",
+ "slides": [
+  {
+   "type": "cover",
+   "title": "מה חדש השבוע<br>בעולם ה<span class=\"pill\">רובוטים</span>?",
+   "bullets": [
+    "Figure הפעילה 400 רובוטים שלומדים לטעון מדיח כלים",
+    "Atlas השלים 98% ממשימת מיון חלקים בניסוי במפעל",
+    "OpenAI הציגה מודל שמפעיל רובוט, לשותפים נבחרים",
+    "בסין נחשף רובוט על גלגלים לעבודה במפעלים"
+   ],
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {"name": "pro/humanoid", "ry": -0.45, "az": 0.1, "el": 0.06, "frac": 0.95}
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "story",
+   "stat": "400",
+   "statSub": "רובוטים בבניין אחד, לפי Figure",
+   "statColor": "cyan",
+   "title": "<span class=\"pill\">400 רובוטים</span><br>ליד מדיחי כלים",
+   "text": "ב־22.12 הציגה Figure מתקן בשם The Loop: 400 רובוטים Figure 03 טוענים מדיחי כלים ומעלים את ההצלחות והכישלונות שלהם. לפי החברה, המודל מתעדכן בכל כחמש דקות. אחוזי הצלחה לא פורסמו.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>1</b> בתגובות",
+   "source": "Gizmodo, Humanoids Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "cyan",
+    "hero": [
+     {"name": "pro/humanoid", "ry": -0.6, "az": 0.1, "el": 0.08, "frac": 1.0},
+     {"name": "home/dishwasherOpen", "x": 0.0, "z": 0.7, "ry": 3.14}
+    ]
+   },
+   "topShade": 0.5
+  },
+  {
+   "type": "story",
+   "stat": "98%",
+   "statSub": "מהרצפים הושלמו, לפי Boston Dynamics",
+   "statColor": "orange",
+   "title": "<span class=\"pill\">Atlas</span> עבד<br>שבוע במפעל",
+   "text": "Boston Dynamics ו־Hyundai בדקו את Atlas במרכז ניסוי בג׳ורג׳יה, לא בקו ייצור פעיל: מיון חלקי רכב. נדרשה עזרת אדם בערך כל 20 דקות, והקצב היה כחצי מהנדרש.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>2</b> בתגובות",
+   "source": "The Robot Report, eWeek, Korea JoongAng Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "orange",
+    "hero": [
+     {"name": "pro/humanoid", "pose": "basketCarry", "hold": "home/cardboardBoxClosed", "ry": -0.5, "az": 0.1, "el": 0.08, "frac": 1.0},
+     {"name": "buildings/factoryHall", "scenery": true}
+    ]
+   },
+   "topShade": 0.4
+  },
+  {
+   "type": "story",
+   "stat": "50",
+   "statSub": "משימות רובוט בבדיקה פנימית של OpenAI",
+   "statColor": "pink",
+   "title": "מודל חדש<br>ל<span class=\"pill\">רובוטים</span>",
+   "text": "ב־21.12 הציגה OpenAI את GPT-Ada, שנפתח רק לשותפים נבחרים. לדבריה, הוא עקף מודלים קודמים שלה ב־50 משימות, בסימולציה וברובוט אמיתי במעבדה. ההשוואה היא מול מודלים של OpenAI עצמה.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>3</b> בתגובות",
+   "source": "OpenAI, Humanoids Daily, Digital Trends · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": [
+     {"name": "pro/industrialArm", "x": -0.5, "ry": 0.6, "az": 0.1, "el": 0.1, "frac": 1.0},
+     {"name": "lab/printer3d", "x": 0.5, "z": 0.1}
+    ]
+   },
+   "topShade": 0.4
+  },
+  {
+   "type": "story",
+   "stat": "11 ק״ג",
+   "statSub": "עומס מרבי לכל זרוע, לפי החברה",
+   "statColor": "cyan",
+   "title": "רובוט על <span class=\"pill\">גלגלים</span><br>למפעלים",
+   "text": "ב־19.12 חשפה X-Humanoid הסינית בבייג׳ינג את TianYi 3.0, רובוט דמוי אדם על גלגלים למפעלים ולמחסנים. בנוסף הוכרזה תוכנית ל־1,000 רובוטים לאוניברסיטאות. מחיר ומועד אספקה לא פורסמו.",
+   "cta": "רוצים את הכתבה המלאה? כתבו <b>4</b> בתגובות",
+   "source": "Global Times, Robotics & Automation News, Humanoids Daily · איור להמחשה",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": [
+     {"name": "pro/amr", "ry": -0.5, "az": 0.1, "el": 0.1, "frac": 1.0},
+     {"name": "pro/industrialArm", "y": 0.35, "scale": 0.7}
+    ]
+   },
+   "topShade": 0.35
+  },
+  {
+   "type": "follow",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {"name": "pro/humanoidSoft", "raw": true, "pose": "wave", "ry": -0.2, "az": 0.1, "el": 0.08}
+   },
+   "text": "כל מה שקרה בעולם הרובוטים, בעברית"
+  }
+ ]
+}
