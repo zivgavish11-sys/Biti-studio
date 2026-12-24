@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-24 run 31 — news props check (kit-news31 + poses dishLoad/boxCarry/pianoPlay). t 1 row of dish-loading humanoids · 2 parts box + sequencing dolly · 3 wheeled humanoid · 4 piano
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {applyPose, attachHeld, POSES} from '/engine/props/poses-soft.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n, x = 0, z = 0, ry = 0) => { const o = (await st.model(n)).object; o.position.set(x, 0, z); o.rotation.y = ry; scene.add(o); return o; };
+const pose = async (r, name) => { const P = applyPose(r, name, 1); if (P && P._hold) attachHeld(r, await M(P._hold.item), P._hold); };
+// shot 1: row at x −20
+for (let i = 0; i < 3; i++) { const s = await M('home/sinkStation31', -21.5 + i * 1.5, 0); const h = await M('pro/humanoid', -21.5 + i * 1.5 + .3, .62, Math.PI); await pose(h, 'dishLoad'); }
+// shot 2: x 0
+await M('pro/seqDolly31', .9, 0, 0); const b1 = await M('pro/partBox31'); b1.position.set(.5, .97, 0); const h2 = await M('pro/humanoid', -.4, .8, Math.PI / 2 + .3); await pose(h2, 'boxCarry');
+// shot 3: x 20
+const w = await M('pro/wheeledHumanoid31', 20, 0, -.3); applyPose(w, {shoulderL: {x: -.9, y: 0, z: .1}, elbowL: {x: -.6, y: 0, z: 0}, shoulderR: {x: -.2, y: 0, z: -.1}, elbowR: {x: -.3, y: 0, z: 0}}, 1);
+await M('pro/partBox31', 20.2, .7, 0).then(o => o.position.y = 0);
+// shot 4: x 40
+await M('everyday/digitalPiano31', 40, 0); const h4 = await M('pro/humanoidSoft', 40, .36, Math.PI); await pose(h4, 'pianoPlay');
+const PL = await proLook(st, {mode: 'studio', robots: [], people: [], focus: V(0, 1, 0), exposure: .62, warm: true});
+const cams = [null, [[-17.4, 1.9, 2.2], [-20.1, .8, .3]], [[2.4, 1.9, 3.4], [.2, .9, .2]], [[22.2, 1.7, 2.6], [20, .95, 0]], [[42.3, 1.5, .9], [40, .95, .25]]];
+st.frame(t => { const sh = Math.min(4, Math.max(1, Math.floor(t + .001))); const [cp, ct] = cams[sh]; PL.update(t, V(...ct)); return {cp: V(...cp), ct: V(...ct), noFlash: true, fov: 42}; });
+st.ready();
+</script></body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-24 run 31 — ep053-rubblesnake kit check (pro-v3 REAL look, proLook outdoor, daylight from the side):
+// t 1 = collapsed block wide 3/4 + neighbour's torn edge, operator at the table, rescuer + dog at the mouth · t 2 = tunnel mouth: gap bar vs rescuer + dog, snake entering, 'צר מדי' card
+// t 3 = cutaway (cutFront hidden): snake waving through the void, motor rings firing, view cone, 'מנוע בכל חוליה' card · t 4 = over the operator's shoulder: laptop 'מצלמת הנחש' ✓ 'אין אף אחד כאן' + 'המקום ריק'
+// t 5 = high wide + 'רובוט נחש' tag card. Render: python3 tools/render.py frames engine/props/showcase-ep053 1.5,2.5,3.5,4.5,5.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {glassCard} from '/engine/lib/card.js';
+import {voidCurve, snakeAlong, tether, camCone, xraySnake, rescueDress, gapMark, drawCamView, drawEmpty, drawTag, drawModules, drawNarrow} from '/engine/props/fx-ep053.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const pose = (o, n) => { const s = rub.getObjectByName(n); s.updateMatrixWorld(true); s.getWorldPosition(o.position); o.rotation.y = s.rotation.y; };
+const rub = await M('buildings/rubble53');
+const snake = await M('robots/snake53');
+const dog = await M('animals/searchDog53'); pose(dog, 'dogSpot');
+const op = await M('people/mannequin-walk'); { const ph = op.getObjectByName('phone'); if (ph) ph.visible = false; } rescueDress(dressPerson, op); setExpression(op, 'calm'); pose(op, 'opSpot');
+const rs = await M('people/mannequin-walk'); { const ph = rs.getObjectByName('phone'); if (ph) ph.visible = false; } rescueDress(dressPerson, rs, {skin: 0xe2b694, hair: 0x5a3a24}); setExpression(rs, 'neutral'); pose(rs, 'personSpot');
+for (const m of [op, rs]) { const e = m.getObjectByName('elbowL'), f = m.getObjectByName('elbowR'); if (e) e.rotation.x = -.6; if (f) f.rotation.x = -.6; }
+const C = voidCurve(rub), TT = tether(scene), cone = camCone(scene), gap = gapMark(scene);
+const VS = {k: 1, found: false, fwd: 0}, scr = st.screen(rub.getObjectByName('opScreen'), (c, t, W, H) => drawCamView(c, t, W, H, VS));
+const KN = {k: 0}, KE = {k: 0}, KT = {k: 0};
+const NAR = glassCard(st, {w: .42, h: .26, title: 'צר מדי', draw: (c, t, r) => drawNarrow(c, t, r, KN)});
+const MOD = glassCard(st, {w: .13, h: .085, title: 'מנוע בכל חוליה', draw: (c, t, r) => drawModules(c, t, r)});
+const EMP = glassCard(st, {w: .2, h: .135, title: 'המקום ריק', draw: (c, t, r) => drawEmpty(c, t, r, KE)});
+const TAG = glassCard(st, {w: 2.4, h: 1.2, title: 'רובוט נחש', draw: (c, t, r) => drawTag(c, t, r, KT)});
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(1, 1, 1), sun: [.55, .6, .45], exposure: .42});
+const reelP = S(rub, 'cableSpot');
+st.frame(t => {
+  const sh = Math.min(5, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  rub.getObjectByName('cutFront').visible = sh !== 3;
+  const u = sh === 2 ? .015 + f * .02 : sh === 3 ? .5 + f * .05 : sh === 4 ? .7 : .2;
+  const H = snakeAlong(snake, C, u, {t}); snake.visible = sh !== 1 && sh !== 5; TT.set(snake, reelP);
+  xraySnake(snake, sh === 3 ? .7 : 0); cone.set(snake, sh === 3 ? 1 : 0); scene.updateMatrixWorld(true);
+  VS.fwd = t * .3; VS.k = sh === 4 ? .6 + f : 0; scr.update(t);
+  const Mid = S(snake, 'seg7'), E = S(rub, 'entrySpot'), Hd = S(snake, 'head'), Sc = S(rub, 'opScreen');
+  const v = [null, [[14, 6.5, 13.5], [0.5, 1.4, -.5], 42], [[4.2, 1.65, 6.6], [6.0, .5, 2.4], 44], [[Mid.x + .05, Mid.y + .14, Mid.z + 1.05], [Mid.x, Mid.y + .03, Mid.z], 48], [[6.2, 2.25, 4.7], [Sc.x, Sc.y - .02, Sc.z + .05], 32], [[11, 8.5, 12], [0, 1, -.5], 46]][sh];
+  const cp = V(...v[0]), ct = V(...v[1]);
+  gap.set(E.clone().add(V(-.05, 0, .1)), .38, sh === 2 ? 1 : 0, cp);
+  KN.k = sh === 2 ? f * 2 : 0; NAR.set(t, {show: sh === 2 ? 1 : 0, pos: V(5.6, 1.45, 3.9), face: cp, target: Hd});
+  MOD.set(t, {show: sh === 3 ? 1 : 0, pos: Mid.clone().add(V(-.07, .2, .4)), face: cp, target: Hd});
+  KE.k = sh === 4 ? f * 2 : 0; EMP.set(t, {show: sh === 4 ? 1 : 0, pos: Sc.clone().add(V(-.06, .37, -.02)), face: cp, target: null});
+  KT.k = sh === 5 ? f * 2 : 0; TAG.set(t, {show: sh === 5 ? 1 : 0, pos: V(1.5, 5.4, 2.5), face: cp, target: null});
+  PL.update(t, ct); return {cp, ct, noFlash: true, fov: v[2], overlay: t2 => { NAR.leader(t2); MOD.leader(t2); }};
+});
+st.ready();
+</script></body></html>

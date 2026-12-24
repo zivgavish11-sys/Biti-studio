@@ -41,6 +41,15 @@ export const POSES = {
     ...arms('R', S(-2.35, 0, .12), S(-.55), S(0, 0, 0)), ...arms('L', S(.05, 0, -.08), S(-.3)), _gripR: .6 },
   handOver: { ...legsRest, torso: S(.05), neck: S(.15, -.15), head: S(.05, 0, .08),
     ...arms('R', S(-1.25, 0, .08), S(-.3), S(0, -1.4, 0)), ...arms('L', S(.04, 0, -.08), S(-.22)), _gripR: .25 },
+  // run 31 (2026-12-24, inbox 24.12 [from news]): dish loading, parts box, piano
+  dishLoad: { torso: S(.55), neck: S(.25), head: S(.1), hipL: S(-.35), hipR: S(-.25), kneeL: S(.55), kneeR: S(.45), ankleL: S(-.2), ankleR: S(-.2),
+    ...arms('L', S(-.55, 0, -.12), S(-.55), S(0, 0, 0)), ...arms('R', S(-.55, 0, .12), S(-.55), S(0, 0, 0)),
+    _lift: -.06, _grip: .55, _hold: {item: 'everyday/plate31', between: ['palmL', 'palmR'], drop: .01} },
+  boxCarry: { ...legsRest, torso: S(-.04), neck: S(.14), head: S(.06),
+    ...arms('L', S(-.5, 0, -.12), S(-1.0), S(0, 0, 0)), ...arms('R', S(-.5, 0, .12), S(-1.0), S(0, 0, 0)),
+    _grip: .75, _hold: {item: 'pro/partBox31', between: ['palmL', 'palmR'], drop: .0} },
+  pianoPlay: { ...legsRest, torso: S(.18), neck: S(.25), head: S(.1),
+    ...arms('L', S(-.3, 0, -.08), S(-1.05), S(.35, 0, 0)), ...arms('R', S(-.3, 0, .08), S(-1.05), S(.35, 0, 0)), _grip: .3 },
   wave: { ...legsRest, neck: S(.02, -.08), head: S(0, 0, .1),
     ...arms('R', S(-.25, 0, 2.35), S(-1.2, 0, 0), S(0, 0, 0)), ...arms('L', S(.04, 0, -.08), S(-.22)), _gripR: 0 },
 };
