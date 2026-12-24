@@ -126,7 +126,7 @@
 - ✅ Ziv 16.12 posting order (18:00 IL daily): 20.12 ep049 · 21.12 ep056 · 22.12 ep050 · 23.12 ep058 · 24.12 ep051 · 25.12 ep057 ✅built · 26.12 ep052 ✅built · 27.12 ep059 ✅built · 28.12 ep053 · 29.12 ep060 · 30.12 ep054 · 31.12 ep061 · 1.1 ep055 (after ep046 17.12, ep047 18.12, ep048 19.12).
 ## Ideas round 24.12 (THE METHOD; analytics review #13 mix)
 - Set 1 WITHDRAWN (Ziv 24.12): Owlet sock, fall watch, window robot, NEO etc. — products we contacted (leads sheet) wait until they answer; window robot = ep025 already, NEO = rejected before. Rule: check the leads sheet + done/rejected list before every ideas round.
-- Set 2 sent, waiting for Ziv's pick:
+- Set 2 (24.12): Ziv PICKED 1 (מדרס GPS) + 5 (Figure כביסה). Rejected: מכבה כיריים · פעמון מצלמה · כפפת שבץ. Ziv wants more ideas, screened by the leads-sheet video tests (no price test).
   1 [הורה+קנייה] מדרס GPS לדמנציה · hook "אבא יצא מהבית, ולא זוכר איך חוזרים." · early_product + keyword "הלך"
   2 [הורה+קנייה] מכבה אוטומטי לכיריים · hook "אמא השאירה את הסיר על האש, ויצאה." · early_product + keyword "סיר"
   3 [ילד+קנייה] פעמון מצלמה עם זיהוי פנים "הילד הגיע" · hook "הילד חוזר לבד מבית הספר. הגיע?" · early_product
