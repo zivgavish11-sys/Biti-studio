@@ -325,3 +325,6 @@ Retention: 100% → ~50% by ~5 s, ~35% at 20 s, plateau ~28%, small slide, drop 
 Note: the final-second fall is partly the natural end-of-video exit; only the ep049 mid-video step (credit/caveat) is clearly line-caused.
 "Other" group (ep044 1,648 · 045 385 · 046 375 · 050 1,236 · 056 1,215): avg 972 views, 7 shares total.
 Also (Metricool, FRESH, ~9 h): ep058 droneshow, first frame0:"eye" reel — views 133, 3s hold 46.8% (lowest of the period), avg watch 11.6 s. Re-check next review before judging the eye-frame test.
+
+### IG story "250 thanks + poll" (20.12 20:52, Ziv's screenshots 24.12)
+Views 30 (followers 96.7%, non-followers 3.3%) · viewers 20 (~8% of 251 followers) · interactions 1 (1 like, 0 replies, 0 shares) · navigation: forward 13, exited 5, next story 3, back 1 · profile visits 5, follows 0. No poll vote count visible in these screens (interactions total = 1 → at most 0–1 votes). The poll gives no usable robot-vs-family signal for the 2.1 niche check.
