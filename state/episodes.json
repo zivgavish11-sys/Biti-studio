@@ -871,6 +871,27 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2026-12-27 18:00 Israel IG 6b2cc064a67e7d5caa76d7bf / FB 6b2cc064f3f624c49fc32803 / TikTok 6b2cc064f4651c6202dd9f95 (nightly build 24.12, Ziv pre-approved 16.12). 48.9 s, occ + QA PASS (loop WARN). Fresh world: late-afternoon neighbourhood park in a new Israeli city (lawn, paths, ficus/pines/palms, benches, lamps, street with parked cars, procedural stone-clad blocks with balconies + solar heaters), own generic folding camera drone + controller (engine/props/fx-ep059-video.js, no brand), teen pilot style D. Satellites + dashed lines, home ring/pin, link line cut at the building, timer card, RTH height plane + gauge card, straight line home, battery x-ray + battery/mini-map card, controller alert close-up, takeoff ground photo (real snapshot) + match card, what-if ghost hits the building. Media's kit-ep059 arrived after the build (unused). Buffer asset 6b2cbfb9a8521f015f9aefff. Caption factcheck 24.12 (2 soft fixes + 1 optional applied). DM: episodes/ep059-rth/dm.md. Media: media-ep059-rth."
+  },
+  {
+   "id": null,
+   "slug": "ep053-rubblesnake",
+   "date": "2026-12-28",
+   "status": null,
+   "scheduled": null,
+   "look": "pro-v3",
+   "light": "pro",
+   "frame0": "eye",
+   "type": null,
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם סומכים על רובוט נחש שיחפש מתחת להריסות? כן או לא",
+    "biti": [],
+    "keyword": "הריסות"
+   },
+   "posted": "scheduled Buffer 2026-12-28 18:00 Israel IG 6b2e10ae2b0a871074b4e750 / FB 6b2e10ae9150bd720a226768 / TikTok 6b2e10ae2b0a871074b4e753 (nightly build 25.12, Ziv pre-approved 16.12). 55.0 s, occ + QA PASS (loop WARN). Fresh world: collapsed stone block in a city lot (media rubble53) + my street, stone blocks with balconies/solar heaters, parked cars, floodlight tower, rescue crew style D + search dog, seated operator with laptop live feed. Generic snake robot slithers into the void; pile x-ray ghost for inside shots (motor wave rings, head camera cone), cards: narrow / motor per module / place empty / tag CMU-Venezuela / team's eyes. Buffer asset 6b2e10437a06cb8c397f89aa. Caption factcheck 25.12 OK. DM: episodes/ep053-rubblesnake/dm.md. Media: media-ep053-rubblesnake.",
+   "format": "long",
+   "camera": "v2"
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
