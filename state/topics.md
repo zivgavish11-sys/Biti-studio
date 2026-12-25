@@ -150,3 +150,4 @@
 - HOOK locked 24.12 #16 מזרק אדרנלין (Ziv's words): SCREEN "יש לכם אלרגיה לבוטנים? תראו את זה" · spoken "יש לכם אלרגיה לבוטנים? תראו את זה: מזרק שמדבר אליכם, ואומר בדיוק מה לעשות ברגע הכי מפחיד." · caption send line "שלחו למי שיש לו אלרגיה לבוטנים." · keyword test "אלרגיה"
 - Episode numbers (24.12): ep062 gpsinsole (#1) · ep063 laundry (#5) · ep064 stairchair (#7) · ep065 eyesurgery (#9) · ep066 readglasses (#12) · ep067 smartknee (#13) · ep068 hearingai (#14) · ep069 brainarm (#15) · ep070 epipen (#16) · #17 kid exo + #19 telesurgery: hooks open (resent 24.12). Scripts v1 written for 062–070, sent to factcheck (not to Ziv yet).
 - HOOK locked 24.12 #19 ניתוח מרחוק = ep072 (Ziv's words): "אפשר לנתח מרחוק? תראו את הדבר הגאוני הזה" · #17 hooks set 2 rejected ("לא טוב").
+- HOOK locked 24.12 #17 שלד הליכה לילד = ep071 (Ziv's words): "איך רובוט עוזר ללכת לילד עם שיתוק?" · ALL 11 HOOKS LOCKED. Scripts v1 ep071+ep072 written.
