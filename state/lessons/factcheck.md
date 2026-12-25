@@ -21,3 +21,4 @@
 - 2026-12-24 ep059 caption: worked — DJI manuals settled RTH in 3 fetches; DJI store pages redirect (skip them); watch "good surface" examples (grass) that the vendor says can fail, and before/after timing words ("לפני ההמראה").
 - 2026-12-25 ep062–064: worked — official/vendor + 1 review per item; watch everyday analogies (קורקינט ≠ self-balancing) and invented time spans ("אחרי חודש"); medical hooks generalising Alzheimer's findings to all dementia.
 - 2026-12-25 batch ep065–067: worked — official/primary pages settled all in ~10 fetches; watch "כל מה ש..." overclaims in hooks and mechanical words ("ננעלת") for hydraulic resistance. Wikipedia redirect fetch failed unattended — skip it.
+- 2026-12-25 ep068–070 scripts: worked — official labels (Health Canada/auvi-q) settled device steps fast; watch "buy" episodes about foreign medical products — check Israel availability first (AUVI-Q not here); rate numbers with no source ("מאות פעמים בשנייה") → soften.
