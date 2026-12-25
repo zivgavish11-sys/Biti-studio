@@ -23,3 +23,4 @@
 - 2026-12-25 batch ep065–067: worked — official/primary pages settled all in ~10 fetches; watch "כל מה ש..." overclaims in hooks and mechanical words ("ננעלת") for hydraulic resistance. Wikipedia redirect fetch failed unattended — skip it.
 - 2026-12-25 ep068–070 scripts: worked — official labels (Health Canada/auvi-q) settled device steps fast; watch "buy" episodes about foreign medical products — check Israel availability first (AUVI-Q not here); rate numbers with no source ("מאות פעמים בשנייה") → soften.
 - 2026-12-25 ep071/ep072: worked — Shanghai gov page (250+ remote cases) killed "רק בניסויים"; watch research-lab features (adaptive force sensing) attributed to the consumer device, and "the cause is X so Y is fine" simplifications (CP muscles).
+- 2026-12-25 ep053 caption recheck: worked — prior 16.12 sources settled it in 1 search + 1 fetch; caption already carried the 16.12 fixes (singular snake, CTA photos).
