@@ -1,0 +1,269 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP053-rubblesnake — how a snake robot searches narrow voids in a collapsed building (many small modules, a motor in each → motors fire one after another like a wave → the body winds forward
+// between concrete and rebar; camera in the head, operator outside sees what it sees; finding NO ONE also helps → crews move on fast; CMU snake searched in Venezuela, summer 2026 (tag + caption)).
+// FRESH world: a collapsed Israeli-style residential block in a city neighbourhood, daylight + dust haze (media kit-ep053 rubble53), my own street + stone apartment blocks with balconies/solar heaters
+// around the lot, parked cars, floodlight tower, folding chair, rescue crew (style D rescue dress) + search dog. Hero = generic modular snake robot (robots/snake53, NO lab design/brand).
+// Facts (factcheck 16.12): ONE snake; "ולפעמים, גם כלב לא"; never claims Israel uses such robots; no injured/rescued people shown; CTA = photos. Built AS RECORDED (Ziv 20.12). No Biti on screen.
+// Phrases: 0-1 hook | 2 how find faster? | 3-4 narrow voids (cutaway) | 5-7 person no, sometimes dog no (mouth) | 8-9 snake yes (slithers in) | 10-11 modules + motor each (x-ray)
+//          12-15 motors one after another, wave, winds between concrete and rebar (cutaway track) | 16 head camera | 17-18 operator outside sees what it sees | 19 important part (crane)
+//          20-23 finds no one → also helps → crews move on to the next spot | 24-26 CMU snake, Venezuela (tag card) | 27-29 not replacing crews, their eyes | 30-31 keyword CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {instanceModel} from '/engine/props/fx-tlv.js';
+import {walkPose} from '/engine/props/fx-ep052.js';
+import {blocks} from '/engine/props/fx-ep059-video.js';
+import {snakeAlong, tether, camCone, xraySnake, rescueDress, gapMark, drawCamView, drawEmpty, drawTag, drawModules, drawNarrow, drawEyes, VOID} from '/engine/props/fx-ep053.js';
+const st = await studio({look: 'hero', episode: 53, fog: .001, outro: 'card', outroAt: 30,
+  hook: ['בטיל האיראני', '<span class="pill">הבא</span>'], hookEnd: 3.6,
+  keys: ['בבניין,', 'להריסות', 'מהר', 'צרים.', 'אדם', 'כלב', 'נחש,', 'מנוע.', 'גל,', 'מתפתל', 'מצלמה.', 'רואה.', 'החשוב:', 'אף', 'ריק,', 'הבא.', 'בוונצואלה.', 'מחליפים', 'העיניים', 'הריסות,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "הריסות"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st; window.__st = st; window.DBG = location.search.includes('dbg');
+const Q = new URLSearchParams(location.search);
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = x => Math.max(0, Math.min(1, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const mk = (g, m, pos, rot) => { const o = new THREE.Mesh(g, m); o.position.copy(pos); if (rot) o.rotation.copy(rot); o.castShadow = true; return o; };
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+
+// ---------------- WORLD ----------------
+const rub = await M('buildings/rubble53');           // lot ground 34 x 30 at y 0, pile ~10 x 8 m, neighbour block at x −8.6
+// base ground beyond the lot, street behind the pile (−z), sidewalks with red-white kerbs, street on the +x side behind the tape
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), R(0xa39a8a, .97)); g.position.y = -.05; g.receiveShadow = true; scene.add(g); }
+const asph = R(0x3e4146, .95), side = R(0xbdb5a6, .9), kerbW = R(0xeeeeea, .7), kerbR = R(0xb8453a, .7), dashM = R(0xe9e6dc, .7);
+const slab = (w, d, x, z, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, .04, d), m); o.position.set(x, y, z); o.receiveShadow = true; scene.add(o); return o; };
+slab(120, 3, 0, -16.7, .06, side); slab(120, 8, 0, -22.2, -.01, asph); slab(120, 3, 0, -27.7, .06, side);
+for (let i = 0; i < 60; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(1.0, .16, .22), i % 2 ? kerbW : kerbR); k.position.set(-30 + i, .08, -18.15); scene.add(k); }
+for (let i = 0; i < 22; i++) slab(2.6, .16, -58 + i * 5.6, -22.2, .02, dashM);
+slab(3, 60, 18.6, 0, .06, side); slab(8, 60, 24.1, 0, -.01, asph);
+for (let i = 0; i < 40; i++) { const k = new THREE.Mesh(new THREE.BoxGeometry(.22, .16, 1.0), i % 2 ? kerbW : kerbR); k.position.set(20.15, .08, -18 + i); scene.add(k); }
+// stone apartment blocks around the lot (no real place): back row across the street, a second standing block on the far left, a row behind the tape (+x)
+const STONE = [0xdcd0b8, 0xe6e1d6, 0xd3c6ab, 0xe9e3d3, 0xcfc8ba];
+const L1 = [
+  {name: 'K0', x: -24, z: -35, w: 16, d: 12, floors: 7, col: STONE[1]}, {name: 'K1', x: -4, z: -35, w: 18, d: 12, floors: 6, col: STONE[0]}, {name: 'K2', x: 17, z: -35, w: 16, d: 12, floors: 8, col: STONE[2]},
+  {name: 'K3', x: 38, z: -35, w: 14, d: 12, floors: 5, col: STONE[3]},
+  {name: 'L0', x: -22, z: -2, w: 14, d: 12, floors: 5, ry: Math.PI / 2, col: STONE[4]}, {name: 'L1', x: -22, z: 16, w: 14, d: 12, floors: 6, ry: Math.PI / 2, col: STONE[2]},
+  {name: 'E0', x: 35, z: -6, w: 16, d: 12, floors: 7, ry: -Math.PI / 2, col: STONE[3]}, {name: 'E1', x: 35, z: 14, w: 16, d: 12, floors: 5, ry: -Math.PI / 2, col: STONE[1]},
+  {name: 'T0', x: -40, z: -48, w: 16, d: 16, floors: 13, col: STONE[2]}, {name: 'T1', x: 30, z: -58, w: 18, d: 18, floors: 15, col: STONE[0]}];
+for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = 95 + rnd(i, 1) * 45; L1.push({x: Math.cos(a) * r, z: Math.sin(a) * r - 10, w: 14 + rnd(i, 2) * 10, d: 12, floors: 5 + Math.floor(rnd(i, 3) * (rnd(i, 5) > .8 ? 16 : 6)), ry: -a + Math.PI / 2, col: STONE[i % 5]}); }
+const BL = blocks(scene, L1);
+{ const heat = (await st.model('tlv/solarHeater')).object; fitH(heat, 1.6); const pl = BL.tops.map(tp => { const w = V(tp.x, tp.y + .05, tp.z).applyMatrix4(tp.base); return {x: w.x, y: w.y, z: w.z, ry: Math.atan2(tp.base.elements[8], tp.base.elements[10])}; });
+  instanceModel(scene, heat, pl); }
+// street trees + parked cars on the back street, a few cars on the +x street
+{ const fic = (await st.model('tlv/ficus')).object; fitH(fic, 7.5); const pf = []; for (let i = 0; i < 16; i++) { const x = -44 + i * 6.3; if (Math.abs(x - 2) < 4) continue; pf.push({x, z: -16.4 + (i % 2) * .3, ry: i, s: .8 + rnd(i, 4) * .3}); }
+  for (let i = 0; i < 8; i++) pf.push({x: 18.4, z: -14 + i * 6.5, ry: i * 2, s: .75 + rnd(i, 6) * .25}); instanceModel(scene, fic, pf); }
+{ const names = ['car/familyCar', 'car/sedanLite', 'vehicles/car-suv', 'vehicles/car-sedan'], cols = [0xe8e8e8, 0x2f3540, 0x8c939c, 0x7a2f2a, 0xdcdcd8, 0x324a6b];
+  const spots = [[-26, -19.6, 0], [-17, -19.6, 0], [-9, -24.8, 1], [6, -19.6, 0], [13, -24.8, 1], [22, -19.6, 0], [21.6, -6, 2], [21.6, 3.5, 2], [26.6, 10, 3]];
+  for (let i = 0; i < spots.length; i++) { const o = await M(names[i % names.length]); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(4.4 / Math.max(s.x, s.z));
+    const [x, z, d] = spots[i]; o.rotation.y = (s.x > s.z ? Math.PI / 2 : 0) + (d === 1 ? Math.PI : d === 2 ? -Math.PI / 2 : d === 3 ? Math.PI / 2 : 0); o.position.set(x, 0, z);
+    o.traverse(m => { if (m.isMesh && m.material && m.material.color) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(cols[i % 6]); } } }); } }
+// floodlight tower (folded, daytime) + generator box near the operator, dust-covered rubble around the neighbour, a crumpled AC unit + mattress on the pile edge
+{ const g = new THREE.Group(); g.position.set(10.2, 0, 1.2); scene.add(g); const dk = R(0x3a3e45, .55, .4), yl = R(0xe8b23a, .6);
+  g.add(mk(new THREE.BoxGeometry(1.6, .7, 1.0), yl, V(0, .55, 0)));
+  for (const x of [-.6, .6]) g.add(mk(new THREE.CylinderGeometry(.2, .2, .12, 18).rotateX(Math.PI / 2), dk, V(x, .2, .52)), mk(new THREE.CylinderGeometry(.2, .2, .12, 18).rotateX(Math.PI / 2), dk, V(x, .2, -.52)));
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, 5.2, 10), dk); mast.position.set(0, 3.4, 0); mast.castShadow = true; g.add(mast);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(1.5, .1, .1), dk); bar.position.set(0, 6.0, 0); g.add(bar);
+  for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(.32, .26, .14), dk); l.position.set(-.55 + i * .37, 6.18, .05); l.rotation.x = -.35; l.castShadow = true; g.add(l);
+    const f = new THREE.Mesh(new THREE.BoxGeometry(.27, .2, .02), R(0xdfe3ea, .3)); f.position.set(-.55 + i * .37, 6.2, .13); f.rotation.x = -.35; g.add(f); } }
+{ const ac = new THREE.Mesh(new THREE.BoxGeometry(.8, .55, .3), R(0xe3e1da, .6)); ac.position.set(-3.6, 1.35, 1.3); ac.rotation.set(.3, .5, .2); ac.castShadow = true; scene.add(ac);
+  const mt = new THREE.Mesh(new THREE.BoxGeometry(1.8, .16, 1.3), R(0x6d7f99, .95)); mt.position.set(-5.2, .45, 2.4); mt.rotation.set(.25, .9, -.15); mt.castShadow = true; scene.add(mt);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(.9, 2.0, .05), R(0x8a6a4a, .8)); door.position.set(3.8, .65, -.4); door.rotation.set(-1.15, .3, .1); door.castShadow = true; scene.add(door); }
+// soft dust clouds drifting over the pile (matte, see-through, no glow)
+const dust = []; { const dm = R(0xd6cfc2, 1, 0, {transparent: true, opacity: .06, depthWrite: false});
+  for (let i = 0; i < 12; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), dm); const r0 = 1.2 + rnd(i, 1) * 1.6; s.scale.set(r0 * 1.4, r0 * .6, r0); s.userData.p = V(-4 + rnd(i, 2) * 8, 3.4 + rnd(i, 3) * 3.0, -3.4 + rnd(i, 4) * 3); s.renderOrder = 3; scene.add(s); dust.push(s); } }
+
+// ---------------- crew, dog, snake ----------------
+const fixPeople = p => { const ph = p.getObjectByName('phone'); if (ph) ph.visible = false; };
+const rs = await M('people/mannequin-walk'); fixPeople(rs);            // rescuer at the tunnel mouth (kneels, then walks on to the next spot)
+const rs2 = await M('people/mannequin-walk'); fixPeople(rs2);          // crew lead standing beside the operator
+const rs3 = await M('people/mannequin-walk'); fixPeople(rs3);          // rescuer on top of the pile, looking down
+const opr = await M('people/mannequin-sit'); fixPeople(opr);           // operator, seated outside at the table
+const dog = await M('animals/searchDog53');
+const snake = await M('robots/snake53');
+// folding chair under the operator
+const chair = new THREE.Group(); scene.add(chair); { const cm = R(0x2f5f8f, .8), fm = R(0x3a3e45, .5, .4);
+  chair.add(mk(new THREE.BoxGeometry(.48, .04, .44), cm, V(0, .45, 0)), mk(new THREE.BoxGeometry(.48, .46, .04), cm, V(0, .7, -.22), new THREE.Euler(-.12, 0, 0)));
+  for (const [x, z] of [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]]) chair.add(mk(new THREE.CylinderGeometry(.012, .012, .47, 6), fm, V(x, .23, z)));
+  chair.traverse(o => { if (o.isMesh) o.castShadow = true; }); }
+// the snake's path: lies on the ground near the reel, slithers to the mouth, then the kit's void line under the pile
+const PRE = [[8.7, .03, 5.15], [7.8, .03, 4.45], [6.7, .035, 3.62]];
+const CURVE = new THREE.CatmullRomCurve3([...PRE, ...VOID].map(p => V(...p)), false, 'centripetal'); CURVE.arcLengthDivisions = 600;
+const LEN = CURVE.getLength();
+const sOf = p => { let best = 0, bd = 1e9; for (let i = 0; i <= 600; i++) { const d = CURVE.getPointAt(i / 600).distanceTo(p); if (d < bd) { bd = d; best = i / 600; } } return best * LEN; };
+const S_MOUTH = sOf(V(...VOID[0])), S_START = 0;
+// x-ray of the pile above the void (inside shots): everything of the pile except the tunnel floor + its side debris turns to a see-through ghost, so the snake is seen winding through the void
+const GHOST = []; { const keep = new Set(); rub.getObjectByName('tunnelFloor').traverse(o => keep.add(o));
+  for (const n of ['pile', 'cutFront', 'mouth']) rub.getObjectByName(n).traverse(o => { if (!o.isMesh || keep.has(o)) return; o.material = o.material.clone(); o.material.userData.real = true; GHOST.push(o); }); }
+const FLOOR = []; rub.getObjectByName('tunnelFloor').traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData.real = true; o.userData.c0 = o.material.color.clone(); FLOOR.push(o); } });
+const ghost = k => { for (const o of FLOOR) o.material.color.copy(o.userData.c0).multiplyScalar(1 - .55 * k); for (const o of GHOST) { const m = o.material, tr = k > .001; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = lerp(1, .13, k); m.depthWrite = k < .5; o.castShadow = k < .5; } };
+const TT = tether(scene), cone = camCone(scene, {len: .8, ang: .42}), gap = gapMark(scene);
+const reelP = W3(rub.getObjectByName('cableSpot'));
+
+// ---------------- look ----------------
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], focus: V(5, .6, 3), sun: [.6, .62, .5], exposure: .5, vig: .2, env: .26, fill: .2, sunI: 2.6});
+PL.sun.color.setHex(0xfff0dc);
+rescueDress(dressPerson, rs, {skin: 0xe2b694, hair: 0x5a3a24});
+rescueDress(dressPerson, rs2, {skin: 0xb98563, hair: 0x2a1d16, shirt: 0xd9662a});
+rescueDress(dressPerson, rs3, {skin: 0xd4a27c, hair: 0x3a2a20});
+dressPerson(opr, {skin: 0xc8946c, shirt: 0x46566b, pants: 0x3a3f49, shoes: 0x2b2b2b, hair: 0x1f1813, hairStyle: 'short', capHat: 0xf2c230});
+const SC = 1.76 / 2.02; for (const p of [rs, rs2, rs3]) p.scale.multiplyScalar(SC); opr.scale.multiplyScalar(SC);
+const J = (o, n) => o.getObjectByName(n);
+const P = (o, n, x, y = 0, z = 0) => { const j = o.getObjectByName(n); if (j) j.rotation.set(x, y, z); };
+const ground = (o, y0 = 0) => { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.y += y0 - b.min.y; };
+// operator: chair + seated man facing +x (toward the laptop screen that faces −x)
+chair.position.set(6.45, 0, 5.2); chair.rotation.y = Math.PI / 2;
+opr.position.set(6.47, 0, 5.2); opr.rotation.y = Math.PI / 2; ground(opr, 0);
+{ const b = new THREE.Box3().setFromObject(opr); opr.position.y += 0; }
+P(opr, 'shoulderL', -.55, 0, .1); P(opr, 'shoulderR', -.55, 0, -.1); P(opr, 'elbowL', -.9); P(opr, 'elbowR', -.9); P(opr, 'head', .25);
+// crew lead next to the table, half-turned to the screen
+rs2.position.set(6.55, 0, 4.35); rs2.rotation.y = 1.2; P(rs2, 'torso', .18); P(rs2, 'head', .25); P(rs2, 'shoulderR', -.4, 0, -.1); P(rs2, 'elbowR', -.8); P(rs2, 'shoulderL', .1, 0, .15);
+// rescuer on top of the pile
+rs3.position.set(-1.6, 2.32, -2.0); rs3.rotation.y = .7; P(rs3, 'torso', .35); P(rs3, 'head', .3); P(rs3, 'shoulderR', -1.1, 0, -.2); P(rs3, 'elbowR', -.3);
+P(rs3, 'hipL', -.35); P(rs3, 'kneeL', .5); P(rs3, 'hipR', .15); P(rs3, 'kneeR', .1);
+const dogP0 = V(7.6, 0, 1.45), dogP1 = V(6.3, 0, 2.62);
+const pileTopY = (() => { const rc = new THREE.Raycaster(V(-1.6, 9, -2.0), V(0, -1, 0)); const hit = rc.intersectObject(rub, true)[0]; return hit ? hit.point.y : 2.32; })();
+rs3.position.y = pileTopY; ground(rs3, pileTopY);
+
+// ---------------- cards (Card v2, fixed 1.9 m from the camera, ≤ 1/3 of the frame) ----------------
+const KN = {k: 0}, KE = {k: 0}, KT = {k: 0}, KY = {k: 0};
+const NAR = glassCard(st, {w: .27, h: .19, title: 'צר מדי', draw: (c, t, r) => drawNarrow(c, t, r, KN)});
+const MOD = glassCard(st, {w: .27, h: .19, title: 'מנוע בכל חוליה', draw: (c, t, r) => drawModules(c, t, r)});
+const EMP = glassCard(st, {w: .27, h: .19, title: 'המקום ריק', draw: (c, t, r) => drawEmpty(c, t, r, KE)});
+const TAG = glassCard(st, {w: .27, h: .19, title: 'רובוט נחש', draw: (c, t, r) => drawTag(c, t, r, KT)});
+const EYE = glassCard(st, {w: .27, h: .19, title: 'העיניים של הצוות', draw: (c, t, r) => drawEyes(c, t, r, KY)});
+const VS = {k: 0, found: false, fwd: 0}, scr = st.screen(rub.getObjectByName('opScreen'), (c, t, W, H) => drawCamView(c, t, W, H, VS));
+// next-spot ring (light blue) where the crew moves on
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .035, 8, 64).rotateX(Math.PI / 2), R(0x8ea6ff, .5, 0, {transparent: true})); ring.position.set(-3.2, .06, 4.3); scene.add(ring);
+
+// ---------------- motion ----------------
+// snake head arc-length over time
+const sHead = t => {
+  if (t < A[8] - .1) return S_START;
+  if (t < B[9] + .25) return lerp(S_START, S_MOUTH - .12, sm(A[8] - .1, B[9] + .25, t));
+  if (t < A[12]) return S_MOUTH - .12;
+  if (t < B[15] + .3) return lerp(S_MOUTH - .12, S_MOUTH + 3.4, sm(A[12], B[15] + .3, t));
+  return Math.min(LEN - .05, S_MOUTH + 3.4 + (t - B[15] - .3) * .16);
+};
+const movingK = t => Math.max(sm(A[8] - .2, A[8] + .2, t) * (1 - sm(B[9], B[9] + .4, t)), sm(A[12] - .2, A[12] + .3, t));
+// rescuer: kneels at the mouth (0 → A[22]), stands, walks to the next spot along z ≈ 5
+const RS0 = V(6.05, 0, 1.95), T_UP = A[22] - .2, T_W0 = A[22] + .35, T_W1 = A[24] + 1.2;
+const WALK = new THREE.CatmullRomCurve3([V(6.05, 0, 1.95), V(5.6, 0, 3.9), V(3.2, 0, 4.9), V(-.2, 0, 4.85), V(-2.6, 0, 4.35)]);
+const WLEN = WALK.getLength();
+const dogWalk = new THREE.CatmullRomCurve3([V(7.6, 0, 1.45), V(6.9, 0, 3.2), V(6.0, 0, 4.3), V(3.4, 0, 5.4), V(.1, 0, 5.4), V(-2.3, 0, 5.0)]);
+
+// ---------------- frame ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  // ---------- snake ----------
+  const sh = sHead(t), mk = movingK(t);
+  const H = snakeAlong(snake, CURVE, sh / LEN, {t, amp: .012 + .036 * mk, speed: .3 + 1.3 * mk});
+  scene.updateMatrixWorld(true); TT.set(snake, reelP);
+  xraySnake(snake, win(t, A[10] + .2, B[11] + .5, .4));
+  cone.set(snake, Math.max(win(t, A[16] - .1, B[16] + .4, .3), win(t, A[28] + .1, B[29] + .3, .3)));
+  // cutaway: hide the debris in front of the tunnel only in the inside shots (switch during whips)
+  const inside = (t > A[3] + .05 && t < B[4] + .25) || (t > A[12] + .05 && t < B[16] + .25) || (t > A[26] + .05 && t < B[26] + .25) || (t > A[28] + .05 && t < B[29] + .25);
+  ghost(inside ? 1 : 0); rub.getObjectByName('cutFront').visible = !inside;
+  // ---------- rescuer at the mouth ----------
+  if (t < T_W0) { const up = sm(T_UP, T_W0, t), kn = 1 - up;
+    rs.position.copy(RS0); rs.rotation.y = -1.25 + .6 * up;
+    P(rs, 'hipL', lerp(0, -1.45, kn)); P(rs, 'kneeL', lerp(.05, 1.55, kn)); P(rs, 'hipR', lerp(0, .15, kn)); P(rs, 'kneeR', lerp(.05, 1.6, kn));
+    P(rs, 'torso', lerp(0, .45 + .08 * Math.sin(t * 1.3), kn)); P(rs, 'head', lerp(0, .35, kn)); P(rs, 'shoulderR', lerp(0, -.9, kn), 0, -.1); P(rs, 'elbowR', lerp(-.2, -.6, kn)); P(rs, 'shoulderL', lerp(0, -.3, kn), 0, .2); P(rs, 'elbowL', -.3);
+    const pel = J(rs, 'pelvis'); pel.userData.y0 ??= pel.position.y; pel.position.y = pel.userData.y0; ground(rs, 0);
+  } else { const u = clamp((t - T_W0) / (T_W1 - T_W0)), uu = u * u * (3 - 2 * u) * .6 + u * .4, p = WALK.getPointAt(uu), d = WALK.getTangentAt(uu);
+    rs.position.set(p.x, 0, p.z); rs.rotation.y = Math.atan2(d.x, d.z); if (u < 1) walkPose(rs, uu * WLEN / 1.3, {stride: .8}); else { walkPose(rs, 0, {stride: 0}); P(rs, 'head', .3); }
+    const pel = J(rs, 'pelvis'); rs.position.y = 0; }
+  // ---------- dog: sniffs toward the mouth on 'גם כלב לא', backs off, follows the rescuer ----------
+  { const sn = win(t, A[6] - .3, B[7] + .5, .5);
+    if (t < T_W0 + .3) { dog.position.copy(dogP0).lerp(dogP1, sn); dog.rotation.y = Math.atan2(5.6 - dog.position.x, 3.0 - dog.position.z) + .1 * Math.sin(t * .8); }
+    else { const u = clamp((t - T_W0 - .3) / (T_W1 - T_W0)), uu = u * u * (3 - 2 * u) * .6 + u * .4, p = dogWalk.getPointAt(uu), d = dogWalk.getTangentAt(uu); dog.position.set(p.x, 0, p.z); dog.rotation.y = Math.atan2(d.x, d.z); }
+    const nk = J(dog, 'neck'); nk.rotation.x = -.75 + .55 * sn + .05 * Math.sin(t * 6) * sn; const tl = J(dog, 'tail'); tl.rotation.z = .35 * Math.sin(t * 7);
+    const gait = t > T_W0 + .3 && t < T_W1 + .3 ? Math.sin(t * 11) * .45 : 0; for (const [n, ph] of [['legFL', 0], ['legBR', 0], ['legFR', Math.PI], ['legBL', Math.PI]]) J(dog, n).rotation.x = gait * Math.cos(ph); }
+  // ---------- people faces + operator lean ----------
+  setExpression(rs, t < A[8] ? 'worried' : 'calm'); setExpression(rs2, t < A[20] ? 'worried' : 'calm'); setExpression(rs3, 'worried'); setExpression(opr, t > A[22] - .3 ? 'calm' : 'neutral');
+  P(opr, 'torso', .12 + .06 * win(t, A[17], B[23], .5)); P(rs2, 'torso', .18 + .12 * win(t, A[27], B[29], .5));
+  // ---------- dust ----------
+  dust.forEach((d, i) => { const p = d.userData.p; d.position.set(p.x + Math.sin(t * .11 + i) * .9 + t * .05, p.y + Math.sin(t * .17 + i * 2) * .2, p.z + Math.cos(t * .09 + i) * .5); });
+  // ---------- screen ----------
+  VS.fwd = Math.max(0, sh - S_MOUTH) * .35; VS.k = sm(A[20] + .4, B[21], t) * (1 - sm(A[24], A[24] + .6, t)) * 1.0 + 0; VS.found = false;
+  scr.update(t); { const sm_ = rub.getObjectByName('opScreen'); sm_.userData.noText = !((t > A[18] + .35 && t < B[18]) || (t > A[20] + .35 && t < B[21])); }   // the laptop counts as text only in the over-the-shoulder shots
+  // ---------- ring ----------
+  { const rk = win(t, A[23] - .2, A[25] + .6, .4); ring.visible = rk > .01; ring.material.opacity = rk; ring.scale.setScalar(1 + .06 * Math.sin(t * 4)); }
+  scene.updateMatrixWorld(true);
+  // ---------- camera ----------
+  const HD = H.head.clone(), MIDs = W3(J(snake, 'seg8')), Sc = W3(rub.getObjectByName('opScreen'));
+  const EYE0 = [[10.6, 1.6, .2], [3.5, 1.3, 2.0]], EYE0b = [[10.2, 1.6, .5], [3.5, 1.3, 2.0]];
+  const HIGH = [[13.5, 7.6, 12.5], [.6, 1.4, -.8]];
+  const WIDE2 = [[4.5, 6.4, 14.5], [-.2, 1.5, -1.2]];
+  const CUT = [[3.4, 3.4, 6.2], [.8, .35, 1.1]], CUTb = [[1.2, 3.6, 6.4], [-.6, .45, .7]];
+  const MOUTH = [[4.4, 1.5, 5.8], [6.1, .25, 2.2]], MOUTHb = [[4.7, 1.35, 5.6], [6.05, .25, 2.3]];
+  const IN = [[HD.x + .1, HD.y + 1.3, HD.z + .6], [HD.x - .1, HD.y, HD.z + .1]];
+  const CLOSE = [[MIDs.x + .55, MIDs.y + .55, MIDs.z + .85], [MIDs.x, MIDs.y + .02, MIDs.z]], CLOSEb = [[MIDs.x + .2, MIDs.y + .45, MIDs.z + .95], [MIDs.x - .1, MIDs.y + .02, MIDs.z]];
+  const TRK = [[HD.x + .7, HD.y + 1.0, HD.z + 1.4], [HD.x - .2, HD.y, HD.z]];
+  const HEADC = [[HD.x + .3, HD.y + .35, HD.z + .55], [HD.x - .05, HD.y, HD.z - .05]];
+  const OPW = [[4.6, 2.3, 8.2], [6.9, .85, 4.8]];
+  const OVS = [[Sc.x - .98, Sc.y + .33, Sc.z - .24], [Sc.x, Sc.y - .02, Sc.z]], OVSb = [[Sc.x - .9, Sc.y + .3, Sc.z - .14], [Sc.x, Sc.y - .02, Sc.z]];
+  const REH = [[3.5, 12.5, 10.5], [.3, .4, -1.0]];
+  const NEXT = [[8.6, 3.4, 11.2], [1.5, .7, 3.6]], NEXTb = [[6.2, 3.1, 11.8], [-.5, .7, 3.6]];
+  const ORB1 = [[-6, 8.5, 12.5], [0, 1.4, -1.2]], ORB2 = [[-12, 7.5, 6.5], [0, 1.4, -1.2]];
+  const TRK2 = [[MIDs.x + .9, MIDs.y + 1.2, MIDs.z + 1.2], [MIDs.x, MIDs.y, MIDs.z]];
+  const TEAM = [[9.2, 1.75, 6.9], [6.8, 1.0, 4.9]], TEAMb = [[9.0, 1.7, 6.3], [6.8, 1.0, 4.85]];
+  const EYEIN = [[HD.x + .45, HD.y + .5, HD.z + .8], [HD.x - .2, HD.y, HD.z - .1]];
+  const END0 = [[10.6, 1.6, .2], [3.5, 1.3, 2.0]];
+  const kf = [k(0, EYE0), k(A[1] - .2, EYE0b), k(A[1] + .45, HIGH), k(B[1] + .1, HIGH), k(A[2] + .35, WIDE2), k(B[2] + .1, WIDE2),
+    k(A[3] + .3, CUT), k(A[4] + .2, CUT), k(B[4], CUTb), k(A[5] + .3, MOUTH), k(B[6], MOUTH), k(B[7], MOUTHb),
+    k(A[8] + .3, IN), k(B[9] + .15, IN), k(A[10] + .3, CLOSE), k(B[10], CLOSE), k(B[11], CLOSEb),
+    k(A[12] + .35, TRK), k(B[15], TRK), k(A[16] + .25, HEADC), k(B[16], HEADC),
+    k(A[17] + .3, OPW), k(B[17], OPW), k(A[18] + .3, OVS), k(B[18], OVSb), k(A[19] + .35, REH), k(B[19], REH),
+    k(A[20] + .3, OVS), k(B[21], OVSb), k(A[22] + .3, NEXT), k(B[23], NEXTb),
+    k(A[24] + .35, ORB1), k(B[25], ORB2), k(A[26] + .3, TRK2), k(B[26], TRK2),
+    k(A[27] + .3, TEAM), k(B[27], TEAMb), k(A[28] + .3, EYEIN), k(B[29], EYEIN), k(A[30] + .35, END0), k(END, END0)];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 1.9, cpos = (r = -.24, u = .3) => vp(cp, ct, D, r, u);
+  KN.k = sm(A[5] - .1, B[7], t) * 1.05;
+  NAR.set(t, {show: win(t, A[5] + .05, B[7] + .3, .3), pos: cpos(-.22, .32), face: cp, target: W3(rub.getObjectByName('entrySpot'))});
+  MOD.set(t, {show: win(t, A[10] + .5, A[12] + .2, .3), pos: cpos(-.22, .32), face: cp, target: W3(J(snake, 'seg6'))});
+  KE.k = sm(A[22] - .1, A[23] + .3, t);
+  EMP.set(t, {show: win(t, A[22] + .1, B[23] + .3, .3), pos: cpos(-.22, .32), face: cp, target: null});
+  KT.k = sm(A[25] - .3, A[26] + .2, t);
+  TAG.set(t, {show: win(t, A[24] + .3, B[25] + .3, .3), pos: cpos(-.22, .32), face: cp, target: null});
+  KY.k = sm(A[28] + .1, A[29] + .2, t);
+  EYE.set(t, {show: win(t, A[28] + .25, B[29] + .3, .3), pos: cpos(-.22, .32), face: cp, target: HD});
+  gap.set(W3(rub.getObjectByName('entrySpot')).add(V(.05, -.05, .25)), .4, win(t, A[5], B[7] + .3, .3), cp);
+  PL.update(t, ct);
+  // exposure: open a bit darker (no glare at 0–1 s), small dip on the re-hook crane
+  const rh = win(t, A[19] - .1, B[19] + .2, .3);
+  st.renderer.toneMappingExposure *= (1 - .15 * (inside ? 1 : 0)) * (1 - .55 * (1 - sm(1.1, 3.0, t))) * (1 - .18 * rh);
+  const fov = 44 + 8 * win(t, A[1], B[2] + .3, .5) + 6 * win(t, A[19], B[19] + .3, .4) + 6 * win(t, A[24], B[25] + .3, .5) - 4 * win(t, A[10], B[11], .4);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    NAR.leader(t2); MOD.leader(t2); EYE.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx, dy) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx)), Math.max(480, Math.min(1150, y + dy)), lab, x, y, win(t2, a, b, .25), 44); };
+    // the narrow void traced through the pile (light-blue dashes, thick)
+    { const al = win(t2, A[3] + .1, B[4] + .3, .3); if (al > .02) { const n = 60, kk = sm(A[3] + .1, A[4] + .4, t2); c.save(); c.globalAlpha = al; c.strokeStyle = '#8ea6ff'; c.lineWidth = 7; c.setLineDash([18, 12]); c.lineCap = 'round'; c.beginPath();
+      let first = true; for (let i = 0; i <= n * kk; i++) { const u = S_MOUTH / LEN + (1 - S_MOUTH / LEN) * i / n, p = CURVE.getPointAt(Math.min(1, u)); const [x, y, z] = PJ(p.clone().add(V(0, .12, 0))); if (z > 1) { first = true; continue; } first ? c.moveTo(x, y) : c.lineTo(x, y); first = false; } c.stroke(); c.restore(); } }
+    tag(W3(rub.getObjectByName('void5')).add(V(0, .12, 0)), 'חלל צר', A[4] - .1, B[4] + .25, -160, -220);
+    tag(W3(J(rs, 'head')), 'אדם', A[5] + .1, B[5] + .3, 170, -150);
+    tag(W3(J(dog, 'head')), 'כלב', A[7] - .2, B[7] + .3, 170, -120);
+    tag(HD, 'רובוט נחש', A[8] + .4, B[9] + .3, -200, -170);
+    tag(W3(J(snake, 'seg3')), 'מנוע', A[11] + .05, B[11] + .3, -190, 170);
+    tag(W3(J(snake, 'seg9')), 'גל', A[13] - .1, B[13] + .35, 170, -170);
+    tag(W3(J(snake, 'seg4')).add(V(0, .3, -.1)), 'בטון', A[15] - .05, B[15] + .2, -180, -190);
+    tag(W3(J(snake, 'seg11')).add(V(0, .22, .1)), 'ברזלים', A[15] + .4, B[15] + .3, 180, -230);
+    tag(W3(J(snake, 'head')).add(V(0, .03, .03)), 'מצלמה', A[16] + .1, B[16] + .3, -180, -180);
+    tag(W3(J(opr, 'head')), 'המפעיל', A[17] + .1, B[17] + .4, -170, -170);
+    tag(W3(J(rs, 'head')), 'הצוות', A[23] - .1, B[23] + .3, 180, -160);
+    tag(ring.position.clone(), 'המקום הבא', A[23] + .2, B[23] + .3, -170, -200);
+    if (window.DBG) tag(HD, 'H', 0, 99, 80, -80);
+  }};
+});
+st.ready();
+</script></body></html>
