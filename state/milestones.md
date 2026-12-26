@@ -1,6 +1,6 @@
 # Milestones (watched daily by "שומר אבני דרך")
 
-- a. 1,200+ followers combined (Ziv 2026-12-21; was 300, before that 100) → remind Ziv to make Biti-studio private (Biti-media stays public for media), unless already done after the Biti-media hosting test — open
+- a. 600+ Instagram followers (Ziv 2026-12-25; was 1,200 combined, 300, 100) → remind Ziv to make Biti-studio private (Biti-media stays public for media), unless already done after the Biti-media hosting test — open
 - b. (closed 2026-11-04) Community agent created directly by Ziv — milestone no longer needed.
 - c. 200+ followers IG + TikTok combined → wake "סוכן שיתופי פעולה" — passed ~12.12; Ziv 2026-12-21: deferred, boss asks him again on 25.1.2027 (reminder task). Don't notify about it.
 
