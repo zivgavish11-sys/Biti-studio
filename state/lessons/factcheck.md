@@ -26,3 +26,4 @@
 - 2026-12-25 ep053 caption recheck: worked — prior 16.12 sources settled it in 1 search + 1 fetch; caption already carried the 16.12 fixes (singular snake, CTA photos).
 - 2026-12-26 ep060 caption: worked — af.mil + Route Fifty + ASIS settled all in 5 fetches; watch concrete scene details ("הגדר", חול/בוץ) added for colour that no source names.
 - 2026-12-27 news/20261227: worked — 3 fetches (Spectrum/WEF/Henry Ford) settled all; watch museum titles that say "first <model>" being retold as "first robot ever".
+- 2026-12-27 ep054 caption: worked — 2 searches, reused 16.12 sources; watch percentages whose base (deliveries vs all calls) the caption drops.
