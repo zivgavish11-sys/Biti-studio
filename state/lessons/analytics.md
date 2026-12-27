@@ -12,3 +12,4 @@
 - 2026-12-24: Ziv sent ep047 IG screenshots right after the review (without text) → logged + retention mapping done in-session. Worked: timeline.json maps graph seconds to script lines.
 - 2026-12-24: Ziv answered the story-poll request with screenshots only: 30 views, ~0 votes → the poll can't inform the niche decision; rely on reels data.
 - 2026-12-24: Ziv approved all 4 proposals at once ("הכל מאושר") after a data-backed summary with numbered proposals — fits his taste (data-linked, numbered, short).
+- 2026-12-27: Metricool IG + Buffer worked; no screenshots this run so no follows/retention. Worked: comparing 3s hold vs shares showed the gap is sends, not hooks. Next: ask for ep051/057 follows screenshots.

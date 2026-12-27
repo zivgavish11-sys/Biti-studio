@@ -328,3 +328,21 @@ Also (Metricool, FRESH, ~9 h): ep058 droneshow, first frame0:"eye" reel — view
 
 ### IG story "250 thanks + poll" (20.12 20:52, Ziv's screenshots 24.12)
 Views 30 (followers 96.7%, non-followers 3.3%) · viewers 20 (~8% of 251 followers) · interactions 1 (1 like, 0 replies, 0 shares) · navigation: forward 13, exited 5, next story 3, back 1 · profile visits 5, follows 0. No poll vote count visible in these screens (interactions total = 1 → at most 0–1 votes). The poll gives no usable robot-vs-family signal for the 2.1 niche check.
+
+## Review 2026-12-27 (#14, analytics)
+Sources: IG via Metricool (IGRE, snapshot 12-27 ~06:00 UTC; followers IGEV01 to 25.12) + Buffer post metrics for TikTok/FB. No new screenshots (follows per reel + retention not available this run).
+| Episode | Group | IG views (reach) | IG 3s / avg watch | IG shares / saves | TikTok views / avg watch | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #50 bionichand | other | 1,253 (1,095) | 60.3% / 18.9 s | 0 / 1 | 138 / 11.3 s | 372 | ~4.5 d, final |
+| #58 droneshow | other | 1,240 (1,080) | 51.7% / 18.5 s | 2 / 4 | 154 / 10.8 s | 224 | ~4 d; eye-frame test: 3s 46.8% @9h -> 51.7% final = no win |
+| #51 insulin | family (child) | 1,339 (1,193) | 57.4% / 21.6 s | 6 / 6 | 45 / 5.7 s | 225 | ~3 d; family topic but flat; best avg watch of the six |
+| #57 proprio (deep) | other | 1,290 (1,145) | 64.4% / 13.5 s | 1 / 2 | 35 / 14.4 s | 485 | ~44 h; best 3s hold, shortest watch |
+| #52 exobelt | other | 145 (122) | 49.6% / 7.8 s | 1 / 1 | 26 / 9.8 s | 0 | ~20 h FRESH; weakest of the period, re-check |
+| #59 rth | explainer | not posted yet (27.12 18:00) | | | | | next review |
+| carousels Tue 22.12 Roborock / Thu 24.12 weekly news | columns | IG 52 / 37 | – | 0 / 0 | 153 / 129 | 4 / 7 | 0 follows |
+### Findings
+- Plateau: ep056/050/058/051/057 all end at 1.23-1.34K IG views (reach 1.08-1.2K) whatever the topic -> looks like base delivery only; no breakout since ep049 (8.4K, 20.12).
+- 3s hold is not the gap (50-64% in both the hit group and the plateau group); shares are: ep047/048/049 = 159/110/51 vs 0-6 on ep050-058. ep051 had a family topic + "תייגו הורה" tag line and still got 6 shares -> tag line / topic alone do not create sends. ep041 + ep047 hooks were "אל תעבירו/תשלחו" style (reverse-send) - hypothesis only.
+- Niche check so far (ep042-051, final or >=36 h): family/safety/medical avg 5,316 views (4792/1122/9569/7174/7897/1339) vs other avg 1,061 (1648/385/375/1234/1253/1240/1290). The lead rests on 3 reels from the 18-20.12 week; ep051 breaks the pattern.
+- IG followers 258 (25.12) vs 251 (21.12) vs 175 (13.12): +7 in 4 days (~1.8/day vs ~11/day needed).
+- TikTok 26-154 views, FB reach 0-485, carousels 37-61 IG views: flat.
