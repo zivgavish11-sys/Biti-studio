@@ -1,0 +1,11 @@
+1️⃣ שלושת החוקים: הפרטים
+שלושת חוקי הרובוטיקה הם המצאה ספרותית של הסופר אייזק אסימוב, שהציג אותם בסיפור המדע הבדיוני Runaround ב־1942. הם לא מותקנים ברובוטים אמיתיים. בפועל, הבטיחות סביב רובוטים תעשייתיים נשענת על אזורים מגודרים, חיישנים ותקנים בינלאומיים, לפי NIOSH, מכון הבטיחות התעסוקתית האמריקאי. ברובוטים שעובדים לצד אנשים מוסיפים חיישני קרבה ובקרה בתוכנה.
+מקורות: https://www.technologyreview.com/2014/05/16/172841/do-we-need-asimovs-laws/ · https://cdc.gov/niosh/bulletin/2015/robots.html
+
+2️⃣ משרות: הפרטים
+לפי דוח עתיד התעסוקה של הפורום הכלכלי העולמי (WEF) מינואר 2025, עד 2030 ייווצרו כ־170 מיליון משרות חדשות ו־92 מיליון יעלמו, תוספת נטו של 78 מיליון. המספרים נובעים ממגמות כלליות כמו טכנולוגיה, המעבר הירוק ושינויים דמוגרפיים, ולא רק מרובוטים. זו תחזית ולא ודאות, ויש תפקידים שיורדים, כמו קופאים ועוזרים אדמיניסטרטיביים.
+מקורות: https://weforum.org/press/2025/01/future-of-jobs-report-2025-78-million-new-job-opportunities-by-2030-but-urgent-upskilling-needed-to-prepare-workforces/ · https://www.weforum.org/stories/jobs-and-the-future-of-work/future-of-jobs-report-2025-jobs-of-the-future-and-the-skills-you-need-to-get-them/
+
+3️⃣ Unimate: הפרטים
+ב־1961 הותקן Unimate במפעל של GM בטרנטון, ניו ג׳רזי, ופרק יציקות ממכבש יציקה. IEEE Spectrum מתאר את העבודה כמלוכלכת, משעממת ומסוכנת. לפי The Henry Ford זה הרובוט הראשון שהותקן אי פעם בפס ייצור.
+מקורות: https://www.thehenryford.org/collections/explore/artifact/183434?AssetId=THF172780 · https://spectrum.ieee.org/unimation-robot

@@ -1,0 +1,141 @@
+{
+ "date_label": "שוברים סטיגמות · #2",
+ "slides": [
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "נכון או לא?",
+   "statColor": "orange",
+   "title": "״לרובוטים יש<br><span class=\"pill\">שלושה חוקים</span>״",
+   "text": "שלא לפגוע בבני אדם. נחשו, ואז החליקו.",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": {
+     "name": "pro/serviceRobot",
+     "ry": -0.3,
+     "az": 0.1,
+     "el": 0.05,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "1942",
+   "statSub": "סיפור של אסימוב, Runaround",
+   "statColor": "cyan",
+   "title": "החוקים הם<br><span class=\"pill\">ספרות</span>",
+   "text": "אייזק אסימוב כתב אותם בסיפור מדע בדיוני. ברובוטים אמיתיים הבטיחות באה מגידור, חיישנים ותקנים.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "everyday/manual39",
+     "ry": 0.4,
+     "az": 0.1,
+     "el": 0.25,
+     "frac": 0.9,
+     "scale": 2.2
+    }
+   },
+   "topShade": 0.3,
+   "source": "MIT Technology Review · NIOSH (CDC) · איור להמחשה",
+   "cta": "רוצים את הפרטים? כתבו <b>1</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "נכון או לא?",
+   "statColor": "orange",
+   "title": "״רובוטים יחליפו<br><span class=\"pill\">את כולנו</span>״",
+   "text": "נחשו, ואז החליקו.",
+   "scene": {
+    "robot": false,
+    "look": "warm",
+    "color": "orange",
+    "hero": {
+     "name": "pro/amr",
+     "ry": 0.7,
+     "az": 0.1,
+     "el": 0.08,
+     "frac": 1.15
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "170M",
+   "statSub": "משרות חדשות עד 2030, תחזית WEF",
+   "statColor": "cyan",
+   "title": "התחזית: יש גם<br><span class=\"pill\">משרות חדשות</span>",
+   "text": "WEF מעריך ש־170 מיליון משרות ייווצרו ו־92 מיליון ייעלמו עד 2030, בגלל מגמות כלליות ולא רק רובוטים. זו תחזית, לא ודאות.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/palletLoad",
+     "ry": 0.6,
+     "az": 0.1,
+     "el": 0.12,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.3,
+   "source": "WEF, ינואר 2025 · איור להמחשה",
+   "cta": "רוצים את הפרטים? כתבו <b>2</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "1961",
+   "statSub": "והידעתם?",
+   "statColor": "pink",
+   "title": "הרובוט הראשון<br><span class=\"pill\">בפס ייצור</span>",
+   "text": "ב־1961 הותקן Unimate במפעל של GM בטרנטון, ניו ג׳רזי. הוא פרק יציקות ממכבש יציקה, עבודה מסוכנת.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": {
+     "name": "pro/industrialArm",
+     "ry": -0.7,
+     "az": 0.1,
+     "el": 0.12,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.3,
+   "source": "The Henry Ford · IEEE Spectrum · איור להמחשה",
+   "cta": "רוצים את הפרטים? כתבו <b>3</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "#3",
+   "statSub": "ביום שלישי",
+   "statColor": "pink",
+   "title": "מי זה<br><span class=\"pill\">הרובוט הבא</span>?",
+   "text": "כתבו ניחוש בתגובות. התשובה בשלישי ב־12:00.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "pink",
+    "hero": {
+     "name": "pro/humanoidMini",
+     "ry": 0.8,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 0.75,
+     "dark": true,
+     "raw": true
+    },
+    "dof": 0
+   },
+   "topShade": 0.3
+  }
+ ]
+}
