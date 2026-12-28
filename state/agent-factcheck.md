@@ -153,3 +153,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-26 ep060-guardbots caption (posts 29.12): 2 soft fixes (fence → base areas; sand/mud → sourced terrain, 'נתקע' → 'יכול להיתקע'); rest OK. af.mil x2, Route Fifty, ASIS, PopSci. No push (>12h).
 - 2026-12-27 news/20261227 שוברים סטיגמות #2 (posts 27.12 18:00): 1 soft fix (DM 3 Henry Ford = first Unimate, not first robot); rest OK. Spectrum, WEF press, Henry Ford. No push (soft, >12h).
 - 2026-12-27 ep054-aeddrone caption (posts 30.12): OK + optional precision (67% = of deliveries) → inbox/video. No push (>12h).
+- 2026-12-28 ep061-tunnels caption (posts 31.12): OK, no fixes; reused 16.12 DARPA/CERBERUS sources + 1 search. No push.

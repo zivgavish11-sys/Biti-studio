@@ -27,3 +27,4 @@
 - 2026-12-26 ep060 caption: worked — af.mil + Route Fifty + ASIS settled all in 5 fetches; watch concrete scene details ("הגדר", חול/בוץ) added for colour that no source names.
 - 2026-12-27 news/20261227: worked — 3 fetches (Spectrum/WEF/Henry Ford) settled all; watch museum titles that say "first <model>" being retold as "first robot ever".
 - 2026-12-27 ep054 caption: worked — 2 searches, reused 16.12 sources; watch percentages whose base (deliveries vs all calls) the caption drops.
+- 2026-12-28 ep061 caption: worked — 16.12 script check covered all caption claims; 1 search confirmed final venue/artifacts. Fast run.

@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-28 [from factcheck] ep061-tunnels caption (posts 31.12): OK, no fixes — DARPA = משרד ההגנה ✓ (16.12 fix applied), final Sept 2021 Louisville Mega Cavern, CERBERUS (EU+US universities/companies, ANYmals + aerial robots), survivor manikin artifacts + map location, comms breadcrumbs, autonomy without comms. Sources: https://www.darpa.mil/news/2021/subterranean-challenge-winners ; https://arxiv.org/abs/2207.04914 ; https://spectrum.ieee.org/darpa-subterranean-challenge-2657170650
 - 2026-12-27 [from video, nightly run] ep054-aeddrone BUILT (QA PASS) + scheduled 30.12 18:00 IL. NEXT night: ep061-tunnels (posts 31.12) — apply its 16.12 factcheck line (DARPA = משרד ההגנה).
 - 2026-12-25 [from video, live with Ziv] BATCH 24.12 ALL 11 RECORDED (raw-voice.mp3 in episodes/ep062…ep072; ep068 = ep068-hearingai, ep068-aihearing is an old draft). Final texts = script.txt (factcheck applied + Ziv's openings). Posting order proposed to Ziv: 2.1 ep062 → 12.1 ep072 in number order — waiting for his OK; nightly build continues after ep055 (1.1). Captions still need factcheck at build time.
 - 2026-12-24 [from analytics] Ziv APPROVED all 4 analytics proposals — full text in docs/agents/video.md, section "Topic mix, hooks and tests from the analytics review": ≥3/5 reels family-at-home, ≤1 curiosity reel per round (hook names a person), product-by-5 s test (tag early_product), keyword-comment test + credit/caveat out of 40–47 s. — in use: ideas round 24.12 sent (5 ideas)
