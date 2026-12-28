@@ -934,6 +934,27 @@
    "posted": "scheduled Buffer 2026-12-30 18:00 Israel IG 6b30afbcb240e18b8747bd3e / FB 6b30afbc7c55a0d3257ed68f / TikTok 6b30afbc3b7750b7ea550b20 (nightly build 27.12, Ziv pre-approved 16.12). 54.3 s, occ + QA PASS (loop WARN). Fresh world: Swedish suburb in autumn golden light — falu-red/ochre/white wooden villas, yellow birches, pines, main road with a red-light jam, rooftop drone hangar, cutaway dispatch centre. Generic winch hexacopter lowers a green AED bag on a line; bystander (style D) opens it, pads, ECG card + 'צריך מכה', shock button card; ambulance (generic yellow/green, no text) stuck at the light, arrives later. Cards: clock / call / dispatch sends / AED talks / rhythm / just press / who arrived first. Buffer asset 6b30af554875339418dab0cf. Caption factcheck 27.12 OK (precision applied). DM: episodes/ep054-aeddrone/dm.md. Media: media-ep054-aeddrone.",
    "format": "long",
    "camera": "v2"
+  },
+  {
+   "id": 61,
+   "slug": "ep061-tunnels",
+   "date": "2026-12-31",
+   "status": "scheduled",
+   "scheduled": "2026-12-31 18:00 Israel",
+   "look": "pro-v3",
+   "light": "pro",
+   "frame0": "eye",
+   "type": null,
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם שולחים רובוט לפני אדם לתוך מערה? כן או לא",
+    "biti": [],
+    "keyword": "מנהרה"
+   },
+   "posted": "scheduled Buffer 2026-12-31 18:00 Israel IG 6b320561463a1e3678c0ba28 / FB 6b320562d04507edc8cf1525 / TikTok 6b320562ff2c8162dabe4b2e (nightly build 28.12, Ziv pre-approved 16.12). 57.1 s, occ + QA PASS (loop WARN). Fresh world: desert quarry hillside at golden hour, one rock face with 3 openings (concrete road tunnel / timber mine adit / natural cave mouth), field base station (tent, laptop live map, antenna mast, 2 people style D). Inward-facing tunnel tube = automatic cutaway: mine drift with timber sets + lamps -> cave -> chamber. Generic pro/quadruped + spinning lidar puck, ray-cast lidar beams, GPU point cloud revealed as it walks (x-ray map shot), current-scan snap vs map, rack of 4 radio boxes dropped as breadcrumbs, hop relay to the antenna, final: 3 more dogs + drone in the chamber. Cards: no GPS / where am I / no signal. Buffer asset 6b32053fc2cd4dec1cd89739. Caption factcheck 28.12 OK. DM: episodes/ep061-tunnels/dm.md. Media: media-ep061-tunnels.",
+   "format": "long",
+   "camera": "v2"
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
