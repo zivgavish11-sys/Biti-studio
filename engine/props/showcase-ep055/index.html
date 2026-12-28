@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Media pro 2026-12-28 run 32 — ep055-bombbot kit check (pro-v3 REAL look, proLook outdoor daylight):
+// t 1 = platform wide: cordon + police, technician at the control case far away, the forgotten bag under the bench, robot past the tape · t 2 = robot drives in (low 3/4), mast camera on the bag
+// t 3 = robot circles the bag · t 4 = portable x-ray around the bag + 'רנטגן' card (harmless contents) · t 5 = disrupter aim, water jet, bag opening
+// t 6 = aftermath: the bag open, clothes/bottle/book on the floor · t 7 = robot POV from the arm camera (gripper in frame) · t 8 = control-case screen close-up (camera feed UI)
+// Render: python3 tools/render.py frames engine/props/showcase-ep055 1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5
+import {proLook} from '/engine/lib/look-pro.js';
+import {studio, THREE, V} from '/engine/lib/core.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {glassCard} from '/engine/lib/card.js';
+import {trackDrive, ARM, armPose, flippers, circlePose, waterJet, bagBurst, xrayBeam, drawXray, drawFeed, drawFar} from '/engine/props/fx-ep055.js';
+const st = await studio({look: 'hero', fog: .001, hook: [], hookEnd: 0, scenes: (A, B, E) => [0, E]});
+const {scene} = st;
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const S = (o, n) => o.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+const sta = await M('buildings/station55'); sta.updateMatrixWorld(true);
+const place = (o, n) => { const s = sta.getObjectByName(n); s.getWorldPosition(o.position); o.rotation.y = s.rotation.y; };
+const bag = await M('everyday/bag55'); place(bag, 'bagSpot'); bag.rotation.y = .3;
+const bot = await M('robots/eod55'), xr = await M('everyday/xray55'), ctl = await M('everyday/eodControl55'); place(ctl, 'techSpot'); ctl.rotation.y = Math.PI / 2;
+const P = []; for (const [spot, dress] of [['techSpot', {skin: 0xc8946c, shirt: 0x4a5240, pants: 0x2e3238, shoes: 0x2b2b2b, hair: 0x1f1813, hairStyle: 'short'}], ['policeSpot0', {skin: 0xe2b694, shirt: 0x2c3e66, pants: 0x232a3a, shoes: 0x1f1f1f, hair: 0x3a2a1c, hairStyle: 'short'}], ['policeSpot1', {skin: 0xb98563, shirt: 0x2c3e66, pants: 0x232a3a, shoes: 0x1f1f1f, hair: 0x1f1813, hairStyle: 'long'}]]) {
+  const m = await M('people/mannequin-walk'); { const ph = m.getObjectByName('phone'); if (ph) ph.visible = false; } dressPerson(m, dress); setExpression(m, 'calm'); place(m, spot); P.push(m); }
+P[0].position.x += .55;   // technician stands behind the case
+const PL = await proLook(st, {mode: 'outdoor', robots: [bot], people: P, focus: V(0, 1, 0), sun: [-.75, .5, -.4], exposure: .4});
+const JET = waterJet(scene), XB = xrayBeam(scene);
+const KX = {k: 1}, KF = {k: 0};
+const XC = glassCard(st, {w: .62, h: .5, title: 'רנטגן', draw: (c, t, r) => { c.save(); c.translate(r.x, r.y); drawXray(c, t, r.w, r.h, KX); c.restore(); }});
+const FAR = glassCard(st, {w: 1.6, h: .8, title: 'החבלן נשאר רחוק', draw: (c, t, r) => drawFar(c, t, r, KF)});
+const scr = st.screen(ctl.getObjectByName('ctrlScreen'), (c, t, W, H) => drawFeed(c, t, W, H, {}));
+const B0 = bag.position.clone(), PY = B0.y;
+st.frame(t => { try { return FR(t); } catch (e) { console.log('ERR ' + e.stack); throw e; } });
+function FR(t) {
+  const sh = Math.min(8, Math.max(1, Math.floor(t + .001))), f = t % 1;
+  // robot pose per shot
+  let rp = {x: 8, z: -.6, h: -Math.PI / 2}, arm = [ARM.rest, ARM.rest, 0], d = 0;
+  if (sh === 1) { rp = {x: 7.2 - f * .5, z: -.4, h: -Math.PI / 2}; d = f * .5; }
+  if (sh === 2) { rp = {x: 2.4 - f * .5, z: .2, h: -Math.PI / 2 - .35}; d = f * .5; arm = [ARM.rest, ARM.look, f]; }
+  if (sh === 3) { const c = circlePose(B0, 1.25, .05 + f * .12); rp = c; d = f * 1; arm = [ARM.look, ARM.look, 0]; }
+  if (sh >= 4) { rp = {x: B0.x + (sh === 7 ? 1.6 : 1.15), z: B0.z - .1, h: -Math.PI / 2}; arm = sh === 4 ? [ARM.look, ARM.look, 0] : sh === 5 ? [ARM.aim, ARM.aim, 0] : sh === 7 ? [ARM.pov, ARM.pov, 0] : [ARM.aim, ARM.rest, f]; }
+  bot.position.set(rp.x, PY, rp.z); bot.rotation.set(0, rp.h, 0); trackDrive(bot, d); flippers(bot, .1); armPose(bot, ...arm);
+  if (sh === 3) { const mc = bot.getObjectByName('mastCam'); mc.rotation.y = Math.PI / 2; }
+  xr.visible = sh === 4; xr.position.copy(B0); xr.rotation.y = Math.PI / 2 + .3; XB.set(xr, sh === 4 ? 1 : 0);
+  bagBurst(bag, sh === 5 ? f * .6 : sh === 6 || sh === 8 ? 1 : 0);
+  scene.updateMatrixWorld(true);
+  JET.set(bot, sh === 5 ? Math.min(1, f * 1.6) : 0, t, {hit: B0.clone().add(V(0, .15, 0))});
+  const ac = S(bot, 'armCamSpot'), gs = S(bot, 'gripSpot'), cs = S(ctl, 'ctrlScreen');
+  const v = [null,
+    [[15, PY + 3.0, -9.5], [3, PY + .8, .6], 44],
+    [[rp.x - 2.6, PY + 1.1, rp.z - 2.4], [rp.x - .3, PY + .35, rp.z], 48],
+    [[B0.x + 3.4, PY + 2.6, B0.z - 3.4], [B0.x + .4, PY + .2, B0.z + .2], 48],
+    [[B0.x - 1.2, PY + 1.3, B0.z - 2.2], [B0.x, PY + .3, B0.z], 44],
+    [[B0.x + .3, PY + 1.0, B0.z - 2.5], [B0.x + .5, PY + .3, B0.z], 46],
+    [[B0.x + 1.4, PY + 1.9, B0.z - 2.3], [B0.x, PY + .1, B0.z], 46],
+    [[S(bot, 'mastCamSpot').x, S(bot, 'mastCamSpot').y + .05, S(bot, 'mastCamSpot').z], [B0.x, PY + .15, B0.z], 58],
+    [[cs.x + .75, cs.y + .3, cs.z + .45], [cs.x, cs.y - .02, cs.z], 40]][sh];
+  const cp = V(...v[0]), ct = V(...v[1]);
+  KX.k = sh === 4 ? Math.min(1, f * 1.5) : 1; XC.set(t, {show: sh === 4 ? 1 : 0, pos: V(B0.x - .1, PY + .95, B0.z - .3), face: cp, target: null});
+  KF.k = sh === 1 ? f * 1.5 : 0; FAR.set(t, {show: sh === 1 ? 1 : 0, pos: V(9, PY + 3.2, 1.5), face: cp, target: null});
+  scr.update(t); PL.update(t, ct); return {cp, ct, noFlash: true, fov: v[2], overlay: () => {}};
+}
+st.ready();
+</script></body></html>
