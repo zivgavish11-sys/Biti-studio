@@ -155,3 +155,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-27 ep054-aeddrone caption (posts 30.12): OK + optional precision (67% = of deliveries) → inbox/video. No push (>12h).
 - 2026-12-28 ep061-tunnels caption (posts 31.12): OK, no fixes; reused 16.12 DARPA/CERBERUS sources + 1 search. No push.
 - 2026-12-29 news/20261229 מכירים רובוט #3 Go2 (posts 29.12 18:00): 1 soft fix ("12 מנועי ברך" → leg-joint motors); rest OK. unitree.com/go2, shop.unitree.com, Intelligent Living. No push (>12h).
+- 2026-12-29 ep055-bombbot caption (posts 1.1 18:00): 3 soft fixes (Army built → developed for the Army; all tracked → many; crane → telescopic arm ~6 m); rest OK. Wikipedia, army-technology Mk9 + tEODor, Wikiwand. No push (>12h).
