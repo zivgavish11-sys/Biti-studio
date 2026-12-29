@@ -1,0 +1,299 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP055-bombbot — a forgotten bag at a train station: police close the area; when possible the sapper stays far and a tracked robot drives in (tracks, arm, cameras),
+// he drives it remotely through its cameras; it circles the bag, sometimes brings an x-ray (sees inside without opening); twist: if it must be opened nobody touches it —
+// a water disrupter on the arm tears the bag and separates the parts so they can't work; most times it's just a forgotten bag. Built AS RECORDED (factcheck 16.12 wording).
+// FRESH world: an Israeli suburban train station at golden hour (no real station, no operator logo): media's platform kit (glass wall removed) + my own second platform across
+// two tracks, catenary masts, a concrete parapet over a street with parked cars + a generic police car (no text), palms, procedural stone blocks with balconies + solar heaters.
+// Generic tracked robot eod55 + x-ray55 + control case (live camera feed rendered from the robot's mast camera). POV shots (Ziv 16.12). Harmless bag contents only. No Biti on screen.
+// Keyword CTA 'חבלן' (DM = police + FBI videos, dm.md).
+// Phrases: 0-3 hook | 4 police close | 5-7 sapper far, robot goes | 8-10 tracks/arm/cameras | 11-12 remote, sees via cameras | 13-15 approaches, circles, looks | 16-17 x-ray
+//          18-19 sees inside without opening | 20 re-hook | 21-22 nobody touches (POV) | 23 water cannon | 24-27 jet tears, separates | 28-29 most times: forgotten | 30-32 if you forgot | 33-34 CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {blocks} from '/engine/props/fx-ep059-video.js';
+import {trackDrive, ARM, armPose, flippers, waterJet, bagBurst, xrayBeam, drawXray, drawFar} from '/engine/props/fx-ep055.js';
+const st = await studio({look: 'hero', episode: 55, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['חפץ', '<span class="pill">חשוד</span>'], hookEnd: 4.7,
+  keys: ['בתחנה.', 'שוטר.', 'סוגרת', 'רחוק,', 'רובוט.', 'זחלים,', 'זרוע,', 'מצלמות.', 'מרחוק,', 'המצלמות.', 'מתקרב,', 'סביב', 'כיוון.', 'רנטגן.', 'בתוך', 'המטורף:', 'נוגע', 'מים.', 'סילון', 'שקורע', 'לפעול.', 'שכח.', 'בדרך', 'חבלן,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "חבלן"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const Q = new URLSearchParams(location.search);
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .7, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 16, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const J = (o, n) => o.getObjectByName(n);
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+const ACC = '#8ea6ff';
+const PY = .95;
+
+// ---------------- materials ----------------
+const MAT = {asph: R(0x55575a, .95), asph2: R(0x4b4d50, .95), walk: R(0xc9c2b4, .9), kerbW: R(0xeeeeea, .7), kerbR: R(0xc0392b, .7), conc: R(0xb9b3a8, .9), concD: R(0x9d978c, .92),
+  steel: R(0x8c9298, .45, .6), steelD: R(0x4f555c, .5, .5), wire: R(0x2a2d31, .6, .3), white: R(0xf1efe9, .6), line: R(0xeeeae0, .8), green: R(0x6e7d48, .9), soil: R(0x8a7458, .95),
+  ballast: R(0x7a756e, .97), sleeper: R(0x8f8a82, .85), rail: R(0x8a8d91, .4, .7), blueP: R(0x2f5fb0, .55), glassC: R(0x26323f, .15, .3)};
+
+// ---------------- the station: media's platform (glass wall removed) + a second platform across two tracks ----------------
+const sta = await M('buildings/station55'); sta.updateMatrixWorld(true);
+J(sta, 'backWall').visible = false; J(sta, 'cone1').visible = false;
+const sta2 = await M('buildings/station55'); sta2.rotation.y = Math.PI; sta2.position.set(0, 0, -15.4); sta2.updateMatrixWorld(true);
+for (const n of ['backWall', 'cordon']) J(sta2, n).visible = false;
+for (const n of ['bin0', 'bin1']) { const o = J(sta2, n); if (o) o.visible = false; }
+const SP = n => W3(J(sta, n));
+// concrete parapets + railing behind both platforms (z 3.0 and z −18.4)
+for (const [z, s] of [[3.02, 1], [-18.42, -1]]) { box(32, .95, .22, MAT.conc, 0, PY + .47, z); box(32, .05, .3, MAT.concD, 0, PY + .97, z);
+  for (let x = -15.8; x <= 15.9; x += 1.6) cyl(.022, .55, MAT.steelD, x, PY + 1.27, z, scene, 8); const rl = cyl(.03, 32, MAT.steelD, 0, PY + 1.55, z, scene, 8); rl.rotation.z = Math.PI / 2; }
+// platform ends: short ramps down + a fence so the far views close nicely
+for (const [x, s] of [[16.6, 1], [-16.6, -1]]) for (const zc of [0, -15.4]) { const r = box(1.2, .1, 6, MAT.conc, x, PY * .5, zc); r.rotation.z = s * -.6; }
+// catenary masts between the tracks + cantilevers + contact wires (thick enough not to shimmer)
+for (const x of [-27, -9, 9, 27]) { cyl(.13, 7.0, MAT.steel, x, 3.5, -7.7, scene, 10, .16);
+  const arm = box(.1, .1, 7.2, MAT.steelD, x, 6.1, -7.7); for (const z of [-5.4, -10.0]) { cyl(.025, .9, MAT.steelD, x, 5.65, z, scene, 6); } }
+for (const z of [-5.4, -10.0]) { const w = cyl(.022, 80, MAT.wire, 0, 5.2, z, scene, 6); w.rotation.z = Math.PI / 2; w.castShadow = false; const m = cyl(.02, 80, MAT.wire, 0, 6.0, z, scene, 6); m.rotation.z = Math.PI / 2; m.castShadow = false; }
+// tracks continue beyond the platforms (ballast + sleepers + rails)
+for (const zc of [-5.4, -10.0]) for (const [x0, x1] of [[-90, -26], [26, 90]]) { const L = x1 - x0, xc = (x0 + x1) / 2; box(L, .02, 4.6, MAT.ballast, xc, .01, zc).castShadow = false;
+  for (const dz of [-.72, .72]) box(L, .15, .07, MAT.rail, xc, .22, zc + dz); }
+// ground, streets, sidewalks with red-white kerbs, parked cars, palms
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), R(0x9b917e, .97)); g.position.y = -.03; g.receiveShadow = true; scene.add(g); }
+const street = (zc, w) => { box(120, .02, w, MAT.asph, 0, .01, zc).castShadow = false; for (let x = -58; x < 60; x += 6) box(3, .012, .14, MAT.line, x, .026, zc).castShadow = false;
+  for (const s of [-1, 1]) { const ze = zc + s * (w / 2 + 1.6); box(120, .14, 3.2, MAT.walk, 0, .07, ze); for (let x = -60; x < 60; x += 1) box(1, .16, .16, (Math.floor(x + 60) % 2) ? MAT.kerbR : MAT.kerbW, x + .5, .08, zc + s * (w / 2 + .08)); } };
+street(8.6, 7.4); street(-24.0, 7.4);
+const PALMS = []; { const palm = (await st.model('tlv/palm')).object; fitH(palm, 8.5); for (let i = 0; i < 14; i++) { const zs = i % 2 ? 13.4 : -28.8, x = -40 + Math.floor(i / 2) * 13 + rnd(i, 1) * 2; const p = palm.clone(); p.position.set(x, 0, zs); p.rotation.y = rnd(i, 2) * 6; p.scale.multiplyScalar(.9 + rnd(i, 3) * .25); scene.add(p); PALMS.push(p); } }
+{ const fic = (await st.model('tlv/ficus')).object; fitH(fic, 7.5); for (let i = 0; i < 8; i++) { const f = fic.clone(); f.position.set(-46 + i * 13.5 + rnd(i, 5) * 3, 0, i % 2 ? 16.5 : -32); f.rotation.y = i; scene.add(f); } }
+const CARS = [];
+{ const names = ['car/familyCar', 'car/sedanLite', 'vehicles/car-suv', 'car/familyCar', 'vehicles/car-sedan', 'car/sedanLite', 'vehicles/car-suv'];
+  const cols = [0xe8e8e8, 0x2f3540, 0x8c939c, 0x7a2f2a, 0xdcdcd8, 0x324a6b, 0xb8b2a6];
+  for (let i = 0; i < 12; i++) { const o = await M(names[i % names.length]); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(4.4 / Math.max(s.x, s.z));
+    if (s.z > s.x) o.rotation.y = Math.PI / 2; const near = i < 6, x = -30 + (i % 6) * 9.4 + rnd(i, 3) * 2; if (near && x > 6 && x < 15) { o.visible = false; continue; }
+    o.position.set(x, 0, near ? 6.2 : -21.6); if (!near) o.rotation.y += Math.PI;
+    o.traverse(m => { if (m.isMesh && m.material && m.material.color) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(cols[i % 7]); } } }); CARS.push(o); } }
+// generic police car (white + blue band + light bar, NO text/logo), parked on the street behind the cordon
+const PCAR = await M('car/sedanLite'); { const b = new THREE.Box3().setFromObject(PCAR), s = b.getSize(new THREE.Vector3()); PCAR.scale.multiplyScalar(4.6 / Math.max(s.x, s.z)); if (s.z > s.x) PCAR.rotation.y = Math.PI / 2;
+  PCAR.position.set(12.5, 0, 6.3); PCAR.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(PCAR), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  PCAR.traverse(m => { if (m.isMesh && m.material && m.material.color) { const col = m.material.color; if (col.r > .45 && Math.abs(col.r - col.g) < .12) { m.material = m.material.clone(); m.material.color.setHex(0xf3f3f1); } } });
+  for (const s2 of [-1, 1]) box(sz.x * .92, .12, .012, MAT.blueP, c.x, bb.min.y + sz.y * .42, c.z + s2 * (sz.z / 2 + .004));
+  const bar = new THREE.Group(); bar.position.set(c.x, bb.max.y + .05, c.z); scene.add(bar); box(.35, .1, 1.1, MAT.steelD, 0, 0, 0, bar); box(.3, .1, .42, R(0x3a6fd8, .35), 0, .02, -.3, bar); box(.3, .1, .42, R(0x3a6fd8, .35), 0, .02, .3, bar); }
+// procedural Israeli blocks on both sides (balconies face the station)
+const STONE = [0xdcd0b8, 0xe6e1d6, 0xd3c6ab, 0xe9e3d3, 0xcfc8ba];
+const BLK = [];
+for (let i = 0; i < 7; i++) BLK.push({x: -45 + i * 15 + rnd(i, 1) * 3, z: 26 + rnd(i, 2) * 3, w: 12 + rnd(i, 3) * 4, d: 11, floors: 4 + Math.floor(rnd(i, 4) * 5), ry: Math.PI, col: STONE[i % 5]});
+for (let i = 0; i < 7; i++) BLK.push({x: -48 + i * 15 + rnd(i, 6) * 3, z: -42 - rnd(i, 7) * 3, w: 12 + rnd(i, 8) * 4, d: 11, floors: 5 + Math.floor(rnd(i, 9) * 5), col: STONE[(i + 2) % 5]});
+for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, r = 120 + rnd(i, 11) * 40; BLK.push({x: Math.cos(a) * r, z: Math.sin(a) * r, w: 14 + rnd(i, 12) * 10, d: 12, floors: 5 + Math.floor(rnd(i, 13) * (rnd(i, 14) > .8 ? 16 : 6)), ry: -a + Math.PI / 2, col: STONE[i % 5]}); }
+const BL = blocks(scene, BLK);
+{ const heat = (await st.model('tlv/solarHeater')).object; fitH(heat, 1.5); BL.tops.slice(0, 14).forEach(tp => { const w = V(tp.x, tp.y + .05, tp.z).applyMatrix4(tp.base); const h = heat.clone(); h.position.copy(w); h.rotation.y = Math.atan2(tp.base.elements[8], tp.base.elements[10]); scene.add(h); }); }
+// station details on our platform: a ticket validator post + a blank route map frame on the parapet + a station lamp row
+for (const x of [-12, -6, 0, 6, 12]) { cyl(.05, 4.4, MAT.steelD, x, PY + 2.2, 2.75, scene, 8); box(.7, .08, .22, MAT.steelD, x, PY + 4.4, 2.55); box(.6, .04, .16, R(0xf6f0e2, .4), x, PY + 4.35, 2.55); }
+{ const v = new THREE.Group(); v.position.set(4.2, PY, 2.55); scene.add(v); box(.22, 1.2, .16, MAT.steelD, 0, .6, 0, v); box(.2, .26, .02, MAT.glassC, 0, 1.0, -.09, v); box(.2, .1, .1, R(0x5f8f4e, .5), 0, 1.25, -.03, v); }
+
+// ---------------- the bag, the robot, the x-ray, the control case ----------------
+const bag = await M('everyday/bag55'); const B0 = SP('bagSpot'); bag.position.copy(B0); bag.rotation.y = -.55;
+const bot = await M('robots/eod55');
+const xr = await M('everyday/xray55'); xr.position.copy(B0); xr.rotation.y = -Math.PI / 2 - .55; xr.visible = false;
+const ctl = await M('everyday/eodControl55'); const TS = SP('techSpot'); ctl.position.copy(TS); ctl.rotation.y = Math.PI / 2;
+// people: sapper at the case, two police officers, the bag's owner (end)
+const tech = await M('people/mannequin-walk'), cop0 = await M('people/mannequin-walk'), cop1 = await M('people/mannequin-walk'), owner = await M('people/mannequin-walk');
+for (const p of [tech, cop0, cop1, owner]) { const ph = J(p, 'phone'); if (ph) ph.visible = false; }
+tech.position.copy(TS).add(V(.58, 0, 0)); tech.rotation.y = -Math.PI / 2;
+cop0.position.copy(SP('policeSpot0')).add(V(.4, 0, -.2)); cop0.rotation.y = -Math.PI / 2 - .25;
+cop1.position.copy(SP('policeSpot1')).add(V(-.2, 0, .3)); cop1.rotation.y = -Math.PI / 2 + .2;
+owner.position.set(10.75, PY, .55); owner.rotation.y = -Math.PI / 2;
+
+// ---------------- robot path (stateless in t) ----------------
+const pathOf = pts => { const P = pts.map(p => new THREE.Vector2(p[0], p[1])); const cs = [0]; for (let i = 1; i < P.length; i++) cs.push(cs[i - 1] + P[i].distanceTo(P[i - 1]));
+  const at = s => { s = clamp(s, 0, cs[cs.length - 1]); let j = 1; while (j < cs.length - 1 && cs[j] < s) j++; const u = (s - cs[j - 1]) / ((cs[j] - cs[j - 1]) || 1), p = P[j - 1].clone().lerp(P[j], u);
+    const tg = q => { q = clamp(q, .001, cs[cs.length - 1] - .001); let k = 1; while (k < cs.length - 1 && cs[k] < q) k++; return P[k].clone().sub(P[k - 1]).normalize(); };
+    const d = tg(s - .35).add(tg(s)).add(tg(s + .35)).normalize(); return {x: p.x, z: p.y, h: Math.atan2(d.x, d.y)}; };
+  return {at, len: cs[cs.length - 1]}; };
+const RC = 2.05, a0 = -.72, a1 = -2.35;
+const PTS = [[9.4, -.55], [6, -.5], [3, -.45], [1.2, -.42]]; for (let i = 0; i <= 24; i++) { const a = lerp(a0, a1, i / 24); PTS.push([B0.x + RC * Math.cos(a), B0.z + RC * Math.sin(a)]); }
+const PATH = pathOf(PTS); const LEN = PATH.len, L1 = 9.4 - 1.2 + .2;
+const WORK = (() => { const e = PATH.at(LEN), d = V(B0.x - e.x, 0, B0.z - e.z), n = d.clone().normalize(); return {e, h: Math.atan2(n.x, n.z), p: V(B0.x - n.x * 1.32, 0, B0.z - n.z * 1.32), dist: d.length() - 1.32}; })();
+// drive keyframes (path distance s over time), box-filtered so the speed never jumps
+const SK = [[0, 0], [A[7] - .2, 0], [A[13], L1 - 1.1], [B[15] - .1, LEN], [END + 3, LEN]];
+const sLin = t => { if (t <= SK[0][0]) return SK[0][1]; for (let i = 1; i < SK.length; i++) if (t <= SK[i][0]) return lerp(SK[i - 1][1], SK[i][1], (t - SK[i - 1][0]) / (SK[i][0] - SK[i - 1][0])); return SK[SK.length - 1][1]; };
+const sBot = t => { let a = 0; for (let k = -5; k <= 5; k++) a += sLin(t + k * .1); return a / 11; };
+const T_TURN = [B[15] + .1, A[16] + .55], T_FWD = [A[16] + .55, A[17] + .45];
+function robotState(t) {
+  if (t < A[4] - .3) {   // hook: flash-forward — the last metres of the approach
+    const s = lerp(L1 - 1.6, L1 + 1.25, sm(.2, 4.6, t)), p = PATH.at(s); return {x: p.x, z: p.z, h: p.h, d: s, arm: [ARM.rest, ARM.pov, sm(2.4, 4.0, t)], mast: 0};
+  }
+  let s = sBot(t), p = PATH.at(s), h = p.h, x = p.x, z = p.z, dl = s, dr = s;
+  if (t > T_TURN[0]) { const k = sm(T_TURN[0], T_TURN[1], t); let dh = WORK.h - WORK.e.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; h = WORK.e.h + dh * k; dl = LEN + dh * k * .35; dr = LEN - dh * k * .35;
+    const f = sm(T_FWD[0], T_FWD[1], t); x = lerp(WORK.e.x, WORK.p.x, f); z = lerp(WORK.e.z, WORK.p.z, f); dl += f * WORK.dist; dr += f * WORK.dist; }
+  // arm: rest while driving → raised on "עם זרוע" → look while circling → (x-ray) → aim (re-hook) → pov reach (POV) → aim → rest at the end
+  let arm = [ARM.rest, ARM.rest, 0];
+  if (t > A[9] - .2) arm = [ARM.rest, ARM.look, sm(A[9] - .2, A[9] + .6, t)];
+  if (t > B[10] + .3) arm = [ARM.look, ARM.rest, sm(B[10] + .3, B[10] + 1.2, t)];
+  if (t > A[13] - .5) arm = [ARM.rest, ARM.pov, sm(A[13] - .5, A[13] + .2, t)];
+  if (t > A[14] + .05) arm = [ARM.pov, ARM.look, sm(A[14] + .05, A[14] + .8, t)];
+  if (t > A[16]) arm = [ARM.look, ARM.rest, sm(A[16], A[16] + .7, t)];
+  if (t > A[20] - .1) arm = [ARM.rest, ARM.aim, sm(A[20] - .1, A[20] + 1.1, t)];
+  if (t > A[21] - .2) arm = [ARM.aim, ARM.pov, sm(A[21] - .2, A[21] + .9, t)];
+  if (t > B[22] - .2) arm = [ARM.pov, ARM.aim, sm(B[22] - .2, A[23] + .5, t)];
+  if (t > A[29]) arm = [ARM.aim, ARM.rest, sm(A[29], A[29] + 1.6, t)];
+  // mast camera pans "מכל כיוון"; at the end it turns to the viewer
+  const mast = .55 * Math.sin((t - A[15]) * 3.2) * win(t, A[15] - .2, A[16] + .2, .3) + .9 * sm(A[32] - .2, A[32] + .8, t);
+  return {x, z, h, dl, dr, d: s, arm, mast};
+}
+
+// ---------------- FX ----------------
+const JET = waterJet(scene), XB = xrayBeam(scene);
+// dashed circle on the floor around the bag (the robot's path) + a light-blue view cone from the mast camera
+const ring = (() => { const pts = []; for (let i = 0; i <= 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(V(B0.x + RC * Math.cos(a), B0.y + .02, B0.z + RC * Math.sin(a))); } return pts; })();
+const cone = new THREE.Mesh(new THREE.ConeGeometry(.55, 1.6, 32, 1, true).translate(0, -.8, 0).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({color: 0x8ea6ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, roughness: .6}));
+cone.material.userData.real = true; cone.castShadow = false; cone.renderOrder = 4; scene.add(cone);
+// bag x-ray ghost: the shell goes see-through, the harmless contents get a light-blue rim
+const BAGM = []; for (const n of ['halfL', 'halfR', 'straps']) J(bag, n).traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.transparent = true; BAGM.push(m.material); } });
+const CONT = J(bag, 'contents');
+// live camera feed of the robot (rendered from its mast camera into the control-case screen)
+const RT = new THREE.WebGLRenderTarget(640, 400, {samples: 4}); const povCam = new THREE.PerspectiveCamera(60, 1.6, .05, 400);
+const feedM = new THREE.MeshBasicMaterial({map: RT.texture, toneMapped: true, color: 0xc8c8c8}); feedM.userData.real = true;
+const xrCv = document.createElement('canvas'); xrCv.width = 640; xrCv.height = 400; const xrTex = new THREE.CanvasTexture(xrCv); xrTex.colorSpace = THREE.SRGBColorSpace;
+const xrM = new THREE.MeshBasicMaterial({map: xrTex, toneMapped: false, color: 0xbfbfbf}); xrM.userData.real = true;
+const SCR = J(ctl, 'ctrlScreen');
+
+// ---------------- look ----------------
+const SUN = [-.7, .4, .52];
+const PL = await proLook(st, {mode: 'outdoor', robots: [bot], sun: SUN, exposure: .52, vig: .22, env: .3, fill: .3, sunI: 2.8, haze: 0xe8d6bc, focus: B0});
+{ const U = PL.sky.material.uniforms; U.turbidity.value = 2.8; U.rayleigh.value = 1.8; U.mieCoefficient.value = .004; } PL.sun.color.setHex(0xffd4a4);
+scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = .45; o.color.setHex(0xd8e2f2); o.groundColor.setHex(0xa59276); } });
+dressPerson(tech, {skin: 0xc8946c, shirt: 0x26324a, pants: 0x232a3a, shoes: 0x1f1f1f, hair: 0x1f1813, hairStyle: 'short'});
+dressPerson(cop0, {skin: 0xe2b694, shirt: 0x2c3e66, pants: 0x232a3a, shoes: 0x1f1f1f, hair: 0x3a2a1c, hairStyle: 'short'});
+dressPerson(cop1, {skin: 0xb98563, shirt: 0x2c3e66, pants: 0x232a3a, shoes: 0x1f1f1f, hair: 0x1f1813, hairStyle: 'long'});
+dressPerson(owner, {skin: 0xe0b391, shirt: 0xc96a4a, pants: 0x3f4650, shoes: 0x2f2a25, hair: 0x5b3a22, hairStyle: 'long'});
+for (const p of [tech, cop0, cop1, owner]) { const b = new THREE.Box3().setFromObject(p); p.scale.multiplyScalar(1.74 / (b.max.y - b.min.y)); p.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(p); p.position.y += PY - b2.min.y; }
+cone.castShadow = false; SCR.material = feedM;
+
+// ---------------- cards (Card v2, ~1.9 m from the camera, ≤ 1/3 of the frame) ----------------
+const KF = {k: 0}, KX = {k: 0};
+const FAR = glassCard(st, {w: .3, h: .17, title: 'החבלן רחוק', draw: (c, t, r) => drawFar(c, t, r, KF)});
+const XC = glassCard(st, {w: .3, h: .27, title: 'רנטגן', draw: (c, t, r) => { c.save(); c.translate(r.x, r.y); drawXray(c, t, r.w, r.h, KX); c.restore(); }});
+const P_ = (o, n, x = 0, y = 0, z = 0) => { const j = J(o, n); if (j) j.rotation.set(x, y, z); };
+
+// ---------------- frame ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+st.frame(t => {
+  const rs = robotState(t);
+  bot.position.set(rs.x, PY, rs.z); bot.rotation.set(0, rs.h, 0); trackDrive(bot, rs.d, rs.dl != null ? {left: rs.dl, right: rs.dr} : {}); flippers(bot, .08); armPose(bot, ...rs.arm);
+  { const mc = J(bot, 'mastCam'); if (mc) mc.rotation.y = rs.mast; }
+  bot.updateMatrixWorld(true);
+  // x-ray unit: set beside the bag (while the camera is on the mast close-up), off at the re-hook whip
+  const xrOn = t > A[16] && t < A[20] + .1; xr.visible = xrOn; XB.set(xr, xrOn ? win(t, A[17] - .2, B[19] + .2, .4) : 0);
+  // bag: ghost (x-ray view) → burst by the water jet
+  const gh = win(t, A[18] - .1, B[19] - .1, .45); BAGM.forEach(m => { m.opacity = 1 - .85 * gh; m.depthWrite = gh < .3; });
+  CONT.traverse(m => { if (m.isMesh) { if (!m.userData.e0) { m.material = m.material.clone(); m.userData.e0 = 1; } m.material.emissive = new THREE.Color(0x8ea6ff); m.material.emissiveIntensity = .5 * gh; } });
+  const TJ = A[24] + .15; bagBurst(bag, sm(TJ + .25, TJ + 3.2, t), {floor: PY});
+  JET.set(bot, t > TJ && t < TJ + 1.1 ? (t - TJ) / 1.1 : 0, t, {hit: B0.clone().add(V(0, .16, 0)), len: 1.6});
+  // mast view cone while circling / looking
+  { const cm = J(bot, 'mastCamSpot') || J(bot, 'mastCam'); const p0 = W3(cm); cone.position.copy(p0); cone.lookAt(B0.clone().add(V(0, .12, 0))); cone.material.opacity = .14 * win(t, A[14] - .1, B[15] + .2, .3); cone.scale.setScalar(p0.distanceTo(B0) / 1.6); cone.visible = cone.material.opacity > .005; }
+  // people
+  { P_(tech, 'shoulderR', -.75, 0, -.12); P_(tech, 'elbowR', -1.0); P_(tech, 'shoulderL', -.75, 0, .12); P_(tech, 'elbowL', -1.0); P_(tech, 'head', .32 + .03 * Math.sin(t * .6), .05 * Math.sin(t * .4)); P_(tech, 'torso', .1);
+    setExpression(tech, t > A[28] ? 'calm' : 'neutral');
+    P_(cop0, 'shoulderL', -.2, 0, .5); P_(cop0, 'head', 0, .1 * Math.sin(t * .5)); setExpression(cop0, 'neutral');
+    P_(cop1, 'shoulderR', 0, 0, -.12); P_(cop1, 'shoulderL', -.55, 0, .3); P_(cop1, 'elbowL', -1.2); setExpression(cop1, 'neutral');
+    owner.visible = t > A[29] + .4; const ow = sm(A[30] - .4, A[30] + .4, t); P_(owner, 'shoulderR', -1.15 * ow, 0, -.38 * ow); P_(owner, 'elbowR', -2.15 * ow); P_(owner, 'head', .08, -.15); setExpression(owner, ow > .3 ? 'surprised' : 'worried');
+    owner.position.x = 10.75 + .6 * (1 - sm(A[29] + .4, A[30] - .3, t)); }
+  // live feed render (only when the case screen can be seen)
+  const feedOn = (t > A[5] - .5 && t < B[7]) || (t > A[11] - .6 && t < A[13]) || (t > A[15] - .3 && t < A[16] + .3) || (t > A[30] - .6 && t < B[30] + .4);
+  const xrayOnScr = false;
+  if (feedOn) { const cm = J(bot, 'mastCamSpot') || J(bot, 'mastCam'), p0 = W3(cm); povCam.position.copy(p0); const fw = V(Math.sin(rs.h + rs.mast), -.32, Math.cos(rs.h + rs.mast)); povCam.lookAt(p0.clone().add(fw)); povCam.updateMatrixWorld();
+    const r = st.renderer, prev = r.getRenderTarget(); r.setRenderTarget(RT); r.render(scene, povCam); r.setRenderTarget(prev); }
+  SCR.material = xrayOnScr ? xrM : feedM;
+
+  // ---------- camera ----------
+  const bp = V(rs.x, PY, rs.z), fwd = V(Math.sin(rs.h), 0, Math.cos(rs.h)), side = V(Math.cos(rs.h), 0, -Math.sin(rs.h));
+  const BX = B0.x, BZ = B0.z;
+  const EYE0 = [[-1.3, 2.5, -2.3], [-2.3, 1.2, 1.1]];
+  const ENDC = [[-1.5, 2.45, -2.75], [-2.85, 1.15, .45]];
+  const EYE0b = [[-1.55, 2.35, -1.8], [-2.3, 1.15, 1.1]];
+  const ENDb = [[-1.75, 2.35, -2.35], [-2.85, 1.1, .45]];
+  const LOW = [[-3.05, 1.25, .95], [-.6, 1.2, -.25]];
+  const LOWb = [[-2.9, 1.2, .7], [-.8, 1.3, -.1]];
+  const WIDE = [[-5.5, 7.2, -12.5], [5.5, 1.0, .5]];
+  const WIDEb = [[-2.5, 6.4, -11.5], [7.5, 1.0, .3]];
+  const TECH = [[12.0, 2.5, -3.5], [14.0, 1.8, -.3]];
+  const TECHb = [[12.4, 2.35, -3.0], [14.0, 1.75, -.3]];
+  const pB = (ox, oy, oz, tx = 0, ty = .45, tz = 0) => [[bp.x + ox, PY + oy, bp.z + oz], [bp.x + tx, PY + ty, bp.z + tz]];
+  const GO = [[7.0, 1.65, -2.45], [bp.x + .1, PY + .45, bp.z]];
+  const SIDE0 = pB(-1.2, 1.25, -2.5, -.35, .5, 0), SIDE1 = pB(-.6, 1.55, -2.2, .1, .55, 0);
+  const OTS = [[15.0, 2.55, -1.4], [13.25, 1.72, -.36]];
+  const OTSb = [[14.8, 2.45, -1.15], [13.25, 1.7, -.36]];
+  const TOP = [[BX + 1.4, PY + 6.6, BZ - 5.6], [BX + .1, PY, BZ - .5]];
+  const TOPb = [[BX - .6, PY + 6.4, BZ - 5.4], [BX - .2, PY, BZ - .4]];
+  const mcp = W3(J(bot, 'mastCam')), mfw = V(Math.sin(rs.h), 0, Math.cos(rs.h));
+  const MASTC = [[mcp.x + mfw.x * .45 - side.x * 1.15, mcp.y + .18, mcp.z + mfw.z * .45 - side.z * 1.15], [mcp.x, mcp.y - .08, mcp.z]];
+  const XRAY = [[BX + 1.55, PY + 1.2, BZ - 1.45], [BX, PY + .25, BZ]];
+  const XRAYb = [[BX + .9, PY + 1.05, BZ - 1.15], [BX, PY + .18, BZ]];
+  const REH = [[BX + 1.6, PY + .4, BZ - .9], [WORK.p.x, PY + .8, WORK.p.z]];
+  const REHb = [[BX + 1.3, PY + .62, BZ - 1.45], [WORK.p.x, PY + .85, WORK.p.z]];
+  const mz = W3(J(bot, 'muzzleSpot') || J(bot, 'disrupter'));
+  const elw = W3(J(bot, 'elbow')), fm = elw.clone().lerp(mz, .55);
+  const GUN = [[fm.x - side.x * 1.25 + fwd.x * .1, fm.y + .22, fm.z - side.z * 1.25 + fwd.z * .1], [fm.x, fm.y - .02, fm.z]];
+  const JETC = [[BX + 2.3, PY + 1.05, BZ - 1.55], [lerp(BX, WORK.p.x, .45), PY + .3, lerp(BZ, WORK.p.z, .45)]];
+  const JETCb = [[BX + 1.9, PY + 1.4, BZ - 1.9], [lerp(BX, WORK.p.x, .3), PY + .25, lerp(BZ, WORK.p.z, .3)]];
+  const SPREAD = [[BX + .6, PY + 2.5, BZ - 1.6], [BX - .05, PY, BZ + .05]];
+  const SPREADb = [[BX + .2, PY + 2.2, BZ - 1.1], [BX - .1, PY, BZ + .1]];
+  const OWN = [[7.4, 2.3, -.7], [10.8, 1.85, .45]];
+  const OWNb = [[7.9, 2.2, -.4], [10.8, 1.85, .5]];
+  // POV (mast camera) shots
+  const pov = () => { const cm = J(bot, 'mastCamSpot') || J(bot, 'mastCam'), p0 = W3(cm); const tg = B0.clone().add(V(0, .12, 0)); return [[p0.x, p0.y + .03, p0.z], [tg.x, tg.y, tg.z]]; };
+  const POVnow = pov();
+  const kf = [k(0, EYE0), k(A[2] - .15, EYE0b), k(A[2] + .3, LOW), k(B[3], LOWb), k(A[4] + .35, WIDE), k(B[4] + .2, WIDEb), k(A[5] + .35, TECH), k(B[6] + .1, TECHb),
+    k(A[7] + .3, GO), k(B[7] - .3, GO), k(A[8] + .1, SIDE0), k(B[10], SIDE1), k(A[11] + .35, OTS), k(B[12], OTSb)];
+  const isPOV1 = t > A[13] - .05 && t < A[14] + .1, isPOV2 = t > A[21] - .05 && t < B[22] + .1;
+  kf.push(k(A[14] + .45, TOP), k(A[15] - .1, TOPb), k(A[15] + .45, OTS), k(B[15] + .3, OTSb), k(A[16] + .45, XRAY), k(B[17], XRAYb), k(A[18] + .3, XRAYb), k(B[19], XRAY),
+    k(A[20] + .35, REH), k(B[20], REHb), k(A[23] + .35, GUN), k(B[23], GUN), k(A[24] + .3, JETC), k(B[26], JETCb), k(A[27] - .1, SPREAD), k(B[27], SPREADb), k(A[28] + .3, SPREADb), k(B[29], SPREAD),
+    k(A[30] + .3, OWN), k(B[31], OWNb), k(A[32] + .35, ENDb), k(A[33] + .3, ENDb), k(END, ENDC));
+  let [cp, ct] = camPath(t, kf);
+  let fov = 46;
+  if (isPOV1 || isPOV2) { cp = V(...POVnow[0]); ct = V(...POVnow[1]); fov = 64; if (isPOV2) { cp.lerp(ct, .2 * sm(A[21] - .1, B[22], t)); fov = 64 - 6 * sm(A[21], B[22], t); }
+    cp.add(V(.025 * Math.sin(t * 1.3), .018 * Math.sin(t * 1.7 + 1), .025 * Math.cos(t * 1.1))); ct.add(V(.03 * Math.sin(t * .9), 0, .03 * Math.cos(t * .7))); }
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 1.9;
+  KF.k = sm(A[6], B[6], t); FAR.set(t, {show: win(t, A[6] - .1, B[7] - .4, .3), pos: vp(cp, ct, D, -D * .09, D * .19), face: cp, target: null});
+  KX.k = sm(A[18], A[18] + 1.2, t); XC.set(t, {show: win(t, A[18], B[19] + .1, .3), pos: vp(cp, ct, D, D * .09, D * .19), face: cp, target: B0.clone().add(V(0, .15, 0))});
+  // ---------- look ----------
+  PL.update(t, ct);
+  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(.6, 2.8, t))) * (1 - .12 * win(t, A[20] - .1, B[20] + .2, .3));
+  fov += -8 * win(t, A[15] + .2, B[15] + .2, .4) + 8 * win(t, A[4], B[4] + .3, .5);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    FAR.leader(t2); XC.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx_, dy_) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx_)), Math.max(480, Math.min(1110, y + dy_)), lab, x, y, win(t2, a, b, .25), 44); };
+    // POV: robot camera feed UI (brackets + reticle + label)
+    if (isPOV1 || isPOV2) { c.save(); c.strokeStyle = 'rgba(142,166,255,.95)'; c.lineWidth = 6; const L_ = 70, X0 = 70, X1 = 1010, Y0 = 300, Y1 = 1200;
+      for (const [x, y, sx, sy] of [[X0, Y0, 1, 1], [X1, Y0, -1, 1], [X0, Y1, 1, -1], [X1, Y1, -1, -1]]) { c.beginPath(); c.moveTo(x, y + sy * L_); c.lineTo(x, y); c.lineTo(x + sx * L_, y); c.stroke(); }
+      const [bx, by, bz] = PJ(B0.clone().add(V(0, .14, 0))); if (bz < 1) { c.lineWidth = 4; c.beginPath(); c.arc(bx, by, 46, 0, 7); c.stroke(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.beginPath(); c.moveTo(bx + dx * 58, by + dy * 58); c.lineTo(bx + dx * 86, by + dy * 86); c.stroke(); } }
+      c.fillStyle = 'rgba(16,20,36,.72)'; c.beginPath(); c.roundRect(640, 330, 340, 70, 18); c.fill(); c.fillStyle = '#fff'; c.font = '700 40px Rubik'; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText('מצלמת הרובוט', 950, 366);
+      c.fillStyle = '#f0502a'; c.beginPath(); c.arc(672, 366, 10 + 2 * Math.sin(t2 * 6), 0, 7); c.fill(); c.restore(); }
+    // hook: the bag
+    tag(B0.clone().add(V(0, .3, 0)), 'תיק בלי בעלים', .2, A[2] - .1, -60, -230);
+    tag(W3(cop0).add(V(0, .9, 0)), 'משטרה', A[4] + .3, B[4] + .3, 0, -170);
+    tag(W3(tech).add(V(0, .95, 0)), 'החבלן', A[11] - .1, A[11] + 1.2, -40, -190);
+    tag(W3(SCR), 'מה שהרובוט רואה', A[12], B[12] + .2, 0, -210);
+    // tracks, arm, cameras
+    tag(W3(J(bot, 'treadL10') || bot).add(V(0, .05, 0)), 'זחלים', A[8] - .05, B[10] + .3, -60, 160);
+    tag(W3(J(bot, 'elbow') || bot), 'זרוע', A[9] - .05, B[10] + .3, 100, -170);
+    tag(W3(J(bot, 'mastCam') || bot), 'מצלמות', A[10] - .05, B[10] + .3, -40, -230);
+    tag(W3(xr).add(V(0, .55, 0)), 'מכשיר רנטגן', A[17] - .1, B[17] + .3, 60, -200);
+    tag(mz, 'תותח מים', A[23] + .3, B[23] + .3, 0, -200);
+    // dashed path around the bag while it circles
+    { const al = win(t2, A[14] - .2, B[15], .3); if (al > .01) { c.save(); c.globalAlpha = al * .9; c.strokeStyle = ACC; c.lineWidth = 6; c.setLineDash([18, 14]); c.lineDashOffset = -t2 * 50; c.beginPath(); let first = true;
+      for (const p of ring) { const [x, y, z] = PJ(p); if (z > 1) { first = true; continue; } if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); } c.stroke(); c.restore(); } }
+    // harmless contents
+    const CP = n => W3(J(bag, n) || bag);
+    tag(CP('shirt'), 'חולצה', A[29] - .1, B[29] + .4, -130, -150); tag(CP('bottle'), 'בקבוק', A[29] + .2, B[29] + .4, 120, -170);
+    tag(CP('book'), 'ספר', A[29] + .5, B[29] + .4, 140, 150); tag(CP('charger'), 'מטען', A[29] + .8, B[29] + .4, -140, 150);
+  }};
+});
+st.ready();
+</script></body></html>
