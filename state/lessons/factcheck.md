@@ -28,3 +28,4 @@
 - 2026-12-27 news/20261227: worked — 3 fetches (Spectrum/WEF/Henry Ford) settled all; watch museum titles that say "first <model>" being retold as "first robot ever".
 - 2026-12-27 ep054 caption: worked — 2 searches, reused 16.12 sources; watch percentages whose base (deliveries vs all calls) the caption drops.
 - 2026-12-28 ep061 caption: worked — 16.12 script check covered all caption claims; 1 search confirmed final venue/artifacts. Fast run.
+- 2026-12-29 news Go2: worked — search then fetch the 3 given links settled all (direct fetch of unseen URLs failed again); watch vendor spec-sheet wording copied literally ("knee joint motors" for all 12 joints) — official ≠ correct.
