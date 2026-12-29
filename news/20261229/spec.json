@@ -1,0 +1,133 @@
+{
+ "date_label": "מכירים רובוט · #3",
+ "slides": [
+  {
+   "type": "story",
+   "stat": "#3",
+   "statSub": "Unitree Go2",
+   "statColor": "cyan",
+   "title": "מכירים<br><span class=\"pill\">רובוט</span>",
+   "text": "כלב רובוטי של Unitree. החליקו לתעודת הזהות.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.6,
+     "az": 0.1,
+     "el": 0.12,
+     "frac": 1.1
+    }
+   },
+   "topShade": 0.3
+  },
+  {
+   "type": "story",
+   "stat": "Go2",
+   "statSub": "תעודת זהות",
+   "statColor": "cyan",
+   "title": "כלב<br><span class=\"pill\">רובוטי</span>",
+   "text": "הנתונים לפי Unitree. יש בו 12 מנועי ברך, 4D LiDAR ומצלמה.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.5,
+     "az": 0.05,
+     "el": 0.12,
+     "frac": 1.0
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה",
+   "callouts": [
+    {
+     "x": 430,
+     "y": 600,
+     "to": 90,
+     "val": "כ־15 ק״ג",
+     "label": "משקל, עם סוללה"
+    },
+    {
+     "x": 700,
+     "y": 600,
+     "to": 990,
+     "val": "1–2 שעות",
+     "label": "סוללה, ב־Air/Pro/X"
+    }
+   ]
+  },
+  {
+   "type": "story",
+   "stat": "$1,600",
+   "statSub": "מחיר התחלה (Air), לפני מס ומשלוח",
+   "statColor": "orange",
+   "title": "כמה הוא<br><span class=\"pill\">עולה</span>?",
+   "text": "כך כתוב באתר של Unitree: Air ב־1,600$, Pro ב־2,800$ ו־X ב־4,500$. גרסת EDU למפתחים לפי פנייה.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "orange",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": -0.6,
+     "az": 0.1,
+     "el": 0.12,
+     "frac": 1.4
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה",
+   "cta": "רוצים את כל הפרטים? כתבו <b>Go2</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "!",
+   "statSub": "לפני שקונים",
+   "statColor": "pink",
+   "title": "<span class=\"pill\">הקאץ׳</span>",
+   "text": "לפי Unitree, הסוללה מחזיקה כשעה עד שעתיים, ופיתוח עצמי מלא אפשרי רק בגרסת EDU. מכס ומיסים על הקונה.",
+   "scene": {
+    "robot": false,
+    "look": "studio",
+    "color": "pink",
+    "hero": {
+     "name": "pro/quadruped",
+     "ry": 0.7,
+     "az": -0.1,
+     "el": 0.12,
+     "frac": 1.4
+    }
+   },
+   "topShade": 0.3,
+   "source": "Unitree · איור להמחשה",
+   "cta": "רוצים את כל הפרטים? כתבו <b>Go2</b> בתגובות"
+  },
+  {
+   "type": "story",
+   "stat": "?",
+   "statSub": "ביום חמישי",
+   "statColor": "cyan",
+   "title": "מה קרה<br><span class=\"pill\">השבוע</span>?",
+   "text": "חדשות השבוע בעולם הרובוטים, בחמישי ב־12:00.",
+   "scene": {
+    "robot": false,
+    "look": "cool",
+    "color": "cyan",
+    "hero": {
+     "name": "pro/humanoid",
+     "ry": 0.8,
+     "az": 0.1,
+     "el": 0.14,
+     "frac": 1.1,
+     "raw": true
+    },
+    "dof": 0
+   },
+   "topShade": 0.3
+  }
+ ]
+}
