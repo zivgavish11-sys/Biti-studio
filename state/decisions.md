@@ -167,4 +167,4 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-30 (Ziv, media run 32 proposal 1 'מפת נקודות': "מעולה"): episodes that explain robot sensing get one point-map moment (light-blue dots on dark navy, no glow). Written in docs/agents/video.md Visual rules; video inbox told.
 - 2026-12-30 (analytics review #14, Ziv): niche decision NOT made on 2.1 — deferred to the review after the buy/deep-robot test results (~4.1+). 'Reverse-send hook' test proposal withdrawn (ep051 already used it, 1.3K views).
 - 2026-12-30 (analytics, Ziv): re-test the "אל תעבירו את הסרטון הזה" hook on 2 reels in the next ideas round. docs/agents/video.md (Topic mix, hooks and tests, item 5) + inbox/video.
-- 2026-12-30 (analytics, Ziv): episode badge/caption number = posting order, not build order (docs/agents/video.md Topic mix item 6 + inbox/video).
+- 2026-12-30 (analytics, Ziv): episode badge/caption number = posting order, not build order, filling holes first (no skipped numbers): 31.12 reel = #55, 1.1 reel = #61, then #62+ (docs/agents/video.md Topic mix item 6 + inbox/video).
