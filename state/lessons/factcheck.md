@@ -30,3 +30,4 @@
 - 2026-12-28 ep061 caption: worked — 16.12 script check covered all caption claims; 1 search confirmed final venue/artifacts. Fast run.
 - 2026-12-29 news Go2: worked — search then fetch the 3 given links settled all (direct fetch of unseen URLs failed again); watch vendor spec-sheet wording copied literally ("knee joint motors" for all 12 joints) — official ≠ correct.
 - 2026-12-29 ep055 caption: worked — Wikipedia + army-technology Mk9 settled it in 4 fetches; watch colourful "deep facts" with no source (crane) → swap for a sourced detail, and "X built it" when X only commissioned/used it.
+- 2026-12-30 ep062 caption: worked — 25.12 script check + 2 searches settled it; watch stats retold with an extra outcome ("wander" → "wander or get lost") and benefits stated as certain ("חוסך").
