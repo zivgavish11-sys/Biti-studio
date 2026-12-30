@@ -1,0 +1,439 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP062-gpsinsole — a father with dementia walked out alone: a GPS insole in his shoe (GPS + small SIM chip + battery), why the shoe (phone stays on the table, shoes are always on),
+// the family marks a virtual fence around home in the app, the insole hears satellites and reports, leaving the zone → alert with his location; re-hook: in Alzheimer's the brain's
+// map-of-surroundings part is hit early, a familiar street can suddenly look foreign; charge it every few days; the day he doesn't come back you see where he is and drive to him.
+// FRESH world: an Israeli neighbourhood on a clear winter late morning — Jerusalem-stone + plaster blocks along a long street, the Israeli city kit corner (varyCity seed 62), a cafe,
+// bauhaus corner, ficus + palms; grandpa's 3-storey home with a ground-floor apartment cutaway (front wall hides for the inside shots). Generic insole (no brand), generic phone UI.
+// People style D: grandpa (elder), his daughter, passers-by. Keyword CTA 'נעל' (DM = article, dm.md). No Biti on screen. Tags: early_product (insole by ~5.4 s), type buy.
+// Phrases: 0 hook | 1-2 brain loses the map (route home dissolves) | 3 GPS in the shoe | 4-8 insole: GPS, SIM, battery | 9-13 why the shoe (phone on the table / shoes always on)
+//          14-15 virtual fence in the app | 16-17 satellites, reports | 18-20 leaves the zone → alert + map | 21 re-hook | 22-25 brain map part, familiar street looks foreign
+//          26-28 charge every few days | 29-32 you see where he is and drive to him | 33-34 CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, CAST} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {blocks} from '/engine/props/fx-ep059-video.js';
+import {walkPose} from '/engine/props/fx-ep052.js';
+import {varyCity} from '/engine/props/fx-city.js';
+const st = await studio({look: 'hero', episode: 62, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['אבא עם דמנציה.', 'ויצא <span class="pill">לבד</span>.'], hookEnd: 2.9,
+  keys: ['נאבד?', 'המפה', 'בנעל.', 'רגיל.', 'GPS,', 'סים', 'וסוללה.', 'בנעל?', 'שוכח', 'תמיד.', 'וירטואלית.', 'לוויינים,', 'הודעה,', 'החשוב:', 'הזיכרון.', 'מפה', 'זר.', 'לטעון', 'חוזר,', 'אליו.', 'נעל,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "נעל"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const Q = new URLSearchParams(location.search);
+const M = async (n) => { const o = (await st.model(n)).object; scene.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 16, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const J = (o, n) => o.getObjectByName(n);
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+const ACC = '#8ea6ff', DEEP = '#4f6fe0';
+const SW = .2;                                  // sidewalk top
+
+// ---------------- materials ----------------
+const MAT = {asph: R(0x5a5c5f, .95), walk: R(0xcfc8ba, .9), kerbW: R(0xeeeeea, .7), kerbR: R(0xc0392b, .7), line: R(0xeeeae0, .8), stone: R(0xe2d6bd, .92), plaster: R(0xf0ebe2, .9),
+  floor: R(0xcdb89a, .7), wallIn: R(0xf3eee6, .9), wood: R(0x9a7350, .6), woodD: R(0x6a4b34, .6), steelD: R(0x4f555c, .5, .5), glassC: R(0x2b3846, .15, .3), soil: R(0x7a6650, .95),
+  grass: R(0x6f8a4a, .95), door: R(0x6d5440, .6), dark: R(0x26292e, .6)};
+
+// ---------------- the city kit corner (Israeli kit, never the same: seed 62) ----------------
+const corner = await M('citycorner/streetCorner'); varyCity(corner, 62);
+{ const g = new THREE.Mesh(new THREE.PlaneGeometry(700, 700).rotateX(-Math.PI / 2), R(0xa8a08f, .97)); g.position.y = -.04; g.receiveShadow = true; scene.add(g); }
+// streets continue beyond the 40 m kit in all four directions: asphalt + sidewalks + red-white kerbs near crossings + lane dashes
+const road = (axis, a0, a1) => { const L = Math.abs(a1 - a0), c = (a0 + a1) / 2, X = axis === 'x';
+  const at = (u, v, w, h, d, m, y) => X ? box(w, h, d, m, u, y, v) : box(d, h, w, m, v, y, u);
+  at(c, 0, L, .02, 8, MAT.asph, .01).castShadow = false;
+  for (let u = Math.min(a0, a1) + 2; u < Math.max(a0, a1); u += 6) at(u, 0, 3, .012, .14, MAT.line, .026).castShadow = false;
+  for (const s of [-1, 1]) { at(c, s * 6, L, SW, 4, MAT.walk, SW / 2); for (let u = Math.min(a0, a1); u < Math.max(a0, a1); u += 1) { const red = Math.abs(u) < 32 && Math.floor(u) % 2; at(u + .5, s * 4.08, 1, SW + .02, .16, red ? MAT.kerbR : MAT.kerbW, (SW + .02) / 2); } } };
+road('x', -20, -130); road('x', 20, 130); road('z', -20, -130); road('z', 20, 130);
+// buildings in the corner quadrants: kit cafe / storefront / bauhaus corner, placed by their bounding box so the front sits on the sidewalk line
+const place = async (name, ry, cx, cz, seed) => { const o = await M(name); o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o);
+  const c = b.getCenter(new THREE.Vector3()); o.position.x += cx - c.x; o.position.z += cz - c.z; o.position.y -= b.min.y; varyCity(o, seed); return o; };
+const KITB = [];
+{ const sz = async n => { const o = (await st.model(n)).object; const b = new THREE.Box3().setFromObject(o); return b.getSize(new THREE.Vector3()); };
+  const sCafe = await sz('citycorner/cafe'), sStore = await sz('citycorner/storefront');
+  // SE quadrant (behind grandpa's corner): cafe + storefront facing the x-street (front toward −z)
+  KITB.push(await place('citycorner/cafe', Math.PI, 8.4 + sCafe.x / 2, 8.6 + sCafe.z / 2, 621));
+  KITB.push(await place('citycorner/storefront', Math.PI, 8.4 + sCafe.x + .2 + sStore.x / 2, 8.6 + sStore.z / 2, 622));
+  // SW quadrant: storefront facing the x-street
+  KITB.push(await place('citycorner/storefront', Math.PI, -8.4 - sStore.x / 2, 8.6 + sStore.z / 2, 623));
+  // NW: cafe facing +z (toward the x-street)
+  KITB.push(await place('citycorner/cafe', 0, -8.4 - sCafe.x / 2, -8.6 - sCafe.z / 2, 624));
+  // NE: bauhaus corner (rounded corner at its origin)
+  const bh = await M('citycorner/bauhausCorner'); bh.position.set(13.25, 0, -13.25); varyCity(bh, 625); KITB.push(bh); }
+// procedural blocks along the long streets (home street = x-street west), outer ring
+const STONE = [0xe2d6bd, 0xece6da, 0xd8cbb0, 0xf0ebe2, 0xd5ccbd, 0xe6dccb];
+const BLK = [];
+const HOME = {x: -45, z: 14};                    // grandpa's building (front at z 9, toward the street)
+for (let i = 0; i < 7; i++) { const x = -27 - i * 14.5; if (Math.abs(x - HOME.x) < 9) continue; BLK.push({x, z: 9 + 5.5 + rnd(i, 1) * 1.5, w: 11.5 + rnd(i, 2) * 2, d: 11, floors: 3 + Math.floor(rnd(i, 3) * 4), ry: Math.PI, col: STONE[i % 6]}); }
+for (let i = 0; i < 7; i++) BLK.push({x: -27 - i * 14.5, z: -9 - 5.5 - rnd(i, 4) * 1.5, w: 11.5 + rnd(i, 5) * 2, d: 11, floors: 3 + Math.floor(rnd(i, 6) * 5), col: STONE[(i + 3) % 6]});
+for (let i = 0; i < 6; i++) { const z = -27 - i * 14.5; BLK.push({x: 9 + 5.5 + rnd(i, 7), z, w: 11, d: 11.5, floors: 4 + Math.floor(rnd(i, 8) * 4), ry: -Math.PI / 2, col: STONE[i % 6]}); BLK.push({x: -9 - 5.5 - rnd(i, 9), z, w: 11, d: 11.5, floors: 3 + Math.floor(rnd(i, 10) * 5), ry: Math.PI / 2, col: STONE[(i + 2) % 6]}); }
+for (let i = 0; i < 6; i++) { const x = 28 + i * 14.5; BLK.push({x, z: 9 + 5.5 + rnd(i, 11), w: 12, d: 11, floors: 3 + Math.floor(rnd(i, 12) * 4), ry: Math.PI, col: STONE[(i + 1) % 6]}); BLK.push({x, z: -9 - 5.5 - rnd(i, 13), w: 12, d: 11, floors: 4 + Math.floor(rnd(i, 14) * 4), col: STONE[(i + 4) % 6]}); }
+for (let i = 0; i < 4; i++) { const z = 27 + i * 14.5; BLK.push({x: 9 + 5.5, z, w: 11, d: 11.5, floors: 3 + Math.floor(rnd(i, 15) * 3), ry: -Math.PI / 2, col: STONE[i % 6]}); BLK.push({x: -9 - 5.5, z, w: 11, d: 11.5, floors: 4 + Math.floor(rnd(i, 16) * 3), ry: Math.PI / 2, col: STONE[(i + 5) % 6]}); }
+for (let i = 0; i < 30; i++) { const a = i / 30 * Math.PI * 2, r = 135 + rnd(i, 17) * 45; BLK.push({x: Math.cos(a) * r, z: Math.sin(a) * r, w: 14 + rnd(i, 18) * 10, d: 12, floors: 4 + Math.floor(rnd(i, 19) * (rnd(i, 20) > .8 ? 14 : 5)), ry: -a + Math.PI / 2, col: STONE[i % 6]}); }
+const BL = blocks(scene, BLK);
+// second ring of blocks behind the street rows (so the aerial reads as a neighbourhood, not a stage)
+const BLK2 = []; for (let i = 0; i < 9; i++) for (const s of [-1, 1]) BLK2.push({x: -25 - i * 12 + rnd(i, 30) * 3, z: s * (33 + rnd(i, 31) * 6), w: 10 + rnd(i, 32) * 4, d: 10, floors: 3 + Math.floor(rnd(i, 33) * 5), ry: s > 0 ? Math.PI : 0, col: STONE[(i + 2) % 6]});
+for (let i = 0; i < 6; i++) for (const s of [-1, 1]) BLK2.push({x: s * (33 + rnd(i, 34) * 5), z: -28 - i * 13, w: 10, d: 10, floors: 3 + Math.floor(rnd(i, 35) * 5), ry: s > 0 ? -Math.PI / 2 : Math.PI / 2, col: STONE[i % 6]});
+for (let i = 0; i < 6; i++) for (const s of [-1, 1]) BLK2.push({x: 30 + i * 13, z: s * (33 + rnd(i, 36) * 5), w: 10, d: 10, floors: 3 + Math.floor(rnd(i, 37) * 5), ry: s > 0 ? Math.PI : 0, col: STONE[(i + 4) % 6]});
+const BL2 = blocks(scene, BLK2);
+{ const heat = (await st.model('tlv/solarHeater')).object; fitH(heat, 1.5); [...BL.tops.slice(0, 40), ...BL2.tops.slice(0, 20)].forEach((tp, i) => { if (i % 2) return; const w = V(tp.x, tp.y + .05, tp.z).applyMatrix4(tp.base); const h = heat.clone(); h.position.copy(w); h.rotation.y = Math.atan2(tp.base.elements[8], tp.base.elements[10]); scene.add(h); }); }
+
+// ---------------- grandpa's home: 3 floors (blocks) over my own ground-floor apartment (front wall hides for the inside shots) ----------------
+const UP = new THREE.Group(); UP.position.y = 3.25; scene.add(UP);
+blocks(UP, [{x: HOME.x, z: HOME.z, w: 14, d: 10, floors: 3, ry: Math.PI, col: 0xe8dcc4}]);
+const GF = new THREE.Group(); scene.add(GF);
+const X0 = HOME.x - 7, X1 = HOME.x + 7, Z0 = HOME.z - 5, Z1 = HOME.z + 5, FL = SW, CH = 3.25;
+box(14, FL, 10, MAT.floor, HOME.x, FL / 2, HOME.z, GF).castShadow = false;
+box(14, CH - FL, .25, MAT.stone, HOME.x, FL + (CH - FL) / 2, Z1 - .12, GF);                                   // back wall
+for (const x of [X0 + .12, X1 - .12]) box(.25, CH - FL, 10, MAT.stone, x, FL + (CH - FL) / 2, HOME.z, GF);     // side walls
+box(14, .3, 10, MAT.plaster, HOME.x, CH - .15, HOME.z, GF);                                                    // ceiling slab
+// inner partition with a kitchen niche + warm interior plaster on the back wall
+box(13.4, 2.9, .03, MAT.wallIn, HOME.x, FL + 1.45, Z1 - .26, GF).castShadow = false;
+box(.12, 2.9, 4.2, MAT.wallIn, HOME.x + 2.4, FL + 1.45, Z1 - 2.4, GF);
+// front wall (z = Z0) with a door + 2 windows → FRONT group (hidden for the inside shots)
+const FRONT = new THREE.Group(); scene.add(FRONT);
+{ const zf = Z0 + .12, y0 = FL; const seg = (x0, x1, yA, yB) => box(x1 - x0, yB - yA, .25, MAT.stone, (x0 + x1) / 2, (yA + yB) / 2, zf, FRONT);
+  seg(X0, HOME.x - .7, y0, CH); seg(HOME.x + .7, X1, y0, CH); seg(HOME.x - .7, HOME.x + .7, y0 + 2.2, CH);
+  const dr = box(1.3, 2.15, .06, MAT.door, HOME.x, y0 + 1.08, zf - .1, FRONT); dr.name = 'frontDoor';
+  for (const x of [HOME.x - 4, HOME.x + 4]) { box(2.0, 1.3, .05, MAT.glassC, x, y0 + 1.6, zf - .14, FRONT); box(2.2, .1, .3, MAT.plaster, x, y0 + .9, zf - .2, FRONT); }
+  box(1.8, .12, .35, MAT.plaster, HOME.x, y0 + 2.3, zf - .25, FRONT); }
+// small front garden strip + path to the door (between the sidewalk at z 8 and the wall at z 9)
+box(14, .16, .9, MAT.soil, HOME.x, .08, Z0 - .45).castShadow = false; box(1.6, SW + .01, .95, MAT.walk, HOME.x, SW / 2, Z0 - .45);
+for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(.32, 1), R(0x557a3d, .9)); b.position.set(HOME.x - 6 + i * 2.3 + (i > 2 ? 1 : 0), .35, Z0 - .45); b.scale.set(1, .8, .8); b.castShadow = true; scene.add(b); }
+// interior props (library furniture)
+const prop = async (n, {h, fit, x, z, ry = 0, y = FL}) => { const o = (await st.model(n)).object; if (h) fitH(o, h); if (fit) { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(fit / Math.max(s.x, s.z)); }
+  o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.set(x - (b.min.x + b.max.x) / 2, y - b.min.y, z - (b.min.z + b.max.z) / 2); GF.add(o); return o; };
+const TABLE = {x: HOME.x - 2.4, z: HOME.z + .8};
+const tbl = await prop('home/table', {fit: 1.5, x: TABLE.x, z: TABLE.z});
+const TBLH = new THREE.Box3().setFromObject(tbl).max.y;
+await prop('home/chair', {h: .95, x: TABLE.x - .2, z: TABLE.z + .8, ry: Math.PI});
+await prop('home/chair', {h: .95, x: TABLE.x + .9, z: TABLE.z, ry: -Math.PI / 2});
+await prop('home/loungeSofa', {fit: 2.3, x: HOME.x - 5.3, z: Z1 - .9});
+await prop('home/lampRoundFloor', {h: 1.6, x: HOME.x - 6.3, z: Z1 - .6});
+await prop('home/bookcaseOpen', {h: 1.9, x: HOME.x + .9, z: Z1 - .55});
+await prop('home/kitchenCabinet', {h: .9, x: HOME.x + 3.6, z: Z1 - .6});
+await prop('home/kitchenCabinet', {h: .9, x: HOME.x + 4.6, z: Z1 - .6});
+await prop('home/kitchenFridge', {h: 1.8, x: HOME.x + 5.9, z: Z1 - .65});
+await prop('home/coatRackStanding', {h: 1.75, x: HOME.x - 1.6, z: Z0 + .7});
+const SIDE = {x: HOME.x + 1.8, z: Z0 + .75};
+const stbl = await prop('home/sideTable', {h: .62, x: SIDE.x, z: SIDE.z}).catch(async () => prop('home/cabinetBedDrawerTable', {h: .62, x: SIDE.x, z: SIDE.z}));
+const SIDEH = new THREE.Box3().setFromObject(stbl).max.y;
+// rug (lifted ≥ 1.5 cm above the floor → no z-fighting)
+{ const r = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2.2).rotateX(-Math.PI / 2), R(0x8a5a4a, .95)); r.position.set(TABLE.x, FL + .018, TABLE.z); r.receiveShadow = true; GF.add(r); }
+// the phone left on the table
+const phone = (await st.model('everyday/smartphone')).object; { const b = new THREE.Box3().setFromObject(phone), s = b.getSize(new THREE.Vector3()); phone.scale.multiplyScalar(.155 / Math.max(s.x, s.y, s.z)); }
+phone.rotation.set(-Math.PI / 2, 0, .4); phone.position.set(TABLE.x + .25, TBLH + .012, TABLE.z - .25); GF.add(phone);
+// a pair of spare shoes by the door
+const shoeG = new THREE.BoxGeometry(.11, .09, .28); for (const dx of [-.07, .07]) { const s = new THREE.Mesh(shoeG, R(0x4a3a2e, .6)); s.position.set(HOME.x - 1.0 + dx, FL + .045, Z0 + .45); GF.add(s); }
+
+// ---------------- street life: trees, parked cars, bench, cell mast ----------------
+{ const fic = (await st.model('tlv/ficus')).object; fitH(fic, 7.2); const palm = (await st.model('tlv/palm')).object; fitH(palm, 8.5);
+  const spots = []; for (let x = -118; x < 120; x += 11) { if (Math.abs(x) < 24) continue; spots.push([x, 7.3], [x + 5, -7.3]); }
+  for (let z = -118; z < 120; z += 12) { if (Math.abs(z) < 24) continue; spots.push([7.3, z], [-7.3, z + 6]); }
+  spots.forEach(([x, z], i) => { if (Math.abs(x - HOME.x) < 3.5 && z > 0) return; if (Math.abs(x - (HOME.x + 16)) < 4 && z > 0) return; const t = (i % 5 === 0 ? palm : fic).clone(); t.position.set(x, SW, z); t.rotation.y = rnd(i, 1) * 6; t.scale.multiplyScalar(.85 + rnd(i, 2) * .3); scene.add(t); }); }
+const CARS = [];
+{ const names = ['car/familyCar', 'car/sedanLite', 'vehicles/car-suv', 'vehicles/car-sedan']; const cols = [0xe8e8e8, 0x2f3540, 0x8c939c, 0x7a2f2a, 0xdcdcd8, 0x324a6b, 0xb8b2a6];
+  const park = [[-30, 2.9, 1], [-60, 2.9, 1], [-75, -2.9, -1], [-38, -2.9, -1], [-90, 2.9, 1], [30, 2.9, 1], [45, -2.9, -1], [-2.9, -35, 0], [-2.9, -52, 0], [2.9, 35, 2], [-2.9, 30, 0]];
+  for (let i = 0; i < park.length; i++) { const [x, z, dir] = park[i]; const o = await M(names[i % 4]); const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(4.4 / Math.max(s.x, s.z));
+    const longZ = s.z > s.x; o.rotation.y = (dir === 1 ? Math.PI / 2 : dir === -1 ? -Math.PI / 2 : dir === 2 ? 0 : Math.PI) + (longZ ? 0 : -Math.PI / 2); o.position.set(x, 0, z);
+    o.traverse(m => { if (m.isMesh && m.material && m.material.color) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(cols[i % 7]); } } }); CARS.push(o); } }
+const C = V(6.7, SW, 7.0);                        // the corner where he stands, lost
+const bench = (await st.model('home/bench')).object; { const b = new THREE.Box3().setFromObject(bench), s = b.getSize(new THREE.Vector3()); bench.scale.multiplyScalar(1.5 / Math.max(s.x, s.z)); bench.updateMatrixWorld(true); const bh = new THREE.Box3().setFromObject(bench).getSize(new THREE.Vector3()).y; if (bh > .9) bench.scale.multiplyScalar(.85 / bh); if (s.z > s.x) bench.rotation.y = Math.PI / 2; }
+bench.position.set(9.6, SW, 8.0); bench.rotation.y += Math.PI / 2; scene.add(bench);
+const mast = (await st.model('everyday/cellTower')).object; fitH(mast, 9); { const tb = BL.boxes.find(b => b.max.x < -60 && b.min.z < -10 && b.max.z > -30) || BL.boxes[0]; mast.position.set((tb.min.x + tb.max.x) / 2, tb.max.y + .6, (tb.min.z + tb.max.z) / 2); } scene.add(mast);
+const MASTTOP = () => mast.position.clone().add(V(0, 8.4, 0));
+
+// ---------------- the GPS insole (generic, no brand) ----------------
+const footShape = (L = .27, s = 1) => { const sh = new THREE.Shape(); const w = .095 * s;
+  sh.moveTo(0, -L / 2); sh.bezierCurveTo(w * .62, -L / 2, w * .55, -L * .3, w * .42, -L * .12); sh.bezierCurveTo(w * .36, L * .02, w * .6, L * .12, w * .62, L * .25);
+  sh.bezierCurveTo(w * .66, L * .42, w * .3, L / 2, -w * .05, L / 2); sh.bezierCurveTo(-w * .4, L / 2, -w * .55, L * .38, -w * .52, L * .22);
+  sh.bezierCurveTo(-w * .48, L * .08, -w * .26, -L * .02, -w * .3, -L * .14); sh.bezierCurveTo(-w * .34, -L * .32, -w * .52, -L / 2, 0, -L / 2); return sh; };
+const INS = new THREE.Group(); scene.add(INS);
+const insBase = new THREE.Mesh(new THREE.ExtrudeGeometry(footShape(), {depth: .007, bevelEnabled: true, bevelThickness: .002, bevelSize: .002, bevelSegments: 2, curveSegments: 24}), R(0x34383f, .8));
+const topM = R(0x9aa4b4, .9, 0, {transparent: true}); const insTop = new THREE.Mesh(new THREE.ExtrudeGeometry(footShape(.268, .985), {depth: .004, bevelEnabled: true, bevelThickness: .0015, bevelSize: .0015, bevelSegments: 2, curveSegments: 24}), topM);
+insTop.position.z = .0105; INS.add(insBase, insTop);
+// stitched edge line on the top fabric (subtle) + heel cushion print
+// inside parts (lie in the base's pocket; local XY = insole plane, +z up out of the sole)
+const PARTS = new THREE.Group(); INS.add(PARTS);
+const gps = new THREE.Group(); gps.position.set(0, -.085, .0095); PARTS.add(gps);
+box(.05, .036, .0035, R(0x2d5a3f, .55), 0, 0, 0, gps); box(.026, .026, .004, R(0xe9e4d6, .5), -.006, 0, .0035, gps); box(.008, .008, .002, R(0xc2a24a, .3, .7), -.006, 0, .006, gps);
+box(.008, .008, .0025, R(0x1c1f24, .4), .016, .009, .003, gps); box(.006, .004, .002, R(0x1c1f24, .4), .016, -.008, .003, gps);
+const sim = new THREE.Group(); sim.position.set(.002, -.04, .0095); PARTS.add(sim);
+box(.016, .012, .0018, R(0x22252a, .5), 0, 0, 0, sim); for (let i = 0; i < 6; i++) box(.0045, .0028, .0012, R(0xd4b05a, .25, .8), -.004 + (i % 2) * .008, -.0036 + Math.floor(i / 2) * .0036, .0014, sim);
+const bat = new THREE.Group(); bat.position.set(-.004, .03, .0095); PARTS.add(bat);
+box(.038, .07, .0045, R(0xb9bdc3, .35, .6), 0, 0, 0, bat); box(.03, .012, .0048, R(0x8ea6ff, .6), 0, .025, 0, bat);
+// thin flex wires gps → sim → battery
+for (const [a, b] of [[gps.position, sim.position], [sim.position, bat.position]]) { const d = b.clone().sub(a), m = new THREE.Mesh(new THREE.BoxGeometry(.003, d.length(), .0012), R(0xc8a24a, .4, .6)); m.position.copy(a).add(b).multiplyScalar(.5); m.rotation.z = Math.atan2(-d.x, d.y); PARTS.add(m); }
+// charging contacts at the heel
+for (const dx of [-.012, .012]) box(.006, .004, .002, R(0xd4b05a, .25, .8), dx, -.128, .0085, INS);
+INS.traverse(m => { if (m.isMesh) { m.castShadow = true; } });
+// light-blue matte outline rings to point the part out (no glow)
+const ringOf = (w, h) => { const g = new THREE.Mesh(new THREE.RingGeometry(1, 1.12, 48), R(0x8ea6ff, .6, 0, {transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false})); g.scale.set(w, h, 1); g.renderOrder = 6; return g; };
+const RG = ringOf(.036, .028), RS = ringOf(.014, .012), RB = ringOf(.028, .046); RG.position.copy(gps.position).add(V(0, 0, .009)); RS.position.copy(sim.position).add(V(0, 0, .009)); RB.position.copy(bat.position).add(V(0, 0, .009)); PARTS.add(RG, RS, RB);
+// insole on the charger (night table) — second copy
+const INS2 = INS.clone(true); scene.add(INS2); INS2.traverse(m => { if (m.isMesh && m.material.transparent) { m.material = m.material.clone(); m.material.opacity = 1; } });
+for (const r of [INS2.children[2]]) { if (r) r.traverse(m => { if (m.isMesh && m.geometry.type === 'RingGeometry') m.visible = false; }); }
+const pad = new THREE.Group(); scene.add(pad); box(.3, .012, .14, R(0x2a2d33, .6), 0, .006, 0, pad); box(.008, .004, .008, R(0x8ea6ff, .6), .13, .014, .05, pad);
+{ const cab = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.15, .006, 0), V(.22, .0, .04), V(.26, -.2, .05), V(.27, -.6, .08)]), 24, .004, 6), R(0x202226, .6)); pad.add(cab); }
+pad.position.set(SIDE.x, SIDEH, SIDE.z); INS2.rotation.set(-Math.PI / 2, 0, Math.PI / 2 + .1); INS2.position.set(SIDE.x, SIDEH + .014, SIDE.z);
+
+// ---------------- satellites + a tiny brain ----------------
+const SAT = []; { const s0 = (await st.model('space/gpsSatellite')).object; const b = new THREE.Box3().setFromObject(s0), s = b.getSize(new THREE.Vector3()); s0.scale.multiplyScalar(5 / Math.max(s.x, s.y, s.z));
+  [[-17, 30, -12], [-4, 36, -19], [-27, 40, -22], [4, 27, -6]].forEach(([x, y, z], i) => { const o = s0.clone(); o.position.set(x, y, z); o.rotation.set(.3 * i, i * 1.3, .2); scene.add(o); SAT.push(o); }); }
+// brain (two hemispheres with folds) + inner regions: memory (hippocampus curl) and the map part (entorhinal) — floats beside his head, comes in from the side
+const BRAIN = new THREE.Group(); scene.add(BRAIN); BRAIN.visible = false;
+const brainM = R(0xe9c6c0, .75, 0, {transparent: true});
+for (const s of [-1, 1]) { const g = new THREE.SphereGeometry(1, 64, 48); const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)); const f = .045 * Math.sin(v.x * 9 + v.y * 13) * Math.sin(v.z * 11 - v.y * 7) + .03 * Math.sin(v.z * 23 + v.x * 17 + v.y * 5); v.multiplyScalar(1 + f); p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); const h = new THREE.Mesh(g, brainM); h.scale.set(.068, .072, .1); h.position.set(s * .072, 0, 0); h.castShadow = true; BRAIN.add(h); }
+{ const g = new THREE.SphereGeometry(1, 24, 16); const cb = new THREE.Mesh(g, R(0xd9b2ac, .8)); cb.scale.set(.07, .04, .045); cb.position.set(0, -.06, -.07); BRAIN.add(cb); const sp = new THREE.Mesh(new THREE.CylinderGeometry(.018, .014, .09, 12), R(0xd9b2ac, .8)); sp.position.set(0, -.1, -.03); sp.rotation.x = .3; BRAIN.add(sp); }
+const memM = R(0x8ea6ff, .55), mapM = R(0x4f6fe0, .55);
+const MEM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.05, -.03, .03), V(.06, -.04, -.01), V(.055, -.025, -.045), V(.045, 0, -.06)]), 30, .009, 8), memM); BRAIN.add(MEM);
+const MAPR = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), mapM); MAPR.scale.set(.016, .012, .022); MAPR.position.set(.058, -.05, .045); BRAIN.add(MAPR);
+const MEM2 = MEM.clone(); MEM2.position.x = 0; MEM2.scale.x = -1; BRAIN.add(MEM2); const MAPR2 = MAPR.clone(); MAPR2.position.x = -.058; BRAIN.add(MAPR2);
+MEM.renderOrder = MEM2.renderOrder = MAPR.renderOrder = MAPR2.renderOrder = 3;
+
+// ---------------- virtual fence: a see-through light-blue wall around home + dashed ground ring (overlay) ----------------
+const FC = V(HOME.x, 0, 8.0), FR = 16, XE = HOME.x + 16;
+const fenceM = new THREE.MeshStandardMaterial({color: 0x8ea6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, roughness: .6}); fenceM.userData.real = true;
+const fence = new THREE.Mesh(new THREE.CylinderGeometry(FR, FR, 3.2, 160, 1, true), fenceM); fence.position.set(FC.x, 1.6 + .02, FC.z); fence.renderOrder = 5; fence.castShadow = false; scene.add(fence);
+const fringPts = []; for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2; fringPts.push(V(FC.x + FR * Math.cos(a), SW + .05, FC.z + FR * Math.sin(a))); }
+const fringTop = fringPts.map(p => p.clone().setY(3.22));
+
+// ---------------- people ----------------
+const g1 = await M('people/mannequin-elder'), g2 = await M('people/mannequin-elder');
+const dau = await M('people/mannequin-walk'); { const ph = J(dau, 'phone'); if (ph) ph.visible = false; }
+const ped = [await M('people/mannequin-walk'), await M('people/mannequin-walk'), await M('people/mannequin-walk')]; for (const p of ped) { const ph = J(p, 'phone'); if (ph) ph.visible = false; }
+// daughter's car
+const carM = await M('car/familyCar'); const car = new THREE.Group(); scene.add(car); { const b = new THREE.Box3().setFromObject(carM), s = b.getSize(new THREE.Vector3()); carM.scale.multiplyScalar(4.5 / Math.max(s.x, s.z)); car.userData.longZ = s.z > s.x;
+  carM.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(carM), c2 = b2.getCenter(new THREE.Vector3()); carM.position.sub(V(c2.x, b2.min.y, c2.z)); car.add(carM); }
+carM.traverse(m => { if (m.isMesh && m.material && m.material.color) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(0x3f5f7a); } } });
+const carRY = car.userData.longZ ? 0 : -Math.PI / 2;
+
+// ---------------- look ----------------
+const SUN = [.62, .52, .58];
+const PL = await proLook(st, {mode: 'outdoor', robots: [], people: [], sun: SUN, exposure: .5, vig: .2, env: .22, fill: .16, sunI: 2.8, haze: 0xdfe6ee, focus: C});
+PL.sun.color.setHex(0xfff0dc);
+scene.traverse(o => { if (o.isHemisphereLight) { o.intensity = .5; o.color.setHex(0xdce6f4); o.groundColor.setHex(0xa59a86); } });
+fence.castShadow = false;
+dressPerson(g1, 'grandpa'); dressPerson(g2, 'grandpa');
+dressPerson(dau, {...CAST.mom, shirt: 0x6a8fb3, pants: 0x3a3f4a, hair: 0x3a2618, hairStyle: 'long'});
+dressPerson(ped[0], {skin: 0xc8946c, shirt: 0xb5653f, pants: 0x3f4a3a, shoes: 0x2b2b2b, hair: 0x1f1813, hairStyle: 'short'});
+dressPerson(ped[1], {skin: 0xe2b694, shirt: 0x8a8f5a, pants: 0x2f3540, shoes: 0x2b2b2b, hair: 0x5b3a22, hairStyle: 'long'});
+dressPerson(ped[2], {skin: 0xb98563, shirt: 0xe0ddd6, pants: 0x324a6b, shoes: 0x2b2b2b, hair: 0x1f1813, hairStyle: 'short'});
+const H_ = (p, h) => { const b = new THREE.Box3().setFromObject(p); p.scale.multiplyScalar(h / (b.max.y - b.min.y)); p.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(p); p.userData.dy = -b2.min.y + p.position.y; };
+H_(g1, 1.72); H_(g2, 1.72); H_(dau, 1.68); H_(ped[0], 1.76); H_(ped[1], 1.66); H_(ped[2], 1.8);
+const putAt = (p, x, y, z) => p.position.set(x, y + p.userData.dy, z);
+
+// ---------------- cards (Card v2, fixed ~1.9 m from the camera, ≤ 1/3 of the frame) ----------------
+const MAP = {mode: 'fence', k: 0, dad: [0, 0], alert: 0, route: 0};
+// map: home at (.35,.62) in card units; streets grid; fence circle; dad dot; alert banner; route line
+const mapDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.fillStyle = '#e9e6df'; c.fillRect(x, y, w, h);
+  const U = (u, v) => [x + u * w, y + v * h];
+  c.fillStyle = '#d7d2c7'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const [bx, by] = U(.04 + i * .25, .04 + j * .25); c.fillRect(bx, by, w * .19, h * .19); }
+  c.strokeStyle = '#ffffff'; c.lineWidth = 3.2 * p; for (let i = 1; i < 4; i++) { const [a, b] = U(i * .25 - .01, 0), [a2, b2] = U(i * .25 - .01, 1); c.beginPath(); c.moveTo(a, b); c.lineTo(a2, b2); c.stroke(); const [e, f] = U(0, i * .25 - .01), [e2, f2] = U(1, i * .25 - .01); c.beginPath(); c.moveTo(e, f); c.lineTo(e2, f2); c.stroke(); }
+  const [hx, hy] = U(.24, .49); const rad = w * .22;
+  if (MAP.k > 0) { c.save(); c.fillStyle = 'rgba(142,166,255,.22)'; c.strokeStyle = ACC; c.lineWidth = 1.4 * p; c.setLineDash([3 * p, 2 * p]); c.beginPath(); c.moveTo(hx, hy); c.arc(hx, hy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * MAP.k); c.closePath(); if (MAP.k > .98) { c.beginPath(); c.arc(hx, hy, rad, 0, 7); } c.fill(); c.stroke(); c.restore(); }
+  // home icon
+  c.fillStyle = '#1b2033'; c.beginPath(); c.moveTo(hx, hy - 3.6 * p); c.lineTo(hx + 3 * p, hy - .8 * p); c.lineTo(hx + 2.2 * p, hy - .8 * p); c.lineTo(hx + 2.2 * p, hy + 2.4 * p); c.lineTo(hx - 2.2 * p, hy + 2.4 * p); c.lineTo(hx - 2.2 * p, hy - .8 * p); c.lineTo(hx - 3 * p, hy - .8 * p); c.closePath(); c.fill();
+  // route (drive to him)
+  if (MAP.route > 0) { const [sx, sy] = U(.86, .97), [dx, dy] = U(MAP.dad[0], MAP.dad[1]); c.save(); c.strokeStyle = DEEP; c.lineWidth = 2 * p; c.setLineDash([3 * p, 2 * p]); c.beginPath(); c.moveTo(sx, sy); const mx = sx, my = lerp(sy, dy, 1); c.lineTo(lerp(sx, mx, 1), lerp(sy, my, MAP.route)); if (MAP.route > .99) c.lineTo(dx, dy); c.stroke(); c.restore();
+    const cy_ = lerp(sy, dy, MAP.route); c.fillStyle = DEEP; c.beginPath(); c.arc(sx, cy_, 2.2 * p, 0, 7); c.fill(); }
+  // dad dot + pin
+  if (MAP.mode !== 'fence') { const [dx, dy] = U(MAP.dad[0], MAP.dad[1]); c.fillStyle = MAP.alert > .5 ? '#f0502a' : ACC; c.beginPath(); c.arc(dx, dy - 4 * p, 3.2 * p, Math.PI * .15, Math.PI * .85, true); c.lineTo(dx, dy); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(dx, dy - 4.4 * p, 1.3 * p, 0, 7); c.fill(); }
+  // alert banner
+  if (MAP.alert > 0) { c.save(); c.globalAlpha = clamp(MAP.alert * 1.5); const by = y + h * .04 + (1 - sm(0, 1, MAP.alert)) * -10 * p; c.fillStyle = 'rgba(16,20,36,.92)'; c.beginPath(); c.roundRect(x + w * .04, by, w * .92, h * .24, 3 * p); c.fill();
+    c.fillStyle = '#f0502a'; c.beginPath(); c.arc(x + w * .88, by + h * .12, 1.8 * p, 0, 7); c.fill(); c.fillStyle = '#fff'; c.direction = 'rtl'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.font = `700 ${7.4 * p}px Rubik`; c.fillText('אבא יצא מהאזור', x + w * .83, by + h * .12); c.restore(); } };
+const MAPC = glassCard(st, {w: .3, h: .3, title: 'באפליקציה', draw: mapDraw});
+const BM = {k: 0};
+const brainMapDraw = (c, t, r) => { const {x, y, w, h, p} = r; const k = sm(0, 1, BM.k);
+  // a little street map that loses its order (blocks drift and fade) — 'the map in the head'
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const n = i * 3 + j; const dx = (rnd(n, 1) - .5) * w * .35 * k, dy = (rnd(n, 2) - .5) * h * .5 * k, rr = (rnd(n, 3) - .5) * 1.2 * k;
+    c.save(); c.globalAlpha = 1 - .6 * k * rnd(n, 4); c.translate(x + w * (.1 + i * .2) + dx, y + h * (.17 + j * .33) + dy); c.rotate(rr); c.fillStyle = (i === 1 && j === 1) ? DEEP : 'rgba(255,255,255,.75)'; c.fillRect(-w * .07, -h * .11, w * .14, h * .22); c.restore(); }
+  if (k < .5) { c.save(); c.globalAlpha = 1 - k * 2; c.strokeStyle = ACC; c.lineWidth = 2 * p; c.setLineDash([3 * p, 2 * p]); c.beginPath(); c.moveTo(x + w * .1, y + h * .83); c.lineTo(x + w * .9, y + h * .83); c.lineTo(x + w * .9, y + h * .17); c.stroke(); c.restore(); } };
+const BRC = glassCard(st, {w: .28, h: .2, title: 'מפה של הסביבה', draw: brainMapDraw});
+const BT = {k: 0};
+const batDraw = (c, t, r) => { const {x, y, w, h, p} = r; const bx = x + w * .2, bw = w * .6, by = y + h * .18, bh = h * .62;
+  c.strokeStyle = '#fff'; c.lineWidth = 2 * p; c.beginPath(); c.roundRect(bx, by, bw, bh, 3 * p); c.stroke(); c.fillStyle = '#fff'; c.fillRect(bx + bw, by + bh * .3, 2.4 * p, bh * .4);
+  const f = lerp(.15, 1, sm(0, 1, BT.k)); c.fillStyle = ACC; c.beginPath(); c.roundRect(bx + 2 * p, by + 2 * p, (bw - 4 * p) * f, bh - 4 * p, 2 * p); c.fill();
+  c.fillStyle = '#fff'; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${10 * p}px Rubik`; c.fillText('כל כמה ימים', x + w / 2, y + h * .93); };
+const BTC = glassCard(st, {w: .26, h: .2, title: 'טעינה', draw: batDraw});
+
+// ---------------- motion (stateless in t) ----------------
+// grandpa outside: lost at the corner (0–12.6) → walking east on the home sidewalk inside the zone (from 12.6) → crosses the fence ~A[18]+.6 → stops at x −14
+// (brain part) → back at the corner for the ending (teleport while the camera is inside the apartment).
+const T_CROSS = A[18] + .6, VW = 1.05, XS = -21 + 0;
+const xWalk = t => { const t0 = T_CROSS - (FC.x + FR - 0 - (FC.x)) * 0; return XE + VW * (t - T_CROSS); };
+const T_STOP = A[22];
+const xG = t => { if (t < T_STOP) return xWalk(t); const v0 = xWalk(T_STOP), dt = t - T_STOP; return v0 + VW * Math.min(dt, 1.4) * (1 - Math.min(dt, 1.4) / 2.8); };
+const XSTOP = xG(A[22] + 2);
+const ZW = 5.9;
+// interior grandpa: stands up at the table and walks to the door (flashback, phrases 10–13)
+const gIn = t => { const a = A[10] + .2, b = B[13] - .2; const u = clamp((t - a) / (b - a)); const p0 = V(TABLE.x + .3, FL, TABLE.z + .55), p1 = V(HOME.x - .2, FL, Z0 + .55); return {p: p0.lerp(p1, u), walking: u > 0 && u < 1, u}; };
+// car: along the z-street (x +2, heading +z), stops beside the corner
+const T_C0 = A[29] - .2, T_C1 = B[30], CZ0 = -70, CZ1 = 4.4;
+const carZ = t => { const u = clamp((t - T_C0) / (T_C1 - T_C0)); const e = u < .75 ? u / .75 * .86 : .86 + (1 - Math.pow(1 - (u - .75) / .25, 2)) * .14; return lerp(CZ0, CZ1, e); };
+// daughter: steps out on the far (driver) side, walks round the bonnet to him
+const DPATH = [V(.95, 0, 2.7), V(1.1, 0, 7.4), V(4.3, 0, 7.6), V(5.6, SW, 7.45)];
+const T_D0 = B[30] + .25;
+const dauAt = t => { const L = [0]; for (let i = 1; i < DPATH.length; i++) L.push(L[i - 1] + DPATH[i].distanceTo(DPATH[i - 1])); const s = clamp((t - T_D0) * 1.8, 0, L[L.length - 1]); let j = 1; while (j < L.length - 1 && L[j] < s) j++;
+  const u = (s - L[j - 1]) / (L[j] - L[j - 1]); const p = DPATH[j - 1].clone().lerp(DPATH[j], clamp(u)); const d = DPATH[j].clone().sub(DPATH[j - 1]); return {p, h: Math.atan2(d.x, d.z), s, moving: s > 0 && s < L[L.length - 1] - .02}; };
+// passers-by on the far sidewalks
+const pedState = (i, t) => { const sp = [1.25, 1.1, 1.3][i], z = [-6.1, -5.9, 6.2][i], x0 = [-60, 30, 40][i], dir = [1, -1, -1][i]; return {x: x0 + dir * sp * t, z, h: dir > 0 ? Math.PI / 2 : -Math.PI / 2, ph: sp * t / .72}; };
+
+// ---------------- frame ----------------
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const P_ = (o, n, x = 0, y = 0, z = 0) => { const j = J(o, n); if (j) j.rotation.set(x, y, z); };
+const ROUTE = [V(C.x - .6, SW + .05, C.z - 1.2), V(-4.5, .06, 5.2), V(-12, SW + .05, 5.9), V(-28, SW + .05, 5.9), V(HOME.x, SW + .05, 5.9), V(HOME.x, SW + .05, Z0 - .5)];
+const ROUTEPTS = (() => { const out = []; for (let i = 1; i < ROUTE.length; i++) { const a = ROUTE[i - 1], b = ROUTE[i], n = Math.ceil(a.distanceTo(b) / .8); for (let j = 0; j < n; j++) out.push(a.clone().lerp(b, j / n)); } out.push(ROUTE[ROUTE.length - 1]); return out; })();
+st.frame(t => {
+  // ---------- grandpa outside ----------
+  let gx, gz, gh, walking = false, ph = 0;
+  const atCorner = t < A[9] + .3 || t > A[26];
+  if (atCorner) { gx = C.x; gz = C.z; gh = -Math.PI / 2 - .35 + .55 * Math.sin(t * .55) * (t < A[29] ? 1 : .3); if (t > A[32]) gh = lerp(gh, -Math.PI / 2 - 1.0, sm(A[32], A[33], t)); }
+  else { gx = xG(t); gz = ZW; gh = Math.PI / 2; walking = t < T_STOP + 1.4; ph = (gx + 40) / .58; if (!walking) gh = Math.PI / 2 + .75 * sm(T_STOP + 1.2, T_STOP + 2.4, t) + .35 * Math.sin((t - A[24]) * .9) * win(t, A[24], B[25] + .5, .5); }
+  putAt(g1, gx, SW, gz); g1.rotation.y = gh;
+  if (walking) walkPose(g1, ph, {stride: .62}); else { walkPose(g1, 0, {stride: 0}); P_(g1, 'head', .05, .35 * Math.sin(t * .8) * (t < A[4] ? 1 : .4)); P_(g1, 'shoulderR', -.1, 0, -.1); P_(g1, 'shoulderL', -.1, 0, .1); P_(g1, 'elbowR', -.4); P_(g1, 'elbowL', -.4); }
+  if (atCorner && t > A[33] - .3) { const hk = sm(A[33] - .3, A[33] + .6, t); P_(g1, 'shoulderL', -1.0 * hk, 0, .45 * hk); P_(g1, 'elbowL', -1.4 * hk); }
+  setExpression(g1, t > A[32] + 1.5 ? 'smile' : (t > A[21] && t < A[26]) ? 'worried' : t < A[4] ? 'worried' : 'calm');
+  // ---------- grandpa inside (flashback) ----------
+  const gi = gIn(t); g2.visible = t > A[9] && t < A[14] + .4; putAt(g2, gi.p.x, gi.p.y, gi.p.z); g2.rotation.y = gi.u > 0 ? Math.PI : Math.PI * 1.05;
+  if (gi.walking) walkPose(g2, gi.u * 6.5, {stride: .6}); else walkPose(g2, 0, {stride: 0}); setExpression(g2, 'calm');
+  // ---------- passers-by ----------
+  ped.forEach((p, i) => { const s = pedState(i, t); putAt(p, s.x, SW, s.z); p.rotation.y = s.h; walkPose(p, s.ph, {stride: .8}); setExpression(p, 'calm'); });
+  // ---------- car + daughter ----------
+  const cz = carZ(t); car.position.set(2.0, 0, cz); car.rotation.y = carRY; car.visible = t > T_C0 - .1;
+  const ds = dauAt(t); dau.visible = t > T_D0; putAt(dau, ds.p.x, ds.p.y, ds.p.z); dau.rotation.y = ds.moving ? ds.h : Math.atan2(C.x - ds.p.x, C.z - ds.p.z); if (ds.moving) walkPose(dau, ds.s / .7, {stride: .8}); else walkPose(dau, 0, {stride: 0});
+  if (!ds.moving && t > T_D0 + 1) { P_(dau, 'shoulderR', -1.0, 0, -.4); P_(dau, 'elbowR', -.9); }
+  setExpression(dau, 'smile');
+  // ---------- apartment front wall hides for the inside shots ----------
+  const inside = (t > A[9] + .25 && t < A[14] + .2) || (t > A[26] - .25 && t < A[29] + .25);
+  FRONT.visible = !inside;
+  // ---------- insole presentation (beside his right shoe at the corner) ----------
+  g1.updateMatrixWorld(true);
+  const foot = W3(J(g1, 'footR')), side = V(Math.cos(gh), 0, -Math.sin(gh));
+  const pk = win(t, A[3] + .2, B[8] + .35, .6);
+  INS.visible = pk > .01 && atCorner;
+  if (INS.visible) {
+    topM.opacity = 1 - .82 * sm(A[5] - .1, A[5] + .6, t); topM.depthWrite = topM.opacity > .5;
+    RG.material.opacity = win(t, A[6] - .1, B[8] + .3, .2) * (t < A[7] ? 1 : .35); RS.material.opacity = win(t, A[7] - .1, B[8] + .3, .2) * (t < A[8] ? 1 : .35); RB.material.opacity = win(t, A[8] - .1, B[8] + .3, .2); }
+  // ---------- brain beside his head (re-hook part) ----------
+  const head = W3(J(g1, 'head'));
+  const bk = win(t, A[22] - .25, B[23] + .5, .5); BRAIN.visible = bk > .01 && !atCorner;
+  // ---------- fence wall ----------
+  const fDraw = sm(A[15] - .3, B[15], t), fOn = win(t, A[14] + .1, B[20] + .8, .4);
+  const pulse = Math.exp(-Math.pow((t - T_CROSS) / .35, 2));
+  fenceM.opacity = (.07 + .16 * pulse) * fOn * fDraw; fence.scale.y = Math.max(.001, fDraw); fence.position.y = SW + 1.6 * fDraw; fence.visible = fenceM.opacity > .004;
+  // ---------- camera ----------
+  const G = V(gx, SW, gz), HD = head;
+  const EYE0 = [[2.6, 1.62, 10.4], [C.x + .3, 1.25, C.z - .4]];
+  const EYE0b = [[2.9, 1.6, 9.6], [C.x + .2, 1.3, C.z - .3]];
+  const HIGH = [[5, 42, 20], [-16, 0, 4]];
+  const HIGHb = [[1, 46, 22], [-24, 0, 4]];
+  const SHOE = [[C.x - 1.9, .95, C.z + 1.5], [C.x + .1, .35, C.z + .1]];
+  const INSV = [[C.x - .95, 1.3, C.z + 2.05], [C.x - .75, 1.04, C.z + .75]];
+  const INSVb = [[C.x - .85, 1.2, C.z + 1.9], [C.x - .75, 1.04, C.z + .75]];
+  const INSVc = [[C.x - .7, 1.15, C.z + 1.85], [C.x - .75, 1.05, C.z + .75]];
+  const ROOM = [[HOME.x - 1.4, 1.8, 3.6], [TABLE.x + .2, 1.0, TABLE.z]];
+  const PHN = [[TABLE.x + .5, 1.55, Z0 - 1.6], [TABLE.x + .25, TBLH, TABLE.z - .25]];
+  const DOOR = [[HOME.x + 1.6, 1.15, Z0 - 3.2], [HOME.x - .3, .35, Z0 + .8]];
+  const AER = [[HOME.x + 5, 74, 24], [HOME.x + 1, 0, 8]];
+  const AERb = [[HOME.x + 2, 78, 26], [HOME.x - 1, 0, 8]];
+  const UPS = [[G.x - 3.2, 1.2, 1.3], [G.x + 6, 14, -6]];
+  const UPSb = [[G.x - 3.0, 1.1, 1.5], [G.x + 9, 19, -9]];
+  const REP = [[G.x + 7, 6.5, 1.5], [lerp(G.x, MASTTOP().x, .55), 7, -8]];
+  const CROSS = [[XE + 3.5, 1.7, 1.2], [XE - .5, 1.1, 5.9]];
+  const CROSSb = [[XE + 6.5, 2.4, .2], [XE + .8, 1.0, 5.9]];
+  const ALRT = [[XE + 13, 14, -9], [XE - 2, 0, 6.5]];
+  const RHK = [[G.x + 2.6, .6, 3.2], [G.x + .2, 1.45, ZW]];
+  const BRN = [[XSTOP + .5, 1.72, 3.35], [XSTOP + .2, 1.62, ZW - .2]];
+  const BRNb = [[XSTOP + .7, 1.7, 3.45], [XSTOP + .22, 1.6, ZW - .2]];
+  const STR = [[XSTOP - 2.4, 1.62, 3.5], [XSTOP + 6, 2.2, 9]];
+  const STRb = [[XSTOP + 2.2, 1.62, 3.2], [XSTOP + 7, 3.4, -9]];
+  const CHG = [[SIDE.x - .7, 1.25, Z0 - 1.25], [SIDE.x, SIDEH + .02, SIDE.z]];
+  const CHGb = [[SIDE.x - .4, 1.15, Z0 - 1.05], [SIDE.x, SIDEH + .02, SIDE.z]];
+  const OVER = [[HOME.x + 20, 26, -6], [-5, 0, -20]];
+  const CARV = [[-4.5, 5.5, cz - 10], [2, .9, cz + 3]];
+  const ARR = [[1.4, 2.6, 17], [3.4, .9, 5.2]];
+  const ENDC = [[2.7, 1.62, 10.6], [C.x - .2, 1.2, C.z - .2]];
+  const kf = [k(0, EYE0), k(A[1] - .2, EYE0b), k(A[1] + .45, HIGH), k(B[2], HIGHb), k(A[3] + .35, SHOE), k(B[3], SHOE),
+    k(A[4] + .3, INSV), k(B[5], INSVb), k(A[6] + .1, INSVb), k(B[8], INSVc),
+    k(A[9] + .45, ROOM), k(B[9], ROOM), k(A[10] + .3, PHN), k(B[11], PHN), k(A[12] + .3, DOOR), k(B[13], DOOR),
+    k(A[14] + .45, AER), k(B[15], AERb), k(A[16] + .4, UPS), k(B[16], UPSb), k(A[17] + .3, REP), k(B[17], REP),
+    k(A[18] + .2, CROSS), k(B[18] + .1, CROSSb), k(A[19] + .3, ALRT), k(B[20], ALRT),
+    k(A[21] + .3, RHK), k(B[21], RHK), k(A[22] + .35, BRN), k(B[23], BRNb), k(A[24] + .3, STR), k(B[25], STRb),
+    k(A[26] + .45, CHG), k(B[28], CHGb), k(A[29] + .3, OVER), k(A[29] + .9, CARV), k(B[30] - .3, CARV), k(A[31] + .2, ARR), k(B[32], ARR), k(A[33] + .25, ENDC), k(END, ENDC)];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  if (INS.visible) { const e = sm(0, 1, pk), rest = V(C.x - .75, SW + .84, C.z + .75), from = foot.clone().add(V(0, .04, 0)); INS.position.copy(from.lerp(rest, e));
+    const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2 + gh)); const m4 = new THREE.Matrix4().lookAt(cp, INS.position, V(0, 1, 0)); const face = new THREE.Quaternion().setFromRotationMatrix(m4);
+    face.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .35 + .1 * Math.sin(t * .8))));
+    INS.quaternion.copy(flat).slerp(face, e); INS.scale.setScalar(lerp(.75, 1.2, e)); }
+  // brain flies in beside his head from screen-right, toward the camera
+  if (BRAIN.visible) { const dir = ct.clone().sub(cp).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(); const e = sm(0, 1, bk);
+    const rest = HD.clone().add(rt.clone().multiplyScalar(-.3)).add(V(0, .12, 0)).add(dir.clone().multiplyScalar(-.25)); BRAIN.position.copy(rest).add(rt.multiplyScalar(-1.4 * (1 - e)));
+    BRAIN.lookAt(cp); BRAIN.rotateY(1.1 + .15 * Math.sin(t * .7)); BRAIN.scale.setScalar(1.7);
+    brainM.opacity = 1 - .45 * sm(A[22] + .6, A[22] + 1.4, t); brainM.depthWrite = brainM.opacity > .6;
+    memM.color.setHex(0x8ea6ff); const mk = sm(A[23] - .1, A[23] + .5, t); MAPR.scale.set(.016, .012, .022).multiplyScalar(1 + .45 * mk + .08 * Math.sin(t * 6) * mk); MAPR2.scale.copy(MAPR.scale); }
+  // ---------- cards ----------
+  const vp = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+  const D = 1.9;
+  // map card: fence (14–15) → alert (19–20) → route (31–32)
+  MAP.k = sm(A[15] - .2, B[15], t); MAP.mode = t < A[18] ? 'fence' : 'dad';
+  MAP.dad = t < A[29] ? [lerp(.24 + .16, .24 + .3, sm(A[18], B[19], t)), .55] : [.82, .58]; MAP.alert = t < A[29] ? sm(A[19], A[19] + .5, t) : 0; MAP.route = sm(A[31], B[32], t);
+  const mapShow = Math.max(win(t, A[14] + .2, B[15] + .3, .3), win(t, A[19] - .1, B[20] + .3, .3), win(t, A[31] - .1, B[32] - .1, .3));
+  MAPC.set(t, {show: mapShow, pos: vp(cp, ct, D, (t < A[18] ? -1 : 1) * D * .1, D * .2), face: cp, target: (t > A[19] - .2 && t < B[20] + .4) ? G.clone().add(V(0, 1.9, 0)) : null});
+  BM.k = sm(A[23] + .3, B[23] + .3, t); BRC.set(t, {show: win(t, A[23] - .1, B[23] + .45, .3), pos: vp(cp, ct, D, D * .1, D * .21), face: cp, target: BRAIN.visible ? W3(MAPR) : null});
+  BT.k = sm(A[27], B[28], t); BTC.set(t, {show: win(t, A[27] - .15, B[28] + .2, .3), pos: vp(cp, ct, D, D * .1, D * .2), face: cp, target: INS2.position.clone()});
+  // ---------- look ----------
+  PL.update(t, ct);
+  const rh = win(t, A[21] - .05, B[21] + .3, .3);
+  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(.5, 2.6, t))) * (1 - .18 * rh) * (1 - .08 * win(t, A[24], B[25], .5));
+  let fov = 44 + 10 * win(t, A[1], B[2] + .3, .5) - 6 * win(t, A[4], B[8], .5) + 8 * win(t, A[14], B[15] + .3, .5) + 10 * win(t, A[16], B[16] + .3, .4) + 8 * win(t, A[24], B[25] + .2, .5);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    MAPC.leader(t2); BRC.leader(t2); BTC.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx_, dy_) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx_)), Math.max(470, Math.min(1130, y + dy_)), lab, x, y, win(t2, a, b, .25), 44); };
+    const dash = (pts, al, col = ACC, wdt = 6, off = 0) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = wdt; c.setLineDash([18, 14]); c.lineDashOffset = off; c.lineCap = 'round'; c.beginPath(); let first = true;
+      for (const p of pts) { const [x, y, z] = PJ(p); if (z > 1) { first = true; continue; } if (first) { c.moveTo(x, y); first = false; } else c.lineTo(x, y); } c.stroke(); c.restore(); };
+    // hook: the way home dissolves (dashes vanish from the far end back toward him)
+    { const al = win(t2, A[1] + .2, B[2] + .35, .3); if (al > .01) { const n = ROUTEPTS.length, gone = sm(A[2] + .2, B[2] + .1, t2); const keep = ROUTEPTS.filter((p, i) => rnd(i, 7) > gone * 1.15 || i / n < (1 - gone) * .25);
+      c.save(); c.globalAlpha = al; c.fillStyle = ACC; for (const p of keep) { const [x, y, z] = PJ(p); if (z < 1) { c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); } } c.restore(); }
+      tag(V(HOME.x, 3.6, Z0 - .2), 'הבית', 3.0, B[2] + .3, 0, -170); tag(V(gx, 1.9, gz), 'אבא', 3.0, B[2] + .3, 0, -150); }
+    tag(foot.clone().add(V(0, .05, 0)), 'GPS בנעל', A[3] + .1, A[4] + .2, 160, -190);
+    // insole parts
+    if (INS.visible) { INS.updateMatrixWorld(true); tag(W3(gps), 'GPS', A[6] - .05, B[8] + .3, -230, 60); tag(W3(sim), 'שבב סים', A[7] - .05, B[8] + .3, 230, -40); tag(W3(bat), 'סוללה', A[8] - .05, B[8] + .3, -200, 130);
+      tag(INS.position.clone(), 'מדרס רגיל', A[4] + .1, B[4] + .2, 190, -230); }
+    // phone stays home / shoes always on
+    tag(W3(phone), 'נשאר על השולחן', A[11] - .2, B[11] + .3, 0, -200);
+    if (g2.visible) tag(W3(J(g2, 'footR')).add(V(0, .05, 0)), 'תמיד ברגליים', A[12] + .2, B[13] + .2, 190, -160);
+    // fence ring on the ground + top edge
+    { const al = fenceM.opacity > .004 ? clamp(fOn * fDraw) : 0; const nn = Math.max(2, Math.floor(fringPts.length * fDraw)); dash(fringPts.slice(0, nn), al * .95, ACC, 6, -t2 * 40); dash(fringTop.slice(0, nn), al * .5, ACC, 4, -t2 * 40);
+      tag(V(FC.x + FR * .7, 3.4, FC.z - FR * .7), 'גדר וירטואלית', A[15] - .05, B[15] + .3, 0, -160); tag(V(HOME.x, 6, HOME.z), 'הבית', A[14] + .4, B[15] + .3, 0, 150); }
+    // satellites → his shoe (dashed lines) and the report hop to the mast
+    { const al = win(t2, A[16] - .1, B[16] + .4, .3); if (al > .01) { const fp = W3(J(g1, 'footR')); SAT.forEach((s, i) => dash([s.position, fp], al * .9, ACC, 5, -t2 * 70 - i * 10)); tag(SAT[1].position.clone().add(V(0, -2.5, 0)), 'לוויינים', A[16] + .1, B[16] + .3, 0, 140); } }
+    { const al = win(t2, A[17] - .1, B[17] + .3, .3); if (al > .01) { const fp = W3(J(g1, 'footR')), mt = MASTTOP(); dash([fp, mt], al, DEEP, 7, -t2 * 90);
+      const u = ((t2 - A[17]) * .8) % 1; const pp = fp.clone().lerp(mt, u); const [x, y, z] = PJ(pp); if (z < 1) { c.save(); c.globalAlpha = al; c.fillStyle = DEEP; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); c.restore(); }
+      tag(mt, 'מדווח', A[17] + .2, B[17] + .3, -160, -150); } }
+    // pin over him when he leaves the zone
+    { const al = win(t2, T_CROSS - .1, B[20] + .4, .25); if (al > .01) { const [x, y, z] = PJ(V(gx, 2.35, gz)); if (z < 1) { const s = 1 + .25 * Math.exp(-Math.pow((t2 - T_CROSS - .2) / .25, 2)); c.save(); c.globalAlpha = al; c.translate(x, y - 20); c.scale(s, s); c.fillStyle = '#f0502a';
+      c.beginPath(); c.arc(0, -30, 26, Math.PI * .15, Math.PI * .85, true); c.lineTo(0, 0); c.closePath(); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -32, 10, 0, 7); c.fill(); c.restore(); } } }
+    // brain labels
+    if (BRAIN.visible) { BRAIN.updateMatrixWorld(true); tag(W3(MEM), 'זיכרון', A[22] + .7, B[22] + .3, 200, -170); tag(W3(MAPR), 'מפה של הסביבה', A[23] + .1, B[23] + .3, 200, 170); }
+    // familiar street → foreign: landmark labels turn into question marks
+    { const q = sm(A[25] - .1, A[25] + .7, t2); const L = [[W3(KITB[2]).add(V(0, 6, -5)), 'המכולת'], [W3(KITB[0]).add(V(-4, 5, -4)), 'בית הקפה'], [V(-1, 3.5, 0), 'הצומת']];
+      L.forEach(([p, lab], i) => tag(p, q > .5 ? '?' : lab, A[24] + .1 + i * .2, B[25] + .3, [-150, 150, 0][i], [-120, -170, 140][i])); }
+    tag(INS2.position.clone(), 'המדרס', A[26] + .3, B[26] + .3, -200, -140);
+    // drive to him: dashed route from the car to the corner
+    { const al = win(t2, A[30] - .2, B[32] + .1, .3); if (al > .01) { const pts = []; for (let z = cz + 2.4; z < C.z - .5; z += 1) pts.push(V(2, .08, z)); pts.push(V(4.6, SW + .05, C.z), V(C.x - .3, SW + .05, C.z)); dash(pts, al, ACC, 7, -t2 * 80); }
+      tag(V(C.x, 2.05, C.z), 'אבא', A[31] - .1, B[32] + .2, 120, 160); }
+  }};
+});
+st.ready();
+</script></body></html>
