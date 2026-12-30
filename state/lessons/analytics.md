@@ -13,3 +13,4 @@
 - 2026-12-24: Ziv answered the story-poll request with screenshots only: 30 views, ~0 votes → the poll can't inform the niche decision; rely on reels data.
 - 2026-12-24: Ziv approved all 4 proposals at once ("הכל מאושר") after a data-backed summary with numbered proposals — fits his taste (data-linked, numbered, short).
 - 2026-12-27: Metricool IG + Buffer worked; no screenshots this run so no follows/retention. Worked: comparing 3s hold vs shares showed the gap is sends, not hooks. Next: ask for ep051/057 follows screenshots.
+- 2026-12-30: Ziv caught me mislabeling the ep047 hook ('אל תשלחו' vs the real 'אל תעבירו') and proposing it as new — ep051 already used it and flopped. Fix: before proposing a hook/pattern test, grep script.txt of ALL recent episodes and quote the exact line. Also: Ziv asked why I can't see follows/retention — answer plainly that Metricool/Buffer don't expose them (only IG insights screens).
