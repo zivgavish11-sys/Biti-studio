@@ -394,7 +394,7 @@ st.frame(t => {
   // ---------- look ----------
   PL.update(t, ct);
   const rh = win(t, A[21] - .05, B[21] + .3, .3);
-  st.renderer.toneMappingExposure *= (1 - .45 * (1 - sm(.5, 2.6, t))) * (1 - .18 * rh) * (1 - .08 * win(t, A[24], B[25], .5));
+  st.renderer.toneMappingExposure *= (1 - .58 * (1 - sm(.6, 3.2, t))) * (1 - .18 * rh) * (1 - .08 * win(t, A[24], B[25], .5));
   let fov = 44 + 10 * win(t, A[1], B[2] + .3, .5) - 6 * win(t, A[4], B[8], .5) + 8 * win(t, A[14], B[15] + .3, .5) + 10 * win(t, A[16], B[16] + .3, .4) + 8 * win(t, A[24], B[25] + .2, .5);
   return {cp, ct, fov, noFlash: true, overlay: t2 => {
     MAPC.leader(t2); BRC.leader(t2); BTC.leader(t2);
