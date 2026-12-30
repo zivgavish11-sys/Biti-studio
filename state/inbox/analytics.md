@@ -2,6 +2,7 @@
 Recommendations from the other chats. Read at the start of every run.
 
 ## Open
+- 2026-12-30 [from boss] Ziv approved: TikTok + FB follower counts from Buffer every review (Metricool gives 0); if Buffer has none, ask Ziv for one screenshot per profile per week. Rule in docs/agents/analytics.md. Also: the 'buy'/'deep-robot' content test is deferred by Ziv (not in the next round).
 - 2026-12-21 [from boss] IG story posted ~20.12 evening: thanks for 250 + poll 'מה הכי מעניין אתכם?' — 'איך רובוטים עובדים' vs 'טכנולוגיה למשפחה' (robot-audience vs family-audience check). Ziv sends the result screenshot after 24 h → use in the 2.1 niche check.
 - 2026-12-21 [from boss] Ziv approved a content test in the next reels round (~27.12+): 3 'home robot — cost, worth it?' + 2 deep single-robot explainers (episodes.json type 'buy' / 'deep-robot'). Compare them with the family-safety reels: views, follows, sends, keyword-DM requests (buy intent). Feed into the 2.1 niche check or the review after they post.
 - 2026-12-21 [from boss] Ziv OK: posting stays 18:00 Israel for now; a 20:00 test is a candidate AFTER the 2.1 niche decision (one change at a time). Propose it then if the data supports it.

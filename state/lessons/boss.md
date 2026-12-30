@@ -16,3 +16,4 @@
 - 2026-12-21: גם רעיונות קהילה בתוך התוכן נדחו ("אף אחד"). זיו ביקש אמת בלבד: האם הקהל איכותי ויקנה מהאתר שלו. ענה בכנות: הקהל = משפחות שדואגות להורים, לא חובבי רובוטיקה; אין עדיין נתון על כוונת קנייה → הצעתי מבחן קליקים קטן לפני אתר.
 - 2026-12-21: הצעה כנה + מבחן קטן ומדיד → אישר מיד (3 'שווה לקנות' + 2 הסבר עמוק משלו). אמר: כל שאר הסרטונים טובים — לא לשנות.
 - 2026-12-27 weekly: TikTok/FB counts blind in Metricool for weeks → follower tracking only on IG. Sent 4 proposals in plain words with the benefit for him (per 21.12 lesson). Pending his answer.
+- 2026-12-30: approved 1+3 (clear, cheap, with benefit); 2 deferred because not recorded ("אם לא הקלטתי, תדחה") → he won't add recording load now; 4 "תחכה" → no prep for far-off thresholds. Lesson: propose only what is due within ~2 weeks.

@@ -21,6 +21,7 @@ Episodes are tagged in `state/episodes.json` with `format` (long/short) and `loo
 - Brand/blogId **7444571**. Tools: `mcp__Metricool_Social_Media_Management__*` (load via ToolSearch).
 - **Stats are automatic** — don't ask Ziv for screenshots. Instagram reels metrics: IGRE02 date, IGRE03 caption, IGRE23 views, IGRE11 reach, IGRE21 shares, IGRE12 saves, IGRE24 avg watch time (s), IGRE28 3-second view rate (%). TikTok: TKPO02, TKPO05, TKPO07 views, TKPO10 shares, TKPO13 full-watch rate, TKPO15 avg watch, TKPO16 For You %, TKPO21 search %.
 - YouTube + Facebook (Ziv 2026-11-10): get the metric IDs once with `getAnalyticsAvailableMetrics` (network youtube / facebook, connectors evolution + posts/reels/videos) and write them here. Log per episode: views, avg watch, shares, new subscribers/followers. Report followers per platform (IG, TikTok, Facebook page followers; goal counts these three) and say which platform brings growth per episode.
+- Follower counts (Ziv 2026-12-30): Metricool returns 0/empty for TikTok + FB followers. Every review get TikTok + FB follower counts from Buffer (`get_channel` / channel details for each channel). If Buffer has no count either, ask Ziv once per week (in your review message) for one screenshot of each profile's follower number. Always report IG + TikTok + FB and the combined total vs the 1,000 goal.
 - (Analytics chat) 48 h after each episode is posted: pull its metrics, log them in `state/performance.md`, and tell Ziv the 2-line verdict.
 
 ### 4) Performance
