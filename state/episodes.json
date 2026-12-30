@@ -936,7 +936,7 @@
    "camera": "v2"
   },
   {
-   "id": 61,
+   "id": 55,
    "slug": "ep061-tunnels",
    "date": "2026-12-31",
    "status": "scheduled",
@@ -952,17 +952,18 @@
     "biti": [],
     "keyword": "מנהרה"
    },
-   "posted": "scheduled Buffer 2026-12-31 18:00 Israel IG 6b320561463a1e3678c0ba28 / FB 6b320562d04507edc8cf1525 / TikTok 6b320562ff2c8162dabe4b2e (nightly build 28.12, Ziv pre-approved 16.12). 57.1 s, occ + QA PASS (loop WARN). Fresh world: desert quarry hillside at golden hour, one rock face with 3 openings (concrete road tunnel / timber mine adit / natural cave mouth), field base station (tent, laptop live map, antenna mast, 2 people style D). Inward-facing tunnel tube = automatic cutaway: mine drift with timber sets + lamps -> cave -> chamber. Generic pro/quadruped + spinning lidar puck, ray-cast lidar beams, GPU point cloud revealed as it walks (x-ray map shot), current-scan snap vs map, rack of 4 radio boxes dropped as breadcrumbs, hop relay to the antenna, final: 3 more dogs + drone in the chamber. Cards: no GPS / where am I / no signal. Buffer asset 6b32053fc2cd4dec1cd89739. Caption factcheck 28.12 OK. DM: episodes/ep061-tunnels/dm.md. Media: media-ep061-tunnels.",
+   "posted": "scheduled Buffer 2026-12-31 18:00 Israel IG 6b320561463a1e3678c0ba28 / FB 6b320562d04507edc8cf1525 / TikTok 6b320562ff2c8162dabe4b2e (nightly build 28.12, Ziv pre-approved 16.12). 57.1 s, occ + QA PASS (loop WARN). Fresh world: desert quarry hillside at golden hour, one rock face with 3 openings (concrete road tunnel / timber mine adit / natural cave mouth), field base station (tent, laptop live map, antenna mast, 2 people style D). Inward-facing tunnel tube = automatic cutaway: mine drift with timber sets + lamps -> cave -> chamber. Generic pro/quadruped + spinning lidar puck, ray-cast lidar beams, GPU point cloud revealed as it walks (x-ray map shot), current-scan snap vs map, rack of 4 radio boxes dropped as breadcrumbs, hop relay to the antenna, final: 3 more dogs + drone in the chamber. Cards: no GPS / where am I / no signal. Buffer asset 6b32053fc2cd4dec1cd89739. Caption factcheck 28.12 OK. DM: episodes/ep061-tunnels/dm.md. Media: media-ep061-tunnels. | 30.12 RENUMBERED badge+caption #61→#55 (posting order, holes first): re-rendered, QA PASS, new Buffer asset 6b34a6a1b7bc0dfc31044247 on all 3 posts, media-ep061-tunnels-r2.",
    "format": "long",
-   "camera": "v2"
+   "camera": "v2",
+   "badge": 55
   },
   {
-   "id": 55,
+   "id": 61,
    "slug": "ep055-bombbot",
    "date": "2027-01-01",
    "status": "scheduled",
    "scheduled": "2027-01-01 18:00 Israel",
-   "posted": "scheduled Buffer 2027-01-01 18:00 Israel IG 6b33537b28d8733306eb8f02 / FB 6b33537c5a6ad1030a28b339 / TikTok 6b33537c7ea0379e221f3664 (nightly build 29.12, Ziv pre-approved 16.12). 52.1 s, occ + QA PASS (loop WARN). Fresh world: Israeli suburban train station at golden hour — media station55 platform (glass wall removed) + my second platform across two tracks, catenary masts + wires, concrete parapets over streets with red-white kerbs, parked cars + generic police car (no text), palms/ficus, procedural stone blocks with solar heaters. Generic tracked eod55 drives from the cordon, callouts tracks/arm/cameras, sapper style D at the control case with a LIVE feed (render target from the mast camera), 2 POV shots with feed UI (Ziv 16.12), dashed circle + view cone around the bag, x-ray55 beam + bag ghost showing harmless contents + 'רנטגן' card, re-hook low angle, water-cannon close-up, jet + bag burst, contents callouts, the owner at the cordon. Cards: החבלן רחוק / רנטגן. Buffer asset 6b33530c366ceb3c11b4187a. Caption factcheck 29.12 (3 soft fixes applied). DM: episodes/ep055-bombbot/dm.md. Media: media-ep055-bombbot.",
+   "posted": "scheduled Buffer 2027-01-01 18:00 Israel IG 6b33537b28d8733306eb8f02 / FB 6b33537c5a6ad1030a28b339 / TikTok 6b33537c7ea0379e221f3664 (nightly build 29.12, Ziv pre-approved 16.12). 52.1 s, occ + QA PASS (loop WARN). Fresh world: Israeli suburban train station at golden hour — media station55 platform (glass wall removed) + my second platform across two tracks, catenary masts + wires, concrete parapets over streets with red-white kerbs, parked cars + generic police car (no text), palms/ficus, procedural stone blocks with solar heaters. Generic tracked eod55 drives from the cordon, callouts tracks/arm/cameras, sapper style D at the control case with a LIVE feed (render target from the mast camera), 2 POV shots with feed UI (Ziv 16.12), dashed circle + view cone around the bag, x-ray55 beam + bag ghost showing harmless contents + 'רנטגן' card, re-hook low angle, water-cannon close-up, jet + bag burst, contents callouts, the owner at the cordon. Cards: החבלן רחוק / רנטגן. Buffer asset 6b33530c366ceb3c11b4187a. Caption factcheck 29.12 (3 soft fixes applied). DM: episodes/ep055-bombbot/dm.md. Media: media-ep055-bombbot. | 30.12 RENUMBERED badge+caption #55→#61 (posting order, holes first): re-rendered, QA PASS, new Buffer asset 6b34a6a218d990040cb36c43 on all 3 posts, media-ep055-bombbot-r2.",
    "format": "long",
    "look": "pro-v3",
    "light": "pro",
@@ -974,7 +975,8 @@
     "question": null,
     "biti": [],
     "keyword": "חבלן"
-   }
+   },
+   "badge": 61
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
