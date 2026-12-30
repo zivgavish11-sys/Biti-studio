@@ -346,3 +346,11 @@ Sources: IG via Metricool (IGRE, snapshot 12-27 ~06:00 UTC; followers IGEV01 to 
 - Niche check so far (ep042-051, final or >=36 h): family/safety/medical avg 5,316 views (4792/1122/9569/7174/7897/1339) vs other avg 1,061 (1648/385/375/1234/1253/1240/1290). The lead rests on 3 reels from the 18-20.12 week; ep051 breaks the pattern.
 - IG followers 258 (25.12) vs 251 (21.12) vs 175 (13.12): +7 in 4 days (~1.8/day vs ~11/day needed).
 - TikTok 26-154 views, FB reach 0-485, carousels 37-61 IG views: flat.
+
+### Ziv's IG insights screenshots (2026-12-30 evening, Argentina time 21:09-21:11)
+| Episode | Views (viewers) | Avg watch | Follows | Likes / comments / reposts / shares / saves |
+|---|---|---|---|---|
+| #59 rth (~3 d) | 1,296 (1,114) | 19 s | **4** (3.1/1K) | 40 / 6 / 1 / 2 / 5 |
+| #57 proprio (~5 d) | 1,319 (1,209) | 13 s | 1 (0.8/1K) | 10 / 3 / 0 / 1 / 2 |
+| #51 insulin (~6 d) | 1,358 (1,198) | 21 s | 0 | 30 / 4 / 1 / 6 / 6 |
+Plateau now holds for 6 reels in a row: ep056 1,234 · ep050 1,253 · ep058 1,240 · ep051 1,358 · ep057 1,319 · ep059 1,296 (all 1.23-1.36K). Follows on these = 0-4 per reel. ep059 (explainer, RTH) is the best converter of the six but still ~1.3K views.
