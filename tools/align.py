@@ -79,6 +79,73 @@ def align(phr, segs):
         out.append([inside[0][0], inside[-1][1]] if inside else [L, R])
     return out
 
+def envelope(path, hop=0.01):
+    """RMS envelope of the voice, 10 ms hop (for pause/dip candidates)."""
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], capture_output=True).stdout
+    x = np.frombuffer(raw, np.int16).astype(float); w = int(8000 * .03)
+    e = np.sqrt(np.convolve(x * x, np.ones(w) / w, "same"))[::int(8000 * hop)]
+    return e, hop
+
+def align_v2(phr, segs, env=None):
+    """2026-12-31 (Ziv: #55 captions ran ahead of the voice). The old aligner assumed every pause falls BETWEEN phrases,
+    so one pause inside a phrase (TTS breath with no comma) shifted every caption after it by a whole phrase.
+    Now: every phrase boundary is chosen among candidate points — real pauses (strong) and short energy dips inside speech
+    (weak) — by a DP that keeps every phrase's speaking rate close to the voice's own rate. A phrase may span a pause."""
+    import math
+    P = len(phr); L = [max(2, len(re.sub(r"[^\w]", "", p))) for p in phr]
+    speech = sum(b - a for a, b in segs); rate = sum(L) / speech
+    strong = [bool(re.search(r"[.?!:]$", p)) for p in phr]
+    cands = []                                                   # (time, bonus, gap length)
+    for j in range(len(segs) - 1):
+        g = segs[j + 1][0] - segs[j][1]; cands.append(((segs[j][1] + segs[j + 1][0]) / 2, min(g, .6), g))
+    if env is not None:
+        e, hop = env
+        for a, b in segs:
+            i0, i1 = int(a / hop) + 8, int(b / hop) - 8
+            if i1 - i0 < 6: continue
+            seg = e[i0:i1]; med = float(sorted(seg)[len(seg) // 2]) or 1.0
+            k = 2
+            while k < len(seg) - 2:
+                v = seg[k]
+                if v < .35 * med and v <= seg[k - 1] and v <= seg[k + 1] and v <= seg[k - 2] and v <= seg[k + 2]:
+                    cands.append(((i0 + k) * hop, 0.0, 0.0)); k += 6
+                else: k += 1
+    cands.sort()
+    C = len(cands)
+    def sp(t0, t1):
+        return sum(max(0.0, min(b, t1) - max(a, t0)) for a, b in segs)
+    t_start, t_end = segs[0][0], segs[-1][1]
+    def pcost(i, t0, t1):
+        d = sp(t0, t1); exp = L[i] / rate
+        if d < .12: return 50.0
+        return 2.0 * math.log(d / exp) ** 2
+    def bcost(i, j):
+        t, bonus, g = cands[j]
+        return -(bonus * (2.2 if strong[i] else 1.4)) if g > 0 else .25
+    INF = 1e18
+    if P == 1: return [[t_start, t_end]]
+    dp = [[INF] * C for _ in range(P - 1)]; bk = [[-1] * C for _ in range(P - 1)]
+    for j in range(C): dp[0][j] = pcost(0, t_start, cands[j][0]) + bcost(0, j)
+    for i in range(1, P - 1):
+        for j in range(C):
+            best, bj = INF, -1
+            for q in range(j):
+                if dp[i - 1][q] >= INF: continue
+                c = dp[i - 1][q] + pcost(i, cands[q][0], cands[j][0])
+                if c < best: best, bj = c, q
+            if bj >= 0: dp[i][j] = best + bcost(i, j); bk[i][j] = bj
+    j = min(range(C), key=lambda k: dp[P - 2][k] + pcost(P - 1, cands[k][0], t_end))
+    bounds = [0.0] * (P - 1)
+    for i in range(P - 2, -1, -1): bounds[i] = cands[j][0]; j = bk[i][j]
+    edges = [0.0] + bounds + [t_end + 0.01]
+    out = []
+    for k in range(P):
+        Lb, Rb = edges[k], edges[k + 1]
+        inside = [(max(a, Lb), min(b, Rb)) for a, b in segs if b > Lb and a < Rb]
+        out.append([inside[0][0], inside[-1][1]] if inside else [Lb, Rb])
+    return out
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("epdir"); ap.add_argument("raw"); ap.add_argument("--speed", type=float, default=1.25); ap.add_argument("--tail", type=float, default=1.0)
     o = ap.parse_args()
@@ -86,7 +153,7 @@ def main():
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", o.raw, "-af", f"atempo={o.speed}", "-ar", "44100", voice], check=True)
     text = open(os.path.join(o.epdir, "script.txt"), encoding="utf-8").read()
     phr = phrases_from(text); segs, dur = speech_segments(voice)
-    spans = align(phr, segs)
+    spans = align_v2(phr, segs, envelope(voice)) if os.environ.get('ALIGN_V1') is None else align(phr, segs)
     chunks = []
     for i, (p, (a, b)) in enumerate(zip(phr, spans)):
         ws = p.split(); L = sum(len(x) + 2 for x in ws); t = a; sw = []
@@ -103,6 +170,7 @@ def main():
     json.dump(tl, open(os.path.join(o.epdir, "timeline.json"), "w"), ensure_ascii=False, indent=1)
     print(f"voice {dur:.2f}s, {len(segs)} speech segments, {len(phr)} phrases")
     for i, (p, (a, b)) in enumerate(zip(phr, spans)): print(f"{i:2d}  {a:6.2f}-{b:6.2f}  {p}")
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_timeline.py"), o.epdir])
 
 if __name__ == "__main__":
     main()

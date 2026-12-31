@@ -219,10 +219,10 @@ function poseAt(t, phase = 'render') {
     const r = sm(1.8, 2.4, t) * (1 - sm(3.2, 3.75, t)); poseBase({tor: .22 * r, ...look(1.2 * r + .3), drop: .02 * r, gr: .35 * r}); walkLegs(zb);
     J(ROB, 'head').quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .22 * sm(2.2, 2.7, t) * (1 - sm(3.5, 4.3, t)))));
     reach('R', TGT.hover0, r); return; }
-  if (t < 12.5) { // pick the towel by a corner, lift, drop (8.9–11.9)
-    const a = sm(9.1, 9.55, t), up = sm(9.6, 10.45, t), rel = sm(10.95, 11.9, t);
-    poseBase({tor: .3 * a * (1 - up) + .05, ...look(1.1 - .7 * up), gr: .9 * a * (1 - sm(10.9, 11.0, t))}); walkLegs(zb);
-    const tg = t < 9.6 ? TGT.restR.clone().lerp(TGT.corner0, a) : t < 10.95 ? TGT.corner0.clone().lerp(TGT.lift0, up) : TGT.lift0.clone().lerp(TGT.restR, rel);
+  if (t < 15.2) { // pick the towel by a corner, lift on 'שמרימים', drop on 'נופלת' (timeline v2, 31.12)
+    const a = sm(11.2, 11.7, t), up = sm(12.4, 13.2, t), rel = sm(13.6, 14.5, t);
+    poseBase({tor: .3 * a * (1 - up) + .05, ...look(1.1 - .7 * up), gr: .9 * a * (1 - sm(13.55, 13.65, t))}); walkLegs(zb);
+    const tg = t < 12.4 ? TGT.restR.clone().lerp(TGT.corner0, a) : t < 13.6 ? TGT.corner0.clone().lerp(TGT.lift0, up) : TGT.lift0.clone().lerp(TGT.restR, rel);
     reach('R', tg, 1); return; }
   if (t < 26.0) { poseBase({tor: .1, ...look(1.0, .05 * Math.sin(t * .6))}); return; }
   if (t < 30.0) { // pull one corner
@@ -230,7 +230,7 @@ function poseAt(t, phase = 'render') {
     const tg = t < 26.95 ? TGT.restR.clone().lerp(TGT.corner1, a) : TGT.pullPath(t); if (rel > 0) tg.lerp(TGT.restR, rel); reach('R', tg, 1); return; }
   if (t < 38.6) { const tw = win(t, 34.9, 38.4, .8); poseBase({tor: .06, ...look(.6 - .5 * tw, -.5 * tw), twist: -.2 * tw}); return; }
   if (t < 44.6) { // the learned fold: lift from the heap, separate, find corner, fold
-    poseBase({tor: .22 * (1 - win(t, 39.6, 41.4, .4)) + .06, ...look(1.0 - .5 * win(t, 39.7, 41.5, .4)), gl: t > 40.35 && t < 42.45 ? .9 : 0, gr: t > 39.25 && t < 42.45 ? .9 : .1});
+    poseBase({tor: .22 * (1 - win(t, 39.6, 41.4, .4)) + .06, ...look(1.0 - .5 * win(t, 39.7, 41.5, .4)), gl: t > 40.65 && t < 42.48 ? .9 : 0, gr: t > 39.25 && t < 42.48 ? .9 : .1});
     reach('R', TGT.foldR(t), 1); reach('L', TGT.foldL(t), 1); return; }
   if (t < 47.4) { // learned grasp point on each other heap
     const a = sm(44.8, 45.4, t), b = sm(45.75, 46.35, t), back = sm(46.6, 47.3, t); poseBase({tor: .25 * (a) * (1 - back) + .06, ...look(1.0), gr: .3});
@@ -258,14 +258,14 @@ const C0 = nearC(STATE0, V(-.2, TY, RZ + .3)); TGT.corner0 = vtx(STATE0, C0).add
 // ---- sim 1: lift by the corner (pin follows the robot's grip point) and drop ----
 S.setFrom(STATE0);
 const _hc = new Map(); const pinFromHand = (side, t) => { const key = side + Math.round(t * 120); if (_hc.has(key)) return _hc.get(key).clone(); poseAt(t, 'sim'); const g = gripPt(side); _hc.set(key, g.clone()); return g; };
-const rec1 = record(S, 8.8, 12.5, (t, s) => { if (t > 9.56 && t < 10.95) s.pins.set(C0, pinFromHand('R', t)); else s.pins.clear(); });
+const rec1 = record(S, 8.8, 15.2, (t, s) => { if (t > 11.72 && t < 13.6) s.pins.set(C0, pinFromHand('R', t)); else s.pins.clear(); });
 const PILE = rec1.last;
 // ---- ghost towels: two 'other times' — hang from other points, released a beat apart → other heaps ----
 const ghostRec = (pv, hang, rel, seed) => { const g = makeSim({ground, seed}); const i0 = pv % NX, j0 = (pv / NX) | 0;
   g.setFromFn((u, v) => { const du = (u * (NX - 1) - i0) / (NX - 1) * LX, dv = (v * (NY - 1) - j0) / (NY - 1) * LY; const r = Math.hypot(du, dv); const a = Math.atan2(dv, du); return V(hang.x + Math.cos(a) * r * .12, hang.y - r, hang.z + Math.sin(a) * r * .12 + .02 * Math.sin(r * 9)); });
-  g.jitter(.004); return record(g, 9.6, 12.5, (t, s) => { if (t < rel) s.pins.set(pv, hang); else s.pins.clear(); }); };
-const recG1 = ghostRec(IDX(NX >> 1, 0), V(-.56, 1.72, TZ - .02), 10.98, 11);
-const recG2 = ghostRec(IDX(4, NY - 3), V(.56, 1.8, TZ + .04), 11.08, 17);
+  g.jitter(.004); return record(g, 12.3, 15.2, (t, s) => { if (t < rel) s.pins.set(pv, hang); else s.pins.clear(); }); };
+const recG1 = ghostRec(IDX(NX >> 1, 0), V(-.56, 1.72, TZ - .02), 13.62, 11);
+const recG2 = ghostRec(IDX(4, NY - 3), V(.56, 1.8, TZ + .04), 13.72, 17);
 // ---- which corner of the heap is hidden (something lies above it) ----
 const hiddenScore = (arr, c) => { const p = vtx(arr, c); let s = 0; for (let k = 0; k < NX * NY; k++) { const q = vtx(arr, k); if (Math.abs(k % NX - c % NX) + Math.abs(((k / NX) | 0) - ((c / NX) | 0)) < 4) continue; if (Math.hypot(q.x - p.x, q.z - p.z) < .045 && q.y > p.y + .01) s++; } return s; };
 const CS = CORNERS.map(c => [c, hiddenScore(PILE, c)]).sort((a, b) => b[1] - a[1]);
@@ -287,24 +287,24 @@ const HANG_R = V(-.33, 1.42, TZ - .3), HANG_L = V(.33, 1.42, TZ - .3);
 const LAY_R = V(-.33, TY + .03, TZ + .3), LAY_L = V(.33, TY + .03, TZ + .3);
 let lowestAt40 = null, lowK = 0, caAt, cbAt;
 TGT.foldR = t => { if (t < 39.3) return TGT.restR.clone().lerp(TGT.top, sm(38.7, 39.3, t));
-  if (t < 40.75) return TGT.top.clone().lerp(LIFT, sm(39.35, 40.0, t));
-  if (t < 41.6) return LIFT.clone().lerp(HANG_R, sm(40.8, 41.4, t));
-  if (t < 42.5) { const k = sm(41.6, 42.35, t); return HANG_R.clone().lerp(LAY_R, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
+  if (t < 41.05) return TGT.top.clone().lerp(LIFT, sm(39.35, 40.0, t));
+  if (t < 41.85) return LIFT.clone().lerp(HANG_R, sm(41.1, 41.65, t));
+  if (t < 42.5) { const k = sm(41.85, 42.45, t); return HANG_R.clone().lerp(LAY_R, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
   return TGT.foldPt ? TGT.foldPt(t, 'R') : LAY_R; };
-TGT.foldL = t => { if (t < 40.08 || !lowestAt40) return TGT.restL;
-  if (t < 40.75) return TGT.restL.clone().lerp(lowestAt40, sm(40.08, 40.4, t));
-  if (t < 41.6) return lowestAt40.clone().lerp(HANG_L, sm(40.8, 41.4, t));
-  if (t < 42.5) { const k = sm(41.6, 42.35, t); return HANG_L.clone().lerp(LAY_L, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
+TGT.foldL = t => { if (t < 40.38 || !lowestAt40) return TGT.restL;
+  if (t < 41.05) return TGT.restL.clone().lerp(lowestAt40, sm(40.38, 40.7, t));
+  if (t < 41.85) return lowestAt40.clone().lerp(HANG_L, sm(41.1, 41.65, t));
+  if (t < 42.5) { const k = sm(41.85, 42.45, t); return HANG_L.clone().lerp(LAY_L, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
   return TGT.foldPt ? TGT.foldPt(t, 'L') : LAY_L; };
 S.setFrom(PILE2);
-const rec3 = record(S, 38.6, 42.55, (t, s) => {
-  if (t >= 40.08 && !lowestAt40) { let lo = 0; for (let k = 0; k < NX * NY; k++) if (s.p[k * 3 + 1] < s.p[lo * 3 + 1]) lo = k; lowK = lo; lowestAt40 = vtx(s.p, lo); }
+const rec3 = record(S, 38.6, 42.58, (t, s) => {
+  if (t >= 40.38 && !lowestAt40) { let lo = 0; for (let k = 0; k < NX * NY; k++) if (s.p[k * 3 + 1] < s.p[lo * 3 + 1]) lo = k; lowK = lo; lowestAt40 = vtx(s.p, lo); }
   s.pins.clear();
-  if (t > 39.3 && t < 40.8) s.pins.set(top, pinFromHand('R', t));
-  if (t > 40.4 && t < 40.8) s.pins.set(lowK, pinFromHand('L', t));
-  if (t >= 40.8 && t < 42.45) { // re-grasp: the two long-edge corners slide into the hands over .35 s
+  if (t > 39.3 && t < 41.1) s.pins.set(top, pinFromHand('R', t));
+  if (t > 40.7 && t < 41.1) s.pins.set(lowK, pinFromHand('L', t));
+  if (t >= 41.1 && t < 42.48) { // re-grasp: the two long-edge corners slide into the hands over .35 s
     if (!caAt) { caAt = vtx(s.p, CA); cbAt = vtx(s.p, CB); }
-    const k = sm(40.8, 41.15, t); poseAt(t, 'sim'); const hr = gripPt('R'), hl = gripPt('L');
+    const k = sm(41.1, 41.45, t); poseAt(t, 'sim'); const hr = gripPt('R'), hl = gripPt('L');
     s.pins.set(CA, caAt.clone().lerp(hr, k)); s.pins.set(CB, cbAt.clone().lerp(hl, k)); }
 });
 const LAID = rec3.last;
@@ -316,7 +316,7 @@ function foldedPos(i, j, f1, f2) {           // f1: right half over left (x), f2
   { const cx = FOLD0.x, x = p.x - cx; if (x > 0) { const a = Math.PI * sm(0, 1, f1); const r = .006; p = V(cx + Math.cos(a) * x - Math.sin(a) * r * 0, p.y + Math.sin(a) * x + (1 - Math.cos(a)) * lift * 1.6, p.z); } }
   { const cz = FOLD0.z, z = p.z - cz; if (z < 0) { const a = Math.PI * sm(0, 1, f2); const y0 = p.y - FOLD0.y; p = V(p.x, FOLD0.y + Math.sin(a) * (-z) + Math.cos(a) * y0 + (1 - Math.cos(a)) * (y0 + .012), cz + Math.cos(a) * z - Math.sin(a) * y0 * 0); } }
   return p; }
-const FT = {fl0: 42.5, fl1: 42.85, f1a: 42.9, f1b: 43.65, f2a: 43.75, f2b: 44.45};
+const FT = {fl0: 42.55, fl1: 42.9, f1a: 42.9, f1b: 43.65, f2a: 43.75, f2b: 44.45};
 const tmpArr = new Float32Array(NX * NY * 3);
 function towelAt(t, out) {
   if (t < 8.8) { out.set(STATE0); return out; }
@@ -449,7 +449,7 @@ st.frame(t => {
   poseAt(t); ROB.updateMatrixWorld(true);
   towelAt(t, tw); TOW.userData.set(tw);
   // ghosts: other lifts, other heaps (9.9 → 12.5), then the two other heaps come back solid (44.6 → 47.5)
-  const ga = win(t, 10.2, 12.45, .3) * .5; const gpos = new Float32Array(NX * NY * 3);
+  const ga = win(t, 12.9, 15.1, .3) * .5; const gpos = new Float32Array(NX * NY * 3);
   G1.visible = G2.visible = ga > .01; if (G1.visible) { G1.userData.set(sample(recG1, t, gpos)); const g2 = new Float32Array(NX * NY * 3); G2.userData.set(sample(recG2, t, g2)); gmats.forEach(([a, b]) => { a.opacity = b.opacity = ga; }); }
   const hk = win(t, 44.55, 47.45, .25); H1.visible = H2.visible = hk > .02; if (H1.visible) { H1.userData.set(recG1.last); H2.userData.set(recG2.last); }
   // see-through towel for the hidden-corner beat

@@ -168,3 +168,5 @@ Every change to the brain/rules (CLAUDE.md, docs/playbook.md, state/topics.md) t
 - 2026-12-30 (analytics review #14, Ziv): niche decision NOT made on 2.1 — deferred to the review after the buy/deep-robot test results (~4.1+). 'Reverse-send hook' test proposal withdrawn (ep051 already used it, 1.3K views).
 - 2026-12-30 (analytics, Ziv): re-test the "אל תעבירו את הסרטון הזה" hook on 2 reels in the next ideas round. docs/agents/video.md (Topic mix, hooks and tests, item 5) + inbox/video.
 - 2026-12-30 (analytics, Ziv): episode badge/caption number = posting order, not build order, filling holes first (no skipped numbers): 31.12 reel = #55, 1.1 reel = #61, then #62+ (docs/agents/video.md Topic mix item 6 + inbox/video).
+
+- 2026-12-31 (Ziv, after #55 captions out of sync: "תדאג שמהסרטונים הבאים זה לא יקרה יותר"): new aligner align_v2 in tools/align.py + mandatory caption-sync gate tools/check_timeline.py (align.py + build.sh). Rule in docs/agents/video.md. ep063 (3.1) re-aligned + re-rendered + Buffer asset swapped; ep055-bombbot (1.1) and ep062 (2.1) checked OK.

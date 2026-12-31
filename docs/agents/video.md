@@ -185,6 +185,12 @@ If a Buffer `create_post` returns an error, or the post shows `status:"error"` (
 **If the video can't be hosted (Ziv 2026-11-14):** if the orphan-branch push is blocked, don't retry: send Ziv the final mp4 (SendUserFile) + one line "תעביר לבוס", and add a line to `state/inbox/boss.md` (episode, approved caption path, date). The boss chat hosts it and schedules in Buffer. Then mark the episode scheduled-by-boss in state/episodes.json.
 In step 6 above: "pinned comment" now means the question line at the end of the caption.
 
+### Captions in sync with the voice — mandatory gate (Ziv 2026-12-31, after #55 / ep061)
+In #55 the captions ran a whole phrase ahead of the voice for ~35 s. Cause: `tools/align.py` has no speech recognition — it guessed phrase boundaries from pauses, assuming every pause falls BETWEEN phrases; one TTS pause INSIDE a phrase ("מתחת לאדמה | אין GPS") shifted every caption after it. Fixed: align.py now uses `align_v2` (boundaries chosen among real pauses + energy dips, a phrase may span a pause, every phrase keeps the voice's own speaking rate; old method only with `ALIGN_V1=1`).
+1. After every align, `tools/check_timeline.py EPDIR` runs (align.py calls it, build.sh blocks the render on FAIL). FAIL = a phrase with an impossible speaking rate → fix timeline.json (listen around it) before building. Never build on FAIL.
+2. In the preview frames, check at least 3 frames from different parts of the video that the caption on screen = the words spoken at that second.
+3. Episodes already in Buffer: if their timeline changes, re-render + swap the Buffer asset before they post.
+
 ## Visual rules (learned the hard way — follow them)
 - Style: **classic** — dark navy 3D, matte materials, real key/rim light + soft shadows, no bloom, no glowing edges/rings/text. Accent colors cyan #2ee6ff, pink #ff5fd2, orange #ffa53a, purple #6b5cff used as solid colors (pills, chip side stripes, rings). Same for every episode = brand. **Ziv 2026-11-07: from ep012 on, lead with the brand cyan instead of pink** (chips, tags, rings, trails, caption active word; orange as the second accent). ep007–ep011 stay as built.
 - In episode code use `st.CLASSIC` and matte `MeshStandardMaterial` (not MeshBasic glow) for rings/props; add a dark floor that receives shadows.
