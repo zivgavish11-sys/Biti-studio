@@ -157,3 +157,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-29 news/20261229 מכירים רובוט #3 Go2 (posts 29.12 18:00): 1 soft fix ("12 מנועי ברך" → leg-joint motors); rest OK. unitree.com/go2, shop.unitree.com, Intelligent Living. No push (>12h).
 - 2026-12-29 ep055-bombbot caption (posts 1.1 18:00): 3 soft fixes (Army built → developed for the Army; all tracked → many; crane → telescopic arm ~6 m); rest OK. Wikipedia, army-technology Mk9 + tEODor, Wikiwand. No push (>12h).
 - 2026-12-30 ep062-gpsinsole caption (posts 2.1 18:00): OK + 2 optional soft fixes (wander≠lost; 'יכול לחסוך'). alz.org, gpssmartsole.com, nobelprize.org; reused 25.12 sources. No push (>12h).
+- 2026-12-31 news/20261231 חדשות השבוע (posts 31.12 12:00): 1 real fix (NORA "no specs" outdated — specs + 2027 concept plan published 29.12) + 1 soft (IDF DM "first time"); rest OK. ToI, TechNode, Korea Times, Humanoids Daily x2, Global Times. Push sent (<12h).
