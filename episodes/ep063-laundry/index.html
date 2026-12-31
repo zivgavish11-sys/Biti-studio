@@ -1,0 +1,586 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP063-laundry — why can a robot do a backflip but not fold a towel? Deep-robot explainer (Ziv 24.12 hook). pro-v3 studio light, light 'pro'.
+// FRESH world: a humanoid R&D test hall at a late winter afternoon (concrete floor, white panel walls, high clerestory windows, steel trusses, LED panels),
+// a blue foam flip mat, a white folding table with a towel + basket + camera tripods (data collection), a big 'examples' data wall; and for the ending
+// an Israeli living room at sunset (mom folding a basket of laundry on the sofa). Robot = pro/humanoid (generic, no brand). Towel = my own cloth sim
+// (cloth.js, pre-simulated at load → deterministic for every chunk). No Biti on screen. Keyword CTA 'מגבת' (DM = Figure's video, dm.md). Type deep-robot.
+// Phrases: 0-1 hook (backflip → stuck at the towel) | 2 why a towel | 3-5 flip rules: rigid body, knows every joint (slow-mo replay + joint dots + card)
+//          6-8 towel not rigid, falls differently each lift (3 drops, 3 shapes) | 9 rule 'grab the corner' | 10-12 where? folded under, hidden
+//          13-14 cameras see folds, guess every edge (POINT MAP moment) | 15-17 pull one corner, whole towel moves | 18 re-hook
+//          19 a company wrote no rules | 20-21 many examples, the network learned | 22-25 lift, separate, find corner, fold | 26-28 learns what to do
+//          29-30 still slower than you | 31-33 mom folds a basket in minutes — one of the hardest things for a robot | 34-35 CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, CAST} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {legIK} from '/engine/props/fx-ep040.js';
+import {NX, NY, LX, LY, IDX, CORNERS, makeSim, record, sample, towelMesh, towelTextures} from './cloth.js';
+const st = await studio({look: 'hero', episode: 63, fog: .001, outro: 'card', outroAt: 34,
+  hook: ['למה רובוט שעושה סלטה', 'לא מצליח לקפל <span class="pill">מגבת</span>?'], hookEnd: 2.95,
+  keys: ['מגבת?', 'קשיח,', 'מפרק', 'אחרת.', 'בפינה".', 'מוסתרת.', 'קפלים,', 'קצה.', 'זזה', 'המטורף:', 'בכלל.', 'דוגמאות', 'לבד:', 'ולקפל.', 'אחרת.', 'זמן', 'קשים', 'מגבת,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "מגבת"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const Q = new URLSearchParams(location.search);
+const M = async (n, p = scene) => { const o = (await st.model(n)).object; p.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 16, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const J = (o, n) => o.getObjectByName(n);
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+const ACC = '#8ea6ff', DEEP = '#4f6fe0';
+
+// ================= the test hall =================
+const HALL = new THREE.Group(); scene.add(HALL);
+const MAT = {conc: R(0x9c9a95, .88), panel: R(0xe9e9e6, .85), band: R(0x3a3f47, .7), steel: R(0x5d636b, .45, .6), steelL: R(0xb7bcc2, .4, .6), glass: R(0xbfd3e6, .1, .2, {emissive: 0xdfeaf6, emissiveIntensity: .9}),
+  mat: R(0x34506f, .9), matS: R(0x2b425d, .9), table: R(0xf2f1ec, .5), leg: R(0x8f959c, .35, .7), wood: R(0xa47b55, .65), dark: R(0x24272c, .6), tape: R(0xe9e6dc, .8), black: R(0x15171a, .5),
+  led: R(0xffffff, .5, 0, {emissive: 0xf4f7ff, emissiveIntensity: 1.4})};
+const HX = 12, HZ = 9, HH = 7.2;
+{ // concrete floor with a subtle trowel texture
+  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.fillStyle = '#a19f9a'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${rnd(i, 1) > .5 ? 255 : 60},${rnd(i, 1) > .5 ? 255 : 60},${rnd(i, 1) > .5 ? 255 : 60},${.02 + rnd(i, 2) * .04})`; x.beginPath(); x.ellipse(rnd(i, 3) * 512, rnd(i, 4) * 512, 6 + rnd(i, 5) * 40, 3 + rnd(i, 6) * 14, rnd(i, 7) * 3, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(60,60,60,.25)'; x.lineWidth = 2; x.strokeRect(1, 1, 510, 510);
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(6, 4.5); tx.colorSpace = THREE.SRGBColorSpace;
+  const fm = new THREE.MeshStandardMaterial({map: tx, roughness: .82}); fm.userData.real = true;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(HX * 2, HZ * 2).rotateX(-Math.PI / 2), fm); f.receiveShadow = true; HALL.add(f); }
+// walls: lower dark band + white panels with seams; clerestory window strip on the back (−z) and left (−x) walls
+const wall = (len, axis, at, nrm) => { const g = new THREE.Group(); HALL.add(g);
+  const X = axis === 'x'; const put = (w, h, d, m, u, y) => { const o = box(X ? w : d, h, X ? d : w, m, X ? u : at, y, X ? at : u, g); o.castShadow = false; return o; };
+  put(len, 1.2, .2, MAT.band, 0, .6); put(len, 3.2, .2, MAT.panel, 0, 2.8);
+  for (let u = -len / 2 + 2; u < len / 2; u += 2) put(.03, 3.2, .22, MAT.steelL, u, 2.8);
+  put(len, .25, .24, MAT.steel, 0, 4.48);
+  // windows 4.6–6.2
+  for (let u = -len / 2 + 1.5; u < len / 2 - 1; u += 3) { put(2.6, 1.5, .08, MAT.glass, u, 5.4); }
+  put(len, .2, .24, MAT.steel, 0, 4.62); put(len, .2, .24, MAT.steel, 0, 6.2); put(len, 1.0, .2, MAT.panel, 0, 6.7);
+  for (let u = -len / 2 + .05; u < len / 2; u += 3) put(.14, 1.6, .26, MAT.steel, u, 5.4);
+  return g; };
+wall(HX * 2, 'x', -HZ, 1); wall(HZ * 2, 'z', -HX, 1); wall(HX * 2, 'x', HZ, -1); wall(HZ * 2, 'z', HX, -1);
+// roof slab + trusses + LED panels (lit surfaces with real lights below)
+{ const r = box(HX * 2, .2, HZ * 2, R(0xd8d8d4, .9), 0, HH, 0, HALL); r.castShadow = false;
+  for (let x = -HX + 2; x < HX; x += 4) { box(.18, .5, HZ * 2, MAT.steel, x, HH - .35, 0, HALL).castShadow = false; for (let z = -HZ + 1; z < HZ; z += 1.5) { const d = box(.05, .6, .05, MAT.steel, x, HH - .45, z, HALL); d.rotation.x = .6; d.castShadow = false; } }
+  for (let x = -8; x <= 8; x += 4) for (let z = -6; z <= 6; z += 4) { const l = box(1.2, .06, .6, MAT.led, x, HH - .7, z, HALL); l.castShadow = false; } }
+const hallLights = [];
+for (const [x, z, i] of [[0, -.5, 3.2], [-4, 2, 2.0], [4, 2, 2.0], [-3.5, -4.5, 1.8], [3.5, -4.5, 1.6], [0, 4.5, 1.6]]) { const L = new THREE.PointLight(0xf2f5ff, i, 11, 1.4); L.position.set(x, HH - 1.0, z); scene.add(L); hallLights.push(L); }
+// warm sun slant through the left clerestory
+const sunSpot = new THREE.SpotLight(0xffd7a8, 26, 30, .38, .6, 1.2); sunSpot.position.set(-11, 6.0, -6); sunSpot.target.position.set(-1.5, 0, 1); sunSpot.castShadow = true; sunSpot.shadow.mapSize.set(1024, 1024); scene.add(sunSpot, sunSpot.target);
+// floor tape: test-zone rectangle around the mat + walkway lines
+for (const [w, d, x, z] of [[4.4, .06, 0, -1.9], [4.4, .06, 0, 2.3], [.06, 4.2, -2.2, .2], [.06, 4.2, 2.2, .2], [.06, 8, 5.5, 2], [.06, 8, -5.5, 2]]) { const o = box(w, .006, d, MAT.tape, x, .004, z, HALL); o.castShadow = false; }
+
+// flip mat (two foam panels, lifted above the floor)
+const MATH = .08;
+{ for (const [x, m] of [[-.8, MAT.mat], [.8, MAT.matS]]) box(1.6, MATH, 2.6, m, x, MATH / 2 + .002, -.55, HALL); }
+// folding table (white top, steel legs) — top at TY
+const TY = .9, TZ = 1.05, TW = 2.1, TD = .8;
+const TABLE = new THREE.Group(); scene.add(TABLE);
+box(TW, .04, TD, MAT.table, 0, TY - .02, TZ, TABLE); for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.025, TY - .04, MAT.leg, sx * (TW / 2 - .08), (TY - .04) / 2, TZ + sz * (TD / 2 - .08), TABLE, 10);
+box(TW - .16, .03, .04, MAT.leg, 0, .18, TZ - TD / 2 + .08, TABLE); box(TW - .16, .03, .04, MAT.leg, 0, .18, TZ + TD / 2 - .08, TABLE);
+// support function for the cloth: table top or floor
+const ground = (x, z) => (Math.abs(x) < TW / 2 && Math.abs(z - TZ) < TD / 2) ? TY : 0;
+// basket + stack on the table, camera tripods around it (data collection)
+const CARTY = .72; { const cg = new THREE.Group(); TABLE.add(cg); cg.position.set(-1.6, 0, TZ + .5); box(.55, .03, .45, MAT.table, 0, CARTY - .015, 0, cg); box(.55, .03, .45, MAT.table, 0, .2, 0, cg);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(.015, CARTY, MAT.leg, sx * .25, CARTY / 2, sz * .2, cg, 8); }
+const basket = await M('everyday/laundryBasketFull', TABLE); { const b = new THREE.Box3().setFromObject(basket); basket.position.set(-1.5 - (b.min.x + b.max.x) / 2, .002 - b.min.y, TZ - .35 - (b.min.z + b.max.z) / 2); basket.rotation.y = .25; }
+const stack = await M('everyday/towelStack', TABLE); { const b = new THREE.Box3().setFromObject(stack); stack.position.set(-1.6 - (b.min.x + b.max.x) / 2, CARTY - b.min.y + .002, TZ + .5 - (b.min.z + b.max.z) / 2); stack.rotation.y = -.15; }
+const TRIP = [];
+{ for (const [x, ry] of [[-.98, .5], [.98, -.5]]) { const g = new THREE.Group(); g.position.set(x, TY, TZ + .36); g.rotation.y = Math.PI + ry; TABLE.add(g);
+    box(.08, .02, .1, MAT.steel, 0, .01, 0, g); cyl(.012, .55, MAT.black, 0, .285, 0, g, 8); const hd = new THREE.Group(); hd.position.y = .58; hd.rotation.x = .55; g.add(hd);
+    box(.13, .08, .1, MAT.dark, 0, 0, 0, hd); const ln = cyl(.028, .05, MAT.black, 0, 0, .07, hd, 12); ln.rotation.x = Math.PI / 2; box(.025, .015, .005, R(0x8ea6ff, .5), .04, .03, -.051, hd); TRIP.push(g); } }
+// lab dressing (library models)
+const prop = async (n, {h, fit, x, z, ry = 0, y = 0, p = HALL}) => { const o = (await st.model(n)).object; if (h) fitH(o, h); if (fit) { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(fit / Math.max(s.x, s.z)); }
+  o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.set(x - (b.min.x + b.max.x) / 2, y - b.min.y, z - (b.min.z + b.max.z) / 2); p.add(o); return o; };
+await prop('lab/workbench', {fit: 2.2, x: 6.5, z: -4.2, ry: 0});
+await prop('lab/printer3d', {h: .7, x: 6.0, z: -4.2, y: .95}).catch(() => null);
+await prop('lab/chargingWall', {h: 2.3, x: -8.6, z: -8.3}).catch(() => null);
+await prop('home/desk', {fit: 1.6, x: 7.8, z: 2.5, ry: -Math.PI / 2});
+await prop('home/computerScreen', {h: .45, x: 7.7, z: 2.2, y: .76, ry: -Math.PI / 2});
+await prop('home/computerScreen', {h: .45, x: 7.7, z: 2.9, y: .76, ry: -Math.PI / 2 - .2});
+await prop('home/chairDesk', {h: 1.0, x: 7.0, z: 2.5, ry: Math.PI / 2});
+for (let i = 0; i < 3; i++) await prop('home/cardboardBoxClosed', {h: .45 + rnd(i, 3) * .15, x: 9.6 + i * .2, z: -7.6 + i * .7, ry: rnd(i, 4)});
+await prop('home/bookcaseOpen', {h: 2.0, x: 10.9, z: -2.5, ry: -Math.PI / 2});
+await prop('pro/batteryDock', {h: 1.9, x: -9.8, z: 3.5, ry: Math.PI / 2}).catch(() => null);
+// a second (spare) humanoid hanging on a gantry at the back (lab life)
+const gantry = new THREE.Group(); HALL.add(gantry); gantry.position.set(4.6, 0, -6.6);
+for (const sx of [-.7, .7]) cyl(.05, 2.6, MAT.steel, sx, 1.3, 0, gantry, 10); box(1.6, .1, .1, MAT.steel, 0, 2.6, 0, gantry);
+const spare = await M('pro/humanoid', gantry); spare.position.set(0, .25, 0); spare.rotation.y = -.4;
+
+// ================= the data wall (examples) =================
+const DW = {k: 0, flow: 0};
+const dwDraw = (c, t, W, H) => { c.fillStyle = '#0d1222'; c.fillRect(0, 0, W, H);
+  const cols = 8, rows = 4, gx = W * .025, cw = (W - gx * (cols + 1)) / cols, ch = (H - gx * (rows + 1)) / rows; const n = cols * rows;
+  for (let i = 0; i < n; i++) { const cx = gx + (i % cols) * (cw + gx), cy = gx + Math.floor(i / cols) * (ch + gx); const on = clamp((DW.k * n * 1.15 - i * .9 - rnd(i, 1) * 3) / 2);
+    if (on <= 0) continue; c.save(); c.globalAlpha = on; c.fillStyle = '#1a2238'; c.beginPath(); c.roundRect(cx, cy, cw, ch, 10); c.fill();
+    // table edge + a towel being folded in a different way in every tile (looped)
+    c.fillStyle = '#d9dce4'; c.fillRect(cx, cy + ch * .74, cw, ch * .26);
+    const ph = (t * (.45 + rnd(i, 2) * .3) + rnd(i, 3)) % 1, fold = ph < .5 ? 0 : (ph - .5) * 2; const tw = cw * .62 * (1 - .5 * sm(0, .5, fold)) , th = ch * .2 * (1 + .9 * sm(.5, 1, fold));
+    c.save(); c.translate(cx + cw * .5, cy + ch * .66); c.rotate((rnd(i, 4) - .5) * .6 * (1 - fold));
+    c.fillStyle = ['#ece4d6', '#cfd8ea', '#e8cfc4', '#d6e2d2'][i % 4]; c.beginPath();
+    if (ph < .5) { for (let k = 0; k <= 12; k++) { const u = k / 12; const y = -th * (1 + .9 * Math.sin(u * 9 + i + ph * 6) * (.5 - ph)); k ? c.lineTo(-tw / 2 + u * tw, y) : c.moveTo(-tw / 2, y); } c.lineTo(tw / 2, th * .3); c.lineTo(-tw / 2, th * .3); }
+    else c.roundRect(-tw / 2, -th, tw, th * 1.3, 6);
+    c.fill(); c.fillStyle = ACC; c.fillRect(-tw / 2 + tw * .1, -th * .9, tw * .07, th * 1.1); c.restore();
+    // a tiny robot hand
+    c.fillStyle = '#e8eaee'; c.beginPath(); c.roundRect(cx + cw * (.2 + .5 * ph), cy + ch * (.12 + .25 * Math.sin(ph * 6.28)), cw * .12, ch * .14, 5); c.fill();
+    c.restore(); } };
+const DWS = st.screen([4.6, 2.3], dwDraw, {light: .95, px: 1024}); DWS.mesh.userData.noText = true;
+const dwFrame = new THREE.Group(); scene.add(dwFrame); dwFrame.position.set(-1.7, 2.15, -3.6); dwFrame.rotation.y = .32;
+box(4.8, 2.5, .08, MAT.dark, 0, 0, -.06, dwFrame); dwFrame.add(DWS.mesh); DWS.mesh.position.set(0, 0, .0); for (const sx of [-1.9, 1.9]) cyl(.05, 1.2, MAT.steel, sx, -1.75, -.06, dwFrame, 8);
+
+// ================= the robot =================
+const BASE = new THREE.Group(); scene.add(BASE); const PIV = new THREE.Group(); BASE.add(PIV);
+const ROB = await M('pro/humanoid', PIV);
+const COMY = 1.02; PIV.position.y = COMY; ROB.position.y = -COMY;
+const RZ = .34;                                          // standing spot (on the mat top), facing +z toward the table
+BASE.position.set(0, MATH + .002, RZ);
+const JN = ['pelvis', 'torso', 'neck', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'];
+const REST = {}; ROB.traverse(o => { if (o.name) REST[o.name] = o.quaternion.clone(); });
+const PEL = J(ROB, 'pelvis'), PEL_Y = PEL.position.y;
+const FING = []; ROB.traverse(o => { if (/^(f[LR]\d_\d|thumb[LR]_\d)$/.test(o.name)) FING.push(o); });
+const setJ = (n, x = 0, y = 0, z = 0) => { const o = J(ROB, n); o.quaternion.copy(REST[n]).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z))); };
+const grip = (side, g) => { for (const o of FING) { if (!o.name.includes(side)) continue; const th = o.name.startsWith('thumb'); o.quaternion.copy(REST[o.name]).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-(th ? .55 : .8) * g, 0, 0))); } };
+const L1 = .44, L2 = .43, HIPY = .90;
+// flip timeline (s = seconds since the flip starts): crouch .0–.35, air .35–1.15, land 1.15, absorb → stand 1.15–2.0
+const T_AIR0 = .35, T_AIR1 = 1.15, JUMPH = .82;
+function flipPose(s) {
+  let lift = 0, rot = 0, dz = 0, hip = 0, knee = 0, ank = 0, sh = .1, el = -.25, tor = 0, nk = 0, drop = 0;
+  if (s < T_AIR0) { const c = sm(0, .3, s); drop = .26 * c; sh = lerp(.1, .9, c); el = -.25 - .2 * c; tor = .35 * c; }
+  else if (s < T_AIR1) { const u = (s - T_AIR0) / (T_AIR1 - T_AIR0); lift = 4 * JUMPH * u * (1 - u) + .26 * (1 - sm(0, .25, u)) * 0; rot = -2 * Math.PI * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI) * .55); dz = -.32 * u;
+    const tk = Math.pow(Math.sin(Math.PI * clamp((u - .08) / .84)), .8); hip = -2.0 * tk; knee = 2.25 * tk; ank = -.35 * tk; sh = lerp(-2.7, -.95, sm(0, .35, u)) * (u < .88 ? 1 : 1 - sm(.88, 1, u)) + .1 * sm(.88, 1, u); el = -.9 * tk; tor = .25 * tk; nk = .3 * tk;
+    drop = .26 * (1 - sm(0, .12, u)); }
+  else { const v = s - T_AIR1; dz = -.32; const a = Math.exp(-Math.pow((v - .12) / .16, 2)); drop = .24 * sm(0, .1, v) * (1 - sm(.15, .8, v)); sh = lerp(-.4, .1, sm(0, .7, v)); el = -.4 * (1 - sm(0, .8, v)) - .25; tor = .22 * (1 - sm(.1, .8, v)) + .05 * a; }
+  if (drop > 0 && s >= T_AIR1 || s < T_AIR0 || (s >= T_AIR0 && s < T_AIR0 + .1)) { const [h, k] = legIK(.04, HIPY - drop - .06, L1, L2); hip = h; knee = k; ank = -(h + k) - tor * .0; }
+  return {lift, rot, dz, hip, knee, ank, sh, el, tor, nk, drop};
+}
+// base position: flips happen a step back (Zf), table work at RZ; short walks between
+function baseZ(t) { const Zf = RZ - .5; const W = [[1.3, 1.75, Zf, RZ], [3.75, 4.45, RZ, Zf], [8.65, 9.1, Zf, RZ]];
+  for (const [a, b, z0, z1] of W) if (t >= a && t < b) return {z: lerp(z0, z1, sm(a, b, t)), walk: (t - a) / (b - a), dir: Math.sign(z1 - z0)};
+  return {z: t < 1.3 ? Zf : t < 3.75 ? RZ : t < 8.65 ? Zf : RZ, walk: -1}; }
+function walkLegs(zb) { if (zb.walk < 0) return; const u = zb.walk, s = Math.sin(2 * Math.PI * u) * Math.sin(Math.PI * u), d = zb.dir;
+  for (const [n, sg] of [['L', 1], ['R', -1]]) { const sw = sg * s; setJ('hip' + n, -.38 * sw * d - .05, 0, 0); setJ('knee' + n, .7 * Math.max(0, sw) + .08); setJ('ankle' + n, -.2 * Math.max(0, sw)); setJ('shoulder' + n, .25 * sw * d, 0, n === 'L' ? -.08 : .08); } }
+// standing pose with an optional lean; hands for IK
+const BASEQ = {};
+function poseBase({tor = 0, nk = 0, hd = 0, hy = 0, drop = 0, shL = .08, shR = .08, elL = -.25, elR = -.25, gl = 0, gr = 0, twist = 0} = {}) {
+  for (const n of JN) { const o = J(ROB, n); if (o) o.quaternion.copy(REST[n]); }
+  PEL.position.y = PEL_Y - drop; const [h, k] = legIK(.02 + tor * .05, HIPY - drop - .06, L1, L2);
+  for (const s of ['L', 'R']) { setJ('hip' + s, h - tor * .35, 0, 0); setJ('knee' + s, k); setJ('ankle' + s, -(h + k) + tor * .35 * 0); }
+  setJ('torso', tor, twist); setJ('neck', nk, hy * .5); setJ('head', hd, hy * .5);
+  setJ('shoulderL', -shL * 0 + 0, 0, 0); setJ('shoulderR', 0, 0, 0);
+  setJ('shoulderL', shL > 0 ? 0 : 0); J(ROB, 'shoulderL').quaternion.copy(REST.shoulderL).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -shL)));
+  J(ROB, 'shoulderR').quaternion.copy(REST.shoulderR).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, shR)));
+  setJ('elbowL', elL); setJ('elbowR', elR); grip('L', gl); grip('R', gr);
+}
+// grip point = between the finger tips (palm local −y)
+const PALM = {L: J(ROB, 'palmL') || J(ROB, 'wristL'), R: J(ROB, 'palmR') || J(ROB, 'wristR')};
+const gripPt = side => PALM[side].localToWorld(new THREE.Vector3(0, -.07, 0));
+// CCD IK on shoulder (3 dof) + elbow (hinge x) toward a world target
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3();
+function reach(side, target, w = 1, iters = 10) {
+  if (!target || w <= 0) return; const sh = J(ROB, 'shoulder' + side), el = J(ROB, 'elbow' + side);
+  const q0s = sh.quaternion.clone(), q0e = el.quaternion.clone();
+  ROB.updateMatrixWorld(true);
+  for (let it = 0; it < iters; it++) for (const j of [el, sh]) {
+    sh.updateWorldMatrix(false, true); const jp = W3(j); const e = gripPt(side); _v1.copy(e).sub(jp).normalize(); _v2.copy(target).sub(jp).normalize();
+    _q.setFromUnitVectors(_v1, _v2); const pq = j.parent.getWorldQuaternion(new THREE.Quaternion()); _q2.copy(pq).invert().multiply(_q).multiply(pq); j.quaternion.premultiply(_q2);
+    if (j === el) { const r0 = REST['elbow' + side]; const d = r0.clone().invert().multiply(j.quaternion); const eu = new THREE.Euler().setFromQuaternion(d, 'XYZ'); j.quaternion.copy(r0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(clamp(eu.x, -2.4, 0), 0, 0))); } }
+  if (w < 1) { sh.quaternion.copy(q0s.slerp(sh.quaternion, w)); el.quaternion.copy(q0e.slerp(el.quaternion, w)); }
+  sh.updateWorldMatrix(false, true);
+}
+function reachRig(rig, shN, elN, endN, target, iters = 8) { const sh = J(rig, shN), el = J(rig, elN), en = J(rig, endN); if (!sh || !el || !en) return; rig.updateMatrixWorld(true);
+  for (let it = 0; it < iters; it++) for (const j of [el, sh]) { sh.updateWorldMatrix(false, true); const jp = W3(j), e = W3(en); _v1.copy(e).sub(jp).normalize(); _v2.copy(target).sub(jp).normalize();
+    _q.setFromUnitVectors(_v1, _v2); const pq = j.parent.getWorldQuaternion(new THREE.Quaternion()); _q2.copy(pq).invert().multiply(_q).multiply(pq); j.quaternion.premultiply(_q2); } sh.updateWorldMatrix(false, true); }
+// --------- towel sims (all pre-computed; see cloth.js) ---------
+const TT = towelTextures();
+const towelMat = new THREE.MeshStandardMaterial({map: TT.map, normalMap: TT.nrm, normalScale: new THREE.Vector2(.6, .6), roughness: .95, side: THREE.FrontSide}); towelMat.userData.real = true;
+const towelBack = new THREE.MeshStandardMaterial({map: TT.map, roughness: .95, color: 0xe6ddd0}); towelBack.userData.real = true;
+const TOW = towelMesh(towelMat, towelBack); scene.add(TOW);
+const ghostMat = new THREE.MeshStandardMaterial({color: 0x8ea6ff, roughness: .7, transparent: true, opacity: .0, depthWrite: false, side: THREE.DoubleSide}); ghostMat.userData.real = true;
+const G1 = towelMesh(ghostMat.clone()), G2 = towelMesh(ghostMat.clone()); scene.add(G1, G2);
+const gmats = [G1, G2].map(g => [g.children[0].material, g.children[1].material]);
+const H1 = towelMesh(towelMat.clone(), towelBack), H2 = towelMesh(towelMat.clone(), towelBack); scene.add(H1, H2);    // the two other heaps, solid (S9)
+for (const g of [H1, H2]) g.children[0].material.color.setHex(0xdfe6f2);
+
+// robot pose per time (pure in t) — base pose + IK targets
+const TGT = {};
+const CUT1 = 52.24, CUT2 = 58.92;                      // hard cuts: lab → home → lab                                       // targets captured during the sims (filled at load)
+const tableP = (x, z, dy = 0) => V(x, TY + dy, TZ + z);
+function poseAt(t, phase = 'render') {
+  const zb = baseZ(t); BASE.position.set(0, MATH + .002, zb.z); BASE.rotation.set(0, 0, 0); PIV.position.set(0, COMY, 0); PIV.rotation.set(0, 0, 0);
+  const s0 = t < 1.3 ? t + .75 : (t >= 4.5 && t < 8.65) ? (t - 4.55) * .5 : -1;
+  if (s0 >= 0 && s0 < 2.2) { const f = flipPose(s0); poseBase({tor: f.tor, drop: f.drop, nk: f.nk}); for (const s of ['L', 'R']) { setJ('hip' + s, f.hip, 0, s === 'L' ? .05 : -.05); setJ('knee' + s, f.knee); setJ('ankle' + s, f.ank); setJ('shoulder' + s, f.sh, 0, s === 'L' ? -.15 : .15); setJ('elbow' + s, f.el); }
+    // the flip's travel: take off .32 m in front so it lands on the standing spot
+    PIV.position.y = COMY + f.lift; PIV.position.z = 0; PIV.rotation.x = f.rot; ROB.updateMatrixWorld(true);
+    return; }
+  // ---------- standing segments ----------
+  const look = (hd, hy = 0) => ({nk: .18 * hd, hd: .25 * hd, hy});
+  if (t < 4.5) { // stuck in front of the towel: reaches, freezes, head tilts
+    const r = sm(1.8, 2.4, t) * (1 - sm(3.2, 3.75, t)); poseBase({tor: .22 * r, ...look(1.2 * r + .3), drop: .02 * r, gr: .35 * r}); walkLegs(zb);
+    J(ROB, 'head').quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, .22 * sm(2.2, 2.7, t) * (1 - sm(3.5, 4.3, t)))));
+    reach('R', TGT.hover0, r); return; }
+  if (t < 12.5) { // pick the towel by a corner, lift, drop (8.9–11.9)
+    const a = sm(9.1, 9.55, t), up = sm(9.6, 10.45, t), rel = sm(10.95, 11.9, t);
+    poseBase({tor: .3 * a * (1 - up) + .05, ...look(1.1 - .7 * up), gr: .9 * a * (1 - sm(10.9, 11.0, t))}); walkLegs(zb);
+    const tg = t < 9.6 ? TGT.restR.clone().lerp(TGT.corner0, a) : t < 10.95 ? TGT.corner0.clone().lerp(TGT.lift0, up) : TGT.lift0.clone().lerp(TGT.restR, rel);
+    reach('R', tg, 1); return; }
+  if (t < 26.0) { poseBase({tor: .1, ...look(1.0, .05 * Math.sin(t * .6))}); return; }
+  if (t < 30.0) { // pull one corner
+    const a = sm(26.1, 26.9, t), rel = sm(29.35, 29.9, t); poseBase({tor: .28 * a * (1 - rel) + .08, ...look(1.0), gr: .9 * a * (1 - rel)});
+    const tg = t < 26.95 ? TGT.restR.clone().lerp(TGT.corner1, a) : TGT.pullPath(t); if (rel > 0) tg.lerp(TGT.restR, rel); reach('R', tg, 1); return; }
+  if (t < 38.6) { const tw = win(t, 34.9, 38.4, .8); poseBase({tor: .06, ...look(.6 - .5 * tw, -.5 * tw), twist: -.2 * tw}); return; }
+  if (t < 44.6) { // the learned fold: lift from the heap, separate, find corner, fold
+    poseBase({tor: .22 * (1 - win(t, 39.6, 41.4, .4)) + .06, ...look(1.0 - .5 * win(t, 39.7, 41.5, .4)), gl: t > 40.35 && t < 42.45 ? .9 : 0, gr: t > 39.25 && t < 42.45 ? .9 : .1});
+    reach('R', TGT.foldR(t), 1); reach('L', TGT.foldL(t), 1); return; }
+  if (t < 47.4) { // learned grasp point on each other heap
+    const a = sm(44.8, 45.4, t), b = sm(45.75, 46.35, t), back = sm(46.6, 47.3, t); poseBase({tor: .25 * (a) * (1 - back) + .06, ...look(1.0), gr: .3});
+    const tg = TGT.restR.clone().lerp(TGT.g1pt, a).lerp(TGT.g2pt, b).lerp(TGT.restR, back); reach('R', tg, 1); return; }
+  if (t < 52.3) { // slowly smooths the folded towel
+    const a = sm(47.7, 48.4, t) * (1 - sm(51.2, 52.0, t)); poseBase({tor: .25 * a + .06, ...look(1.1), gr: .1});
+    const p = TGT.folded.clone().add(V(.06 * Math.sin((t - 47.7) * 2.2), .045, 0)); reach('R', TGT.restR.clone().lerp(p, a), 1); reach('L', TGT.restL.clone().lerp(p.clone().add(V(-.12, 0, .02)), a), 1); return; }
+  // ending: stands beside the stack, holds the folded towel against the chest
+  poseBase({tor: .04, ...look(.3), gl: .6, gr: .6}); reach('R', TGT.chestR, 1); reach('L', TGT.chestL, 1);
+}
+// --- rest targets (arms hanging) ---
+poseBase({}); ROB.updateMatrixWorld(true); TGT.restR = gripPt('R'); TGT.restL = gripPt('L');
+TGT.chestR = V(-.08, 1.12, RZ + .32); TGT.chestL = V(.08, 1.12, RZ + .32);
+
+// ---- sim 0: the towel tossed on the table (settles from a low drop) ----
+const S = makeSim({ground, seed: 3});
+S.setFromFn((u, v) => V((u - .5) * LX * .96 + .03 * Math.sin(v * 5), TY + .06 + .05 * Math.sin(u * 7 + v * 3) + .03 * Math.sin(v * 9), TZ - .02 + (v - .5) * LY * .95));
+const rec0 = record(S, -1.2, 0, () => {});
+const STATE0 = rec0.last;
+const vtx = (arr, k) => V(arr[k * 3], arr[k * 3 + 1], arr[k * 3 + 2]);
+TGT.hover0 = vtx(STATE0, IDX(NX >> 1, NY >> 1)).add(V(.05, .18, -.06));
+// pick the corner nearest to the robot for the first lift
+const nearC = (arr, from) => CORNERS.slice().sort((a, b) => vtx(arr, a).distanceTo(from) - vtx(arr, b).distanceTo(from))[0];
+const C0 = nearC(STATE0, V(-.2, TY, RZ + .3)); TGT.corner0 = vtx(STATE0, C0).add(V(0, .015, 0)); TGT.lift0 = V(-.06, 1.5, TZ - .12);
+// ---- sim 1: lift by the corner (pin follows the robot's grip point) and drop ----
+S.setFrom(STATE0);
+const _hc = new Map(); const pinFromHand = (side, t) => { const key = side + Math.round(t * 120); if (_hc.has(key)) return _hc.get(key).clone(); poseAt(t, 'sim'); const g = gripPt(side); _hc.set(key, g.clone()); return g; };
+const rec1 = record(S, 8.8, 12.5, (t, s) => { if (t > 9.56 && t < 10.95) s.pins.set(C0, pinFromHand('R', t)); else s.pins.clear(); });
+const PILE = rec1.last;
+// ---- ghost towels: two 'other times' — hang from other points, released a beat apart → other heaps ----
+const ghostRec = (pv, hang, rel, seed) => { const g = makeSim({ground, seed}); const i0 = pv % NX, j0 = (pv / NX) | 0;
+  g.setFromFn((u, v) => { const du = (u * (NX - 1) - i0) / (NX - 1) * LX, dv = (v * (NY - 1) - j0) / (NY - 1) * LY; const r = Math.hypot(du, dv); const a = Math.atan2(dv, du); return V(hang.x + Math.cos(a) * r * .12, hang.y - r, hang.z + Math.sin(a) * r * .12 + .02 * Math.sin(r * 9)); });
+  g.jitter(.004); return record(g, 9.6, 12.5, (t, s) => { if (t < rel) s.pins.set(pv, hang); else s.pins.clear(); }); };
+const recG1 = ghostRec(IDX(NX >> 1, 0), V(-.56, 1.72, TZ - .02), 10.98, 11);
+const recG2 = ghostRec(IDX(4, NY - 3), V(.56, 1.8, TZ + .04), 11.08, 17);
+// ---- which corner of the heap is hidden (something lies above it) ----
+const hiddenScore = (arr, c) => { const p = vtx(arr, c); let s = 0; for (let k = 0; k < NX * NY; k++) { const q = vtx(arr, k); if (Math.abs(k % NX - c % NX) + Math.abs(((k / NX) | 0) - ((c / NX) | 0)) < 4) continue; if (Math.hypot(q.x - p.x, q.z - p.z) < .045 && q.y > p.y + .01) s++; } return s; };
+const CS = CORNERS.map(c => [c, hiddenScore(PILE, c)]).sort((a, b) => b[1] - a[1]);
+const HIDC = CS[0][0];                                 // the most covered corner
+const VISC = CS.slice().reverse().find(([c]) => c !== HIDC)[0];
+// ---- sim 2: pull a visible corner toward the robot — the whole towel follows ----
+TGT.corner1 = vtx(PILE, VISC).add(V(0, .015, 0));
+const P1 = TGT.corner1.clone(), P2 = V(lerp(P1.x, .0, .5), TY + .3, TZ - .42);
+TGT.pullPath = t => P1.clone().lerp(P2, sm(26.95, 29.0, t)).add(V(0, .03 * Math.sin(sm(26.95, 29.0, t) * Math.PI), 0));
+S.setFrom(PILE);
+const rec2 = record(S, 26.0, 31.0, (t, s) => { if (t > 26.9 && t < 29.4) s.pins.set(VISC, pinFromHand('R', t)); else s.pins.clear(); });
+const PILE2 = rec2.last;
+// ---- sim 3: the learned fold — lift from the heap (top point), grab the lowest point, re-grasp 2 corners, spread, lay it on the table ----
+let top = 0; for (let k = 0; k < NX * NY; k++) if (PILE2[k * 3 + 1] > PILE2[top * 3 + 1]) top = k;
+TGT.top = vtx(PILE2, top).add(V(0, .012, 0));
+const LIFT = V(-.05, 1.48, TZ - .3);
+const CA = IDX(0, 0), CB = IDX(NX - 1, 0);            // the two corners of one long edge (re-grasp targets)
+const HANG_R = V(-.33, 1.42, TZ - .3), HANG_L = V(.33, 1.42, TZ - .3);
+const LAY_R = V(-.33, TY + .03, TZ + .3), LAY_L = V(.33, TY + .03, TZ + .3);
+let lowestAt40 = null, lowK = 0, caAt, cbAt;
+TGT.foldR = t => { if (t < 39.3) return TGT.restR.clone().lerp(TGT.top, sm(38.7, 39.3, t));
+  if (t < 40.75) return TGT.top.clone().lerp(LIFT, sm(39.35, 40.0, t));
+  if (t < 41.6) return LIFT.clone().lerp(HANG_R, sm(40.8, 41.4, t));
+  if (t < 42.5) { const k = sm(41.6, 42.35, t); return HANG_R.clone().lerp(LAY_R, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
+  return TGT.foldPt ? TGT.foldPt(t, 'R') : LAY_R; };
+TGT.foldL = t => { if (t < 40.08 || !lowestAt40) return TGT.restL;
+  if (t < 40.75) return TGT.restL.clone().lerp(lowestAt40, sm(40.08, 40.4, t));
+  if (t < 41.6) return lowestAt40.clone().lerp(HANG_L, sm(40.8, 41.4, t));
+  if (t < 42.5) { const k = sm(41.6, 42.35, t); return HANG_L.clone().lerp(LAY_L, k).add(V(0, .12 * Math.sin(k * Math.PI), -.2 * Math.sin(k * Math.PI))); }
+  return TGT.foldPt ? TGT.foldPt(t, 'L') : LAY_L; };
+S.setFrom(PILE2);
+const rec3 = record(S, 38.6, 42.55, (t, s) => {
+  if (t >= 40.08 && !lowestAt40) { let lo = 0; for (let k = 0; k < NX * NY; k++) if (s.p[k * 3 + 1] < s.p[lo * 3 + 1]) lo = k; lowK = lo; lowestAt40 = vtx(s.p, lo); }
+  s.pins.clear();
+  if (t > 39.3 && t < 40.8) s.pins.set(top, pinFromHand('R', t));
+  if (t > 40.4 && t < 40.8) s.pins.set(lowK, pinFromHand('L', t));
+  if (t >= 40.8 && t < 42.45) { // re-grasp: the two long-edge corners slide into the hands over .35 s
+    if (!caAt) { caAt = vtx(s.p, CA); cbAt = vtx(s.p, CB); }
+    const k = sm(40.8, 41.15, t); poseAt(t, 'sim'); const hr = gripPt('R'), hl = gripPt('L');
+    s.pins.set(CA, caAt.clone().lerp(hr, k)); s.pins.set(CB, cbAt.clone().lerp(hl, k)); }
+});
+const LAID = rec3.last;
+// ---- analytic finish: flatten, fold in half (long), fold again (short) — 42.5 → 44.5 ----
+const FOLD0 = V(.1, TY + .013, TZ + .02);
+const flatPos = (i, j) => V(FOLD0.x + (i / (NX - 1) - .5) * LX, FOLD0.y, FOLD0.z + (j / (NY - 1) - .5) * LY);
+function foldedPos(i, j, f1, f2) {           // f1: right half over left (x), f2: front half over back (z); each 0..1
+  let p = flatPos(i, j); const lift = .006;
+  { const cx = FOLD0.x, x = p.x - cx; if (x > 0) { const a = Math.PI * sm(0, 1, f1); const r = .006; p = V(cx + Math.cos(a) * x - Math.sin(a) * r * 0, p.y + Math.sin(a) * x + (1 - Math.cos(a)) * lift * 1.6, p.z); } }
+  { const cz = FOLD0.z, z = p.z - cz; if (z < 0) { const a = Math.PI * sm(0, 1, f2); const y0 = p.y - FOLD0.y; p = V(p.x, FOLD0.y + Math.sin(a) * (-z) + Math.cos(a) * y0 + (1 - Math.cos(a)) * (y0 + .012), cz + Math.cos(a) * z - Math.sin(a) * y0 * 0); } }
+  return p; }
+const FT = {fl0: 42.5, fl1: 42.85, f1a: 42.9, f1b: 43.65, f2a: 43.75, f2b: 44.45};
+const tmpArr = new Float32Array(NX * NY * 3);
+function towelAt(t, out) {
+  if (t < 8.8) { out.set(STATE0); return out; }
+  if (t < 26.0) return sample(rec1, t, out);
+  if (t < 31.0 && t < 38.6) { if (t < 31.0) return sample(rec2, t, out); }
+  if (t < 38.6) { out.set(PILE2); return out; }
+  if (t < FT.fl0) return sample(rec3, t, out);
+  const kf = sm(FT.fl0, FT.fl1, t), f1 = clamp((t - FT.f1a) / (FT.f1b - FT.f1a)), f2 = clamp((t - FT.f2a) / (FT.f2b - FT.f2a));
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = IDX(i, j); const q = foldedPos(i, j, f1, f2); out[k * 3] = lerp(LAID[k * 3], q.x, kf); out[k * 3 + 1] = lerp(LAID[k * 3 + 1], q.y, kf); out[k * 3 + 2] = lerp(LAID[k * 3 + 2], q.z, kf); }
+  return out; }
+// hands follow the moving fold corner (analytic)
+TGT.foldPt = (t, side) => { const f1 = clamp((t - FT.f1a) / (FT.f1b - FT.f1a)), f2 = clamp((t - FT.f2a) / (FT.f2b - FT.f2a));
+  if (t < FT.f2a) { const p = foldedPos(side === 'R' ? NX - 1 : NX - 1, side === 'R' ? 0 : NY - 1, f1, 0); return side === 'R' ? p.add(V(0, .03, 0)) : TGT.restL; }
+  const p = foldedPos(NX - 1, 0, 1, f2).lerp(foldedPos(0, 0, 1, f2), .5); return side === 'R' ? p.add(V(-.06, .03, 0)) : p.add(V(.06, .03, 0)); };
+TGT.folded = foldedPos(NX >> 2, NY - 2, 1, 1);
+// learned grasp points on the two other heaps (their highest point)
+const hi = arr => { let b = 0; for (let k = 0; k < NX * NY; k++) if (arr[k * 3 + 1] > arr[b * 3 + 1]) b = k; return vtx(arr, b); };
+TGT.g1pt = hi(recG1.last).add(V(0, .05, 0)); TGT.g2pt = hi(recG2.last).add(V(0, .05, 0));
+// corner of the heap in the point map / hidden-corner shot
+const pileBoundary = (() => { const out = []; for (let i = 0; i < NX; i++) out.push(IDX(i, 0)); for (let j = 1; j < NY; j++) out.push(IDX(NX - 1, j)); for (let i = NX - 2; i >= 0; i--) out.push(IDX(i, NY - 1)); for (let j = NY - 2; j > 0; j--) out.push(IDX(0, j)); return out; })();
+
+// ================= point map (sensing moment, Ziv 30.12) =================
+const PM = new THREE.Group(); scene.add(PM); PM.visible = false;
+const navy = new THREE.Mesh(new THREE.SphereGeometry(13, 32, 16), new THREE.MeshBasicMaterial({color: 0x1a2446, side: THREE.BackSide, depthWrite: false, fog: false})); navy.renderOrder = -5; PM.add(navy);
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 13, 0, 7); x.fill(); const t = new THREE.CanvasTexture(c); return t; })();
+const mapPts = (() => { const P = [], C = [], col = new THREE.Color(), base = new THREE.Color(0x8ea6ff), pale = new THREE.Color(0xdfe6ff);
+  const push = (x, y, z) => { P.push(x, y, z); col.copy(base).lerp(pale, clamp((y - .0) / 1.6)); C.push(col.r, col.g, col.b); };
+  // floor grid around the robot (sparser far away), the table top + legs, the basket, the stack, the tripods, and the towel heap (dense)
+  for (let x = -6; x <= 6; x += .09) for (let z = -4.5; z <= 6; z += .09) { if (rnd(x * 100, z * 100) > .5 - .25 * clamp((Math.hypot(x, z - .5) - 3) / 3)) continue; push(x + (rnd(x, z) - .5) * .04, .0, z + (rnd(z, x) - .5) * .04); }
+  for (let x = -TW / 2; x <= TW / 2; x += .028) for (let z = -TD / 2; z <= TD / 2; z += .028) push(x, TY, TZ + z);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0; y < TY; y += .03) push(sx * (TW / 2 - .08), y, TZ + sz * (TD / 2 - .08));
+  { basket.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(basket); for (let i = 0; i < 900; i++) { const u = rnd(i, 40), v = rnd(i, 41), w = rnd(i, 42); const side = i % 3; push(lerp(b.min.x, b.max.x, side === 0 ? Math.round(u) : u), lerp(b.min.y, b.max.y, side === 1 ? 1 : v), lerp(b.min.z, b.max.z, side === 2 ? Math.round(w) : w)); } }
+  { stack.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(stack); for (let i = 0; i < 500; i++) push(lerp(b.min.x, b.max.x, rnd(i, 50)), lerp(b.min.y, b.max.y, rnd(i, 51) > .4 ? 1 : rnd(i, 52)), lerp(b.min.z, b.max.z, rnd(i, 53))); }
+  for (const g of TRIP) { g.updateMatrixWorld(true); for (let y = 0; y < 1.8; y += .05) { const p = V(0, y, 0).applyMatrix4(g.matrixWorld); push(p.x, p.y, p.z); } }
+  // towel heap: sample triangles of the PILE state
+  const ind = TOW.userData.geo.index.array; let n0 = P.length / 3;
+  for (let i = 0; i < 9000; i++) { const tri = Math.floor(rnd(i, 60) * ind.length / 3) * 3; let a = rnd(i, 61), b = rnd(i, 62); if (a + b > 1) { a = 1 - a; b = 1 - b; }
+    const pa = vtx(PILE, ind[tri]), pb = vtx(PILE, ind[tri + 1]), pc = vtx(PILE, ind[tri + 2]); const p = pa.multiplyScalar(1 - a - b).add(pb.multiplyScalar(a)).add(pc.multiplyScalar(b)); push(p.x, p.y + .004, p.z); }
+  // sort by distance from the robot's head → reveal as a sweep
+  const head = V(0, 1.62, RZ); const idx = [...Array(P.length / 3).keys()].sort((i, j) => Math.hypot(P[i * 3] - head.x, P[i * 3 + 1] - head.y, P[i * 3 + 2] - head.z) - Math.hypot(P[j * 3] - head.x, P[j * 3 + 1] - head.y, P[j * 3 + 2] - head.z));
+  const P2 = new Float32Array(P.length), C2 = new Float32Array(C.length); idx.forEach((s, d) => { for (let k = 0; k < 3; k++) { P2[d * 3 + k] = P[s * 3 + k]; C2[d * 3 + k] = C[s * 3 + k]; } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P2, 3)); g.setAttribute('color', new THREE.BufferAttribute(C2, 3));
+  const m = new THREE.PointsMaterial({size: .016, vertexColors: true, map: dotTex, alphaTest: .4, transparent: false, toneMapped: false, fog: false});
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; PM.add(pts); pts.userData.n = P2.length / 3; return pts; })();
+const towelPts = []; { const ind = TOW.userData.geo.index.array; for (let i = 0; i < 26; i++) towelPts.push(vtx(PILE, ind[Math.floor(rnd(i, 70) * ind.length)])); }
+
+// ================= the living room at sunset (ending) =================
+const HOME = new THREE.Group(); scene.add(HOME); const HO = V(40, 0, 0); HOME.position.copy(HO);
+const HM = {floor: R(0xb08a62, .6), wall: R(0xf1e9dc, .9), wall2: R(0xe4d6c2, .9), frame: R(0xdedad2, .4, .3), rug: R(0x9a8f7f, .95), sofa: R(0x6f7f8c, .9), wood: R(0x8a6446, .6)};
+{ const add = (w, h, d, m, x, y, z) => box(w, h, d, m, x, y, z, HOME);
+  add(6.4, .06, 5.4, HM.floor, 0, -.03, 0).castShadow = false;
+  // back wall with a big window (sunset outside), left wall, right wall half
+  const bz = -2.6; add(1.6, 2.8, .16, HM.wall, -2.4, 1.4, bz); add(1.6, 2.8, .16, HM.wall, 2.4, 1.4, bz); add(3.2, .5, .16, HM.wall, 0, .25, bz); add(3.2, .6, .16, HM.wall, 0, 2.5, bz);
+  add(3.24, .06, .2, HM.frame, 0, .5, bz); add(3.24, .06, .2, HM.frame, 0, 2.2, bz); for (const x of [-1.6, 0, 1.6]) add(.06, 1.7, .2, HM.frame, x, 1.35, bz);
+  add(.16, 2.8, 5.4, HM.wall2, -3.2, 1.4, 0); add(.16, 2.8, 2.2, HM.wall2, 3.2, 1.4, -1.6);
+  add(6.4, .14, 5.4, HM.wall, 0, 2.87, 0).castShadow = false; }
+// sunset outside: gradient sky + Tel-Aviv-ish blocks + sea line
+{ const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#5a6fa8'); g.addColorStop(.45, '#e9a77b'); g.addColorStop(.7, '#f6c48a'); g.addColorStop(1, '#f3b27a'); x.fillStyle = g; x.fillRect(0, 0, 1024, 512);
+  x.fillStyle = 'rgba(40,46,70,.85)'; for (let i = 0; i < 26; i++) { const w = 30 + rnd(i, 1) * 70, h = 60 + rnd(i, 2) * 180; x.fillRect(rnd(i, 3) * 1024, 512 - h, w, h); }
+  x.fillStyle = 'rgba(255,220,170,.8)'; for (let i = 0; i < 90; i++) x.fillRect(rnd(i, 5) * 1024, 512 - rnd(i, 6) * 200, 4, 5);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const sky = new THREE.Mesh(new THREE.PlaneGeometry(16, 8), new THREE.MeshBasicMaterial({map: tx, fog: false, toneMapped: true}));
+  sky.position.set(0, 2.2, -7); HOME.add(sky); }
+const hprop = async (n, o) => prop(n, {...o, x: o.x + HO.x, z: o.z + HO.z, p: scene}).then(m => { HOME.attach(m); return m; });
+const sofa = await hprop('home/loungeSofa', {fit: 2.3, x: 0, z: -1.75});
+sofa.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setHex(0x6f7f8c); m.material.userData.real = true; } });
+const ctab = await hprop('home/tableCoffee', {fit: 1.1, x: 0, z: -.35});
+const CTY = new THREE.Box3().setFromObject(ctab).max.y;
+await hprop('home/lampRoundFloor', {h: 1.6, x: -1.65, z: -2.1});
+await hprop('home/pottedPlant', {h: 1.1, x: 2.55, z: -2.1});
+await hprop('home/bookcaseOpenLow', {h: .8, x: -2.85, z: .4, ry: Math.PI / 2}).catch(() => null);
+{ const r = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.9).rotateX(-Math.PI / 2), HM.rug); r.position.set(0, .018, -.6); r.receiveShadow = true; HOME.add(r); }
+const hput = async (n, x, y, z, ry = 0) => { const o = (await st.model(n)).object; scene.add(o); o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.set(HO.x + x - (b.min.x + b.max.x) / 2, y - b.min.y, HO.z + z - (b.min.z + b.max.z) / 2); HOME.attach(o); return o; };
+const hbasket = await hput('everyday/laundryBasketFull', 1.45, .02, -1.05, -.3);
+const hstack = await hput('everyday/towelStack', .3, CTY + .002, -.4, .1);
+const hstackParts = [0, 1, 2, 3].map(i => J(hstack, 'towel' + i)).filter(Boolean);
+const lampL = new THREE.PointLight(0xffc488, 3.2, 6, 1.6); lampL.position.set(HO.x - 1.65, 1.5, -2.1); scene.add(lampL);
+const winL = new THREE.SpotLight(0xffb070, 30, 14, .7, .7, 1.2); winL.position.set(HO.x - .5, 2.4, -5); winL.target.position.set(HO.x + .2, .3, -.6); scene.add(winL, winL.target);
+// mom on the sofa folding a small towel on her lap
+const mom = await M('people/mannequin-sit');
+const momTow = towelMesh(towelMat.clone(), towelBack); scene.add(momTow); momTow.children[0].material.color.setHex(0xf4e0d6);
+
+// ================= look =================
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [ROB, spare], people: [], focus: V(0, 1, TZ - .3), exposure: .8});
+scene.traverse(o => { if (o.isMesh && o.material && o.material === MAT.led) o.castShadow = false; });
+dressPerson(mom, {...CAST.mom, shirt: 0x5f7fa6, pants: 0x3a3f4a, hair: 0x3a2618, hairStyle: 'long'});
+{ const b = new THREE.Box3().setFromObject(mom); mom.scale.multiplyScalar(1.22 / (b.max.y - b.min.y)); mom.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(mom);
+  const sb = new THREE.Box3().setFromObject(sofa); const seatY = sb.min.y + (sb.max.y - sb.min.y) * .42; mom.position.set(HO.x - .25, mom.position.y - b2.min.y + seatY - .25, HO.z - 1.45); mom.rotation.y = 0; }
+TOW.children.forEach(m => m.castShadow = true); [G1, G2].forEach(g => g.children.forEach(m => m.castShadow = false));
+
+// ================= cards =================
+const CK = {}; // live state for card drawings
+const jointsDraw = (c, t, r) => { const {x, y, w, h, p} = r; const rows = [['כתף', CK.sh], ['מרפק', CK.el], ['ירך', CK.hip], ['ברך', CK.knee]];
+  c.direction = 'rtl'; c.textBaseline = 'middle'; rows.forEach(([n, v], i) => { const yy = y + h * (.13 + i * .25); c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.roundRect(x, yy - h * .1, w, h * .2, 3 * p); c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'right'; c.font = `700 ${9 * p}px Rubik`; c.fillText(n, x + w - 4 * p, yy); c.fillStyle = ACC; c.textAlign = 'left'; c.font = `800 ${10 * p}px Rubik`; c.direction = 'ltr'; c.fillText(`${Math.round(Math.abs(v || 0))}°`, x + 4 * p, yy); c.direction = 'rtl'; }); };
+const JC = glassCard(st, {w: .27, h: .27, title: 'יודע כל מפרק', draw: jointsDraw});
+const ruleDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = `800 ${13 * p}px Rubik`;
+  c.fillText('"תתפוס בפינה"', x + w / 2, y + h * .42); const k = sm(0, 1, CK.strike || 0); if (k > 0) { c.strokeStyle = '#f0502a'; c.lineWidth = 2.6 * p; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + w * .08, y + h * .44); c.lineTo(x + w * (.08 + .84 * k), y + h * .44); c.stroke(); }
+  c.fillStyle = ACC; c.font = `800 ${15 * p}px Rubik`; c.globalAlpha = sm(0, 1, CK.q || 0); c.fillText('?', x + w / 2, y + h * .86); c.globalAlpha = 1; };
+const RC = glassCard(st, {w: .27, h: .17, title: 'חוק', draw: ruleDraw});
+const rulesDraw = (c, t, r) => { const {x, y, w, h, p} = r; const L = ['אם הפינה למעלה...', 'אם היא מקופלת...', 'אם היא מתחת...', 'אם היא נופלת...']; c.direction = 'rtl'; c.textBaseline = 'middle';
+  L.forEach((s, i) => { const yy = y + h * (.12 + i * .25); c.globalAlpha = 1 - .55 * sm(0, 1, (CK.rules || 0) * 4 - i); c.fillStyle = '#fff'; c.textAlign = 'right'; c.font = `600 ${8.6 * p}px Rubik`; c.fillText(s, x + w - 3 * p, yy);
+    const k = sm(0, 1, (CK.rules || 0) * 4 - i); if (k > 0) { c.strokeStyle = '#f0502a'; c.lineWidth = 2 * p; c.beginPath(); c.moveTo(x + w - 3 * p, yy); c.lineTo(x + w - 3 * p - (w - 6 * p) * k, yy); c.stroke(); } }); c.globalAlpha = 1; };
+const RSC = glassCard(st, {w: .27, h: .25, title: 'בלי חוקים', draw: rulesDraw});
+const netDraw = (c, t, r) => { const {x, y, w, h, p} = r; const Ls = [3, 5, 5, 2]; const P = Ls.map((n, l) => [...Array(n).keys()].map(i => [x + w * (.1 + l * .27), y + h * ((i + 1) / (n + 1))]));
+  const k = CK.net || 0; c.lineWidth = .5 * p;
+  for (let l = 0; l < 3; l++) for (const a of P[l]) for (const b of P[l + 1]) { const on = .15 + .6 * clamp(Math.sin(t * 3 + a[1] * .02 + b[1] * .03 + l) * .5 + .5) * k; c.strokeStyle = `rgba(142,166,255,${on})`; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); }
+  P.flat().forEach(([px, py], i) => { c.fillStyle = (Math.sin(t * 4 + i) > .2 && k > .3) ? ACC : '#fff'; c.beginPath(); c.arc(px, py, 2.4 * p, 0, 7); c.fill(); }); };
+const NC = glassCard(st, {w: .27, h: .2, title: 'הרשת לומדת', draw: netDraw});
+const timeDraw = (c, t, r) => { const {x, y, w, h, p} = r; const k = sm(0, 1, CK.time || 0); c.direction = 'rtl'; c.textBaseline = 'middle';
+  [['רובוט', 1, ACC], ['אתם', .3, '#ffffff']].forEach(([n, len, col], i) => { const yy = y + h * (.3 + i * .45); c.fillStyle = '#fff'; c.textAlign = 'right'; c.font = `700 ${9 * p}px Rubik`; c.fillText(n, x + w, yy);
+    c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.roundRect(x, yy - h * .1, w * .7, h * .2, 3 * p); c.fill(); c.fillStyle = col; c.beginPath(); c.roundRect(x + w * .7 * (1 - len * k), yy - h * .1, w * .7 * len * k, h * .2, 3 * p); c.fill(); }); };
+const TC = glassCard(st, {w: .27, h: .18, title: 'זמן לקיפול', draw: timeDraw});
+
+// ================= frame =================
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const tw = new Float32Array(NX * NY * 3);
+const camVP = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+const momTowel = (t, out) => { // she folds a towel on her lap, loops every ~1.6 s
+  const ph = ((t - 52.3) / 1.55) % 1, cyc = Math.floor((t - 52.3) / 1.55); const f1 = sm(.12, .45, ph), f2 = sm(.5, .82, ph);
+  const s = .62, base = V(HO.x - .25, 0, HO.z - 1.08);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const kk = IDX(i, j); let px = (i / (NX - 1) - .5) * LX * s, pz = (j / (NY - 1) - .5) * LY * s, py = 0;
+    if (px > 0) { const a = Math.PI * f1; const xx = px; px = Math.cos(a) * xx; py = Math.sin(a) * xx + .004 * f1; }
+    if (pz < 0) { const a = Math.PI * f2; const zz = pz, yy = py; pz = Math.cos(a) * zz - Math.sin(a) * 0; py = Math.sin(a) * (-zz) + Math.cos(a) * yy + .005 * f2; }
+    out[kk * 3] = base.x + px; out[kk * 3 + 1] = MOMLAP + py + .012 * Math.sin(i * .5 + j * .7) * (1 - f1); out[kk * 3 + 2] = base.z + pz; } return cyc; };
+let MOMLAP = .62;
+{ mom.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(mom); MOMLAP = b.min.y + (b.max.y - b.min.y) * .48; }
+st.frame(t => {
+  // ---------- robot + towel ----------
+  poseAt(t); ROB.updateMatrixWorld(true);
+  towelAt(t, tw); TOW.userData.set(tw);
+  // ghosts: other lifts, other heaps (9.9 → 12.5), then the two other heaps come back solid (44.6 → 47.5)
+  const ga = win(t, 10.2, 12.45, .3) * .5; const gpos = new Float32Array(NX * NY * 3);
+  G1.visible = G2.visible = ga > .01; if (G1.visible) { G1.userData.set(sample(recG1, t, gpos)); const g2 = new Float32Array(NX * NY * 3); G2.userData.set(sample(recG2, t, g2)); gmats.forEach(([a, b]) => { a.opacity = b.opacity = ga; }); }
+  const hk = win(t, 44.55, 47.45, .25); H1.visible = H2.visible = hk > .02; if (H1.visible) { H1.userData.set(recG1.last); H2.userData.set(recG2.last); }
+  // see-through towel for the hidden-corner beat
+  const xr = win(t, A[11] - .1, B[12] + .3, .3); towelMat.transparent = xr > .01; towelMat.opacity = 1 - .55 * xr; towelMat.depthWrite = xr < .5; towelBack.transparent = towelMat.transparent; towelBack.opacity = towelMat.opacity; towelBack.depthWrite = towelMat.depthWrite;
+  towelMat.needsUpdate = towelBack.needsUpdate = (t > A[11] - .2 && t < B[12] + .5);
+  // ---------- point map (A[13] → A[15]) ----------
+  const inMap = t > A[13] + .05 && t < A[15] - .05;
+  PM.visible = inMap; HALL.visible = TABLE.visible = dwFrame.visible = !inMap; TOW.visible = !inMap;
+  for (const o of scene.children) { if (o === PM || o === BASE || o.isLight || o === TOW || o === G1 || o === G2 || o === H1 || o === H2 || (o.name || '').startsWith('card:') || o === HOME || o === mom || o === momTow || o.isCamera) continue; if (o.userData.vis0 === undefined) o.userData.vis0 = o.visible; o.visible = inMap ? false : o.userData.vis0; }
+  if (inMap) mapPts.geometry.setDrawRange(0, Math.floor(mapPts.userData.n * (.35 + .65 * sm(A[13], A[13] + 1.0, t))));
+  // ---------- home vs lab ----------
+  const atHome = t >= CUT1 && t < CUT2;
+  HOME.visible = mom.visible = momTow.visible = atHome; lampL.visible = winL.visible = atHome;
+  // mom
+  if (atHome) { const cyc = momTowel(t, tw); momTow.userData.set(tw); hstackParts.forEach((p, i) => p.visible = i < 1 + Math.min(3, Math.max(0, cyc))); hbasket.scale.setScalar(1);
+    const ph = ((t - 52.3) / 1.55) % 1; const arm = Math.sin(ph * Math.PI * 2);
+    if (!mom.userData.r0) { mom.userData.r0 = {}; for (const n of ['shoulderL', 'shoulderR', 'elbowL', 'elbowR']) mom.userData.r0[n] = J(mom, n).quaternion.clone(); }
+    for (const n in mom.userData.r0) J(mom, n).quaternion.copy(mom.userData.r0[n]);
+    // hands at the towel: right hand on the moving fold corner, left hand holding the near edge
+    const cR = vtx(tw, IDX(NX - 1, ph < .5 ? 0 : NY - 1)), cL = vtx(tw, IDX(0, 0)).lerp(vtx(tw, IDX(0, NY - 1)), .5);
+    reachRig(mom, 'shoulderR', 'elbowR', 'handR', cR.add(V(0, .04, 0))); reachRig(mom, 'shoulderL', 'elbowL', 'handL', cL.add(V(0, .04, 0)));
+    { const hd = J(mom, 'head'); if (hd) hd.rotation.set(.38, .05 * Math.sin(t * .7), 0); } setExpression(mom, t > A[33] ? 'smile' : 'calm'); }
+  // ---------- camera ----------
+  const T0 = V(0, TY, TZ);
+  const HD = W3(J(ROB, 'head'));
+  const EYE0 = [[4.3, 1.6, .75], [0, 1.85, -.12]];
+  const EYE0b = [[3.9, 1.6, 1.3], [0, 1.35, .1]];
+  const STUCK = [[1.9, 1.75, 3.4], [0, 1.1, .8]];
+  const WHY = [[-2.0, 2.8, 4.0], [0, 1.0, .6]];
+  const RIG = [[-4.3, 1.7, 1.7], [0, 1.5, .3]];
+  const RIGb = [[-3.6, 2.2, -2.5], [0, 1.5, .3]];
+  const RIGc = [[3.3, 1.8, -2.9], [0, 1.35, .4]];
+  const LIFT1 = [[1.9, 1.85, 3.5], [-.05, 1.2, .85]];
+  const DROP = [[0, 2.4, 4.7], [0, 1.0, 1.0]];
+  const DROPb = [[.25, 2.6, 4.5], [0, .95, 1.05]];
+  const pc = vtx(PILE, IDX(NX >> 1, NY >> 1));
+  const PILEV = [[pc.x + .75, 1.7, 2.65], [pc.x, TY + .05, pc.z]];
+  const HC = vtx(PILE, HIDC);
+  const HIDV = [[HC.x + .4, 1.5, HC.z + 1.25], [HC.x, TY + .03, HC.z]];
+  const HIDVb = [[HC.x - .3, 1.45, HC.z + 1.2], [HC.x, TY + .03, HC.z]];
+  const MAP1 = [[-2.3, 2.9, 3.7], [0, .9, .6]];
+  const MAP2 = [[2.7, 2.3, 3.3], [0, 1.0, .7]];
+  const MAP3 = [[1.7, 2.75, 2.75], [pc.x * .5, TY, (pc.z + RZ) * .5]];
+  const PULL = [[2.0, 1.65, 3.0], [0, TY + .15, .9]];
+  const PULLb = [[1.6, 1.55, 3.2], [-.1, TY + .2, .85]];
+  const RH = [[-1.0, .8, 2.6], [0, 1.55, .25]];
+  const WALLb = [[2.4, 1.75, 2.4], [-1.0, 1.7, -2.4]];
+  const WALL = [[1.6, 1.7, 2.6], [-1.5, 2.1, -3.4]];
+  const FOLD1 = [[1.5, 1.95, 3.6], [0, 1.2, .85]];
+  const FOLD2 = [[-.9, 1.75, 3.6], [0, 1.25, .8]];
+  const FOLD3 = [[.6, 2.3, 3.45], [.05, 1.12, TZ - .15]];
+  const HEAPS = [[0, 2.55, 4.5], [0, TY, TZ]];
+  const HEAPSb = [[.25, 2.45, 4.3], [0, TY, TZ]];
+  const SLOW = [[-1.6, 1.75, 3.4], [0, 1.1, .9]];
+  const SLOWb = [[-1.35, 1.6, 3.6], [0, 1.05, .9]];
+  const H0 = [[HO.x + 2.3, 1.5, 3.3], [HO.x - .2, .8, -1.2]];
+  const H1c = [[HO.x + 1.3, 1.3, 2.4], [HO.x - .25, .72, -1.25]];
+  const H2c = [[HO.x - .8, 1.2, 1.1], [HO.x - .25, .68, -1.25]];
+  const ENDC = [[4.0, 1.6, 1.95], [0, 1.3, .6]];
+  const kfLab = [k(0, EYE0), k(A[1] - .1, EYE0b), k(A[1] + .45, STUCK), k(B[1] + .1, STUCK), k(A[2] + .35, WHY), k(B[2], WHY),
+    k(A[3] + .35, RIG), k(A[4] + .3, RIGb), k(A[5] + .2, RIGc), k(B[5], RIGc),
+    k(A[6] + .3, LIFT1), k(B[6] + .3, LIFT1), k(A[7] + .4, DROP), k(B[8], DROPb),
+    k(A[9] + .35, PILEV), k(B[10], PILEV), k(A[11] + .3, HIDV), k(B[12], HIDVb),
+    k(A[13] + .3, MAP1), k(B[13], MAP1), k(A[14] + .4, MAP2), k(A[14] + 2.2, MAP3), k(B[14], MAP3),
+    k(A[15] + .3, PULL), k(B[17], PULLb), k(A[18] + .3, RH), k(B[18], RH),
+    k(A[19] + .4, WALLb), k(B[19], WALLb), k(A[20] + .3, WALL), k(B[21], WALL),
+    k(A[22] + .25, FOLD1), k(A[23] + .2, FOLD2), k(A[25] + .1, FOLD3), k(B[27], FOLD3),
+    k(A[28] + .2, HEAPS), k(B[28], HEAPSb), k(A[29] + .3, SLOW), k(B[30], SLOWb), k(B[30] + .3, SLOWb),
+    k(CUT2 + .01, ENDC), k(END, ENDC)];
+  const kfHome = [k(CUT1, H0), k(B[31], H1c), k(A[33] + .1, H2c), k(B[33], H2c), k(CUT2, H2c)];
+  const kf = atHome ? kfHome : kfLab;
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards (fixed ~1.9 m from the camera, ≤ 1/3 of the frame) ----------
+  const D = 1.9;
+  CK.sh = THREE.MathUtils.radToDeg(new THREE.Euler().setFromQuaternion(REST.shoulderR.clone().invert().multiply(J(ROB, 'shoulderR').quaternion)).x);
+  CK.el = THREE.MathUtils.radToDeg(new THREE.Euler().setFromQuaternion(REST.elbowR.clone().invert().multiply(J(ROB, 'elbowR').quaternion)).x);
+  CK.hip = THREE.MathUtils.radToDeg(new THREE.Euler().setFromQuaternion(REST.hipR.clone().invert().multiply(J(ROB, 'hipR').quaternion)).x);
+  CK.knee = THREE.MathUtils.radToDeg(new THREE.Euler().setFromQuaternion(REST.kneeR.clone().invert().multiply(J(ROB, 'kneeR').quaternion)).x);
+  JC.set(t, {show: win(t, A[5] - .2, B[5] + .3, .3), pos: camVP(cp, ct, D, D * .1, D * .2), face: cp, target: W3(J(ROB, 'kneeR'))});
+  CK.strike = sm(A[10] - .1, A[10] + .5, t); CK.q = sm(A[10], A[10] + .4, t);
+  RC.set(t, {show: win(t, A[9] - .1, B[10] + .25, .3), pos: camVP(cp, ct, D, D * .1, D * .21), face: cp, target: null});
+  CK.rules = sm(A[19] + .3, B[19], t); RSC.set(t, {show: win(t, A[19], B[19] + .25, .3), pos: camVP(cp, ct, D, -D * .1, D * .2), face: cp, target: null});
+  CK.net = sm(A[21], B[21], t); NC.set(t, {show: win(t, A[21] - .2, B[21] + .3, .3), pos: camVP(cp, ct, D, D * .1, D * .21), face: cp, target: HD});
+  CK.time = sm(A[30], A[30] + 1.6, t); TC.set(t, {show: win(t, A[30] - .2, B[30] + .3, .3), pos: camVP(cp, ct, D, D * .1, D * .21), face: cp, target: null});
+  DW.k = sm(A[20] - .3, B[20], t); DWS.update(t);
+  // ---------- look ----------
+  PL.update(t, ct);
+  const rh = win(t, A[18] - .05, B[18] + .2, .3);
+  st.renderer.toneMappingExposure *= (1 - .5 * (1 - sm(.6, 2.8, t))) * (1 - .25 * rh) * (atHome ? .74 : 1);
+  hallLights.forEach(L => L.intensity = L.userData.i0 ?? (L.userData.i0 = L.intensity));
+  let fov = 44 - 4 * win(t, A[11], B[12], .4) + 6 * win(t, A[13], B[14], .5) + 6 * win(t, A[18], B[18], .3);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    JC.leader(t2); NC.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx_, dy_) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx_)), Math.max(470, Math.min(1130, y + dy_)), lab, x, y, win(t2, a, b, .25), 44); };
+    const dot = (v, al, r = 9, col = ACC) => { if (al < .01) return; const [x, y, z] = PJ(v); if (z > 1) return; c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(142,166,255,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r * 2 + 3 * Math.sin(t2 * 4), 0, 7); c.stroke(); c.restore(); };
+    // joint skeleton during the slow-mo flip (rigid body, every joint known)
+    { const al = win(t2, A[3] + .1, B[5] + .3, .3); if (al > .01) { const ch = [['head', 'neck', 'torso', 'pelvis'], ['shoulderL', 'elbowL', 'wristL'], ['shoulderR', 'elbowR', 'wristR'], ['hipL', 'kneeL', 'ankleL'], ['hipR', 'kneeR', 'ankleR'], ['shoulderL', 'torso', 'shoulderR'], ['hipL', 'pelvis', 'hipR']];
+      c.save(); c.globalAlpha = al; c.strokeStyle = ACC; c.lineWidth = 5; c.lineCap = 'round'; for (const cn of ch) { c.beginPath(); cn.forEach((n, i) => { const [x, y] = PJ(W3(J(ROB, n))); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }
+      for (const n of JN.concat(['wristL', 'wristR'])) { const [x, y] = PJ(W3(J(ROB, n))); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); c.fillStyle = ACC; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); } c.restore(); }
+      tag(W3(J(ROB, 'torso')).add(V(0, .2, 0)), 'גוף קשיח', A[4] - .1, B[4] + .3, 200, -170); }
+    // corners of the heap: 3 visible, 1 hidden under the folds
+    { const al = win(t2, A[11] - .15, B[12] + .3, .3); for (const cI of CORNERS) { const p = vtx(PILE, cI); const hid = cI === HIDC; dot(p, al * (hid ? 1 : .55), hid ? 11 : 7, hid ? DEEP : ACC); }
+      tag(vtx(PILE, HIDC), 'הפינה', A[11] + .1, B[12] + .3, -200, -190); }
+    tag(vtx(STATE0, C0), 'מגבת', A[1] + .15, B[1] + .4, -170, -170);
+    tag(vtx(tw, IDX(NX >> 1, NY >> 1)), 'בכל פעם אחרת', A[8] - .1, B[8] + .3, -170, -230);
+    // point map: camera rays from the head + guessed edges with '?'
+    if (inMap) { const hp = HD.clone().add(V(0, .05, .1)); const al = win(t2, A[13] + .2, A[15] - .1, .3);
+      c.save(); c.globalAlpha = al * .55; c.strokeStyle = ACC; c.lineWidth = 3; const [hx, hy] = PJ(hp); towelPts.forEach((p, i) => { if ((i + Math.floor(t2 * 8)) % 3) return; const [x, y, z] = PJ(p); if (z > 1) return; c.beginPath(); c.moveTo(hx, hy); c.lineTo(x, y); c.stroke(); }); c.restore();
+      const ge = sm(A[14] + .2, A[14] + 1.6, t2); if (ge > 0) { c.save(); c.globalAlpha = al; c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.setLineDash([14, 11]); c.lineDashOffset = -t2 * 40; c.beginPath(); let first = true;
+        const nb = Math.floor(pileBoundary.length * ge); for (let i = 0; i < nb; i++) { const [x, y, z] = PJ(vtx(PILE, pileBoundary[i]).add(V(0, .01, 0))); if (z > 1) { first = true; continue; } first ? c.moveTo(x, y) : c.lineTo(x, y); first = false; } c.stroke(); c.restore();
+        [7, 30, 52, 70].forEach((bi, i) => { const p = vtx(PILE, pileBoundary[bi % pileBoundary.length]); const [x, y, z] = PJ(p.add(V(0, .05, 0))); const a2 = win(t2, A[14] + .5 + i * .35, B[14] + .2, .2); if (z > 1 || a2 < .01) return;
+          c.save(); c.globalAlpha = a2 * al; c.fillStyle = 'rgba(16,20,36,.9)'; c.beginPath(); c.arc(x, y - 40, 30, 0, 7); c.fill(); c.strokeStyle = ACC; c.lineWidth = 3; c.stroke(); c.fillStyle = '#fff'; c.font = '800 40px Rubik'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y - 38); c.restore(); }); }
+      tag(hp, 'המצלמות שלו', A[13] + .1, B[13] + .3, 220, -150); }
+    // pull: the whole towel moves (highlight the pulled corner + arrow trail)
+    { const al = win(t2, A[16], B[17] + .3, .3); if (al > .01) { const p = vtx(tw, VISC); dot(p, al); tag(p, 'מושך פינה', A[16] + .1, B[16] + .3, 210, -180); tag(vtx(tw, IDX(NX >> 1, NY >> 1)), 'הכל זז', A[17] - .1, B[17] + .3, -200, 160); } }
+    // data wall → robot: dashed flow
+    { const al = win(t2, A[20] + .2, B[21] + .3, .3); if (al > .01) { dwFrame.updateMatrixWorld(true); const a = V(0, 0, .02).applyMatrix4(DWS.mesh.matrixWorld); const [x0, y0, z0] = PJ(a), [x1, y1, z1] = PJ(HD); if (z0 < 1 && z1 < 1) { c.save(); c.globalAlpha = al; c.strokeStyle = ACC; c.lineWidth = 6; c.setLineDash([18, 14]); c.lineDashOffset = -t2 * 90; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); }
+      tag(V(-1.7, 3.45, -3.6), 'המון דוגמאות', A[20] + .1, B[20] + .3, 0, -120); } }
+    // learned steps
+    { const gR = gripPt('R'), gL = gripPt('L');
+      tag(gR, 'להרים', A[22], B[22] + .1, 200, -170); tag(gL, 'להפריד', A[23] - .05, B[23] + .1, -200, -170);
+      if (t2 > A[24] - .1 && t2 < B[24] + .3) { dot(vtx(tw, CA), win(t2, A[24] - .1, B[24] + .3, .2)); dot(vtx(tw, CB), win(t2, A[24] - .1, B[24] + .3, .2)); }
+      tag(vtx(tw, CA), 'פינה', A[24] - .05, B[24] + .2, 200, -150); tag(FOLD0.clone().add(V(0, .05, 0)), 'לקפל', A[25] - .05, B[26] + .5, -200, -160); }
+    // the other heaps: learned grasp point on each
+    { const a1 = win(t2, 45.3, 47.3, .2), a2 = win(t2, 46.25, 47.3, .2); dot(TGT.g1pt.clone().add(V(0, -.04, 0)), a1); dot(TGT.g2pt.clone().add(V(0, -.04, 0)), a2);
+      tag(TGT.g1pt, 'נופלת אחרת', A[28], B[28] + .2, -190, -190); tag(TGT.g2pt, 'יודע מה לעשות', 46.2, B[28] + .3, 190, -190); }
+    // home: the stack grows
+    if (atHome) tag(V(HO.x + .3, CTY + .25, -.4), 'בכמה דקות', A[31] + .8, B[31] + .3, 160, -170);
+  }};
+});
+st.ready();
+</script></body></html>

@@ -1,5 +1,5 @@
 {
- "next_episode": 63,
+ "next_episode": 64,
  "episodes": [
   {
    "n": 1,
@@ -1000,6 +1000,28 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2027-01-02 18:00 Israel IG 6b34b0f183506ddadd23efae / FB 6b34b0f1f825697b22a47a7a / TikTok 6b34b0f2ee76f8b08e5af46a (nightly build 30.12, Ziv pre-approved 16.12). 53.2 s, occ + QA PASS (loop WARN). Fresh world: Israeli neighbourhood on a clear winter late morning — city kit corner (varyCity seed 62) + cafe/storefront/bauhaus, long street of stone blocks, ficus/palms; grandpa's 3-storey home with a ground-floor apartment cutaway. Generic GPS insole (x-ray: GPS, SIM, battery), route home dissolving (hook), phone left on the table, virtual-fence wall + dashed ring, satellites → shoe, report hop to a roof mast, pin + app alert when he leaves, brain with memory/map regions + 'map of surroundings' card, landmarks turning to '?', insole on a charger, daughter drives to him (route line), waves at the end. Cards: באפליקציה / מפה של הסביבה / טעינה. Buffer asset 6b34b0d62a84d7a2711e7e91. Caption factcheck 30.12 OK (2 soft fixes applied). DM: episodes/ep062-gpsinsole/dm.md. Media: media-ep062-gpsinsole."
+  },
+  {
+   "id": 63,
+   "badge": 63,
+   "slug": "ep063-laundry",
+   "date": "2027-01-03",
+   "status": "scheduled",
+   "scheduled": "2027-01-03 18:00 Israel",
+   "format": "long",
+   "look": "pro-v3",
+   "light": "pro",
+   "camera": "v2",
+   "frame0": "eye",
+   "type": "deep-robot",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם נותנים לרובוט לקפל לכם את הכביסה? כן או לא",
+    "keyword": "מגבת",
+    "biti": []
+   },
+   "posted": "scheduled Buffer 2027-01-03 18:00 Israel IG 6b360241897ea29066eef738 / FB 6b3602421ce30ac4b756dc33 / TikTok 6b3602425871fb99d5ba8ee1 (nightly build 31.12, Ziv pre-approved 16.12). 62.6 s, occ + QA PASS (loop WARN). Fresh world: humanoid R&D test hall (concrete, clerestory windows, trusses, flip mat, folding table with table-clamp cameras, 'examples' data wall) + Israeli living room at sunset (mom folding on the sofa). pro/humanoid backflip (hook mid-air) + slow-mo replay with joint skeleton + card; own cloth sim (cloth.js, pre-simulated): lift by corner + drop, 2 ghost drops = 3 shapes, hidden corner see-through, POINT MAP moment (cameras see folds, guessed edges '?'), pull one corner = whole towel moves, data wall → network card, learned fold (lift, lowest point, re-grasp corners, lay, fold twice), learned grasp dots on the other heaps, time card robot vs you. Buffer asset 6b36022435c3e8495656179f. Caption factcheck 31.12 (2 fixes applied). DM: episodes/ep063-laundry/dm.md. Media: media-ep063-laundry."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
