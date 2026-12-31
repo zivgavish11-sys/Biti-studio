@@ -354,3 +354,20 @@ Sources: IG via Metricool (IGRE, snapshot 12-27 ~06:00 UTC; followers IGEV01 to 
 | #57 proprio (~5 d) | 1,319 (1,209) | 13 s | 1 (0.8/1K) | 10 / 3 / 0 / 1 / 2 |
 | #51 insulin (~6 d) | 1,358 (1,198) | 21 s | 0 | 30 / 4 / 1 / 6 / 6 |
 Plateau now holds for 6 reels in a row: ep056 1,234 · ep050 1,253 · ep058 1,240 · ep051 1,358 · ep057 1,319 · ep059 1,296 (all 1.23-1.36K). Follows on these = 0-4 per reel. ep059 (explainer, RTH) is the best converter of the six but still ~1.3K views.
+
+## Review 2026-12-31 (#15, analytics)
+Sources: IG via Metricool (IGRE, snapshot 31.12 ~12:00 Israel; followers IGEV01 to 29.12) + Buffer post metrics for TikTok/FB. No new screenshots (follows/retention not available this run). Buffer channels expose no follower counts (TikTok/FB) -> asking Ziv for one screenshot each (weekly rule).
+| Episode | Group | IG views (reach) | IG 3s / avg watch | IG shares / saves | TikTok reach / avg watch | FB reach | Notes |
+|---|---|---|---|---|---|---|---|
+| #52 exobelt | other | 1,202 (1,014) | 56.4% / 13.4 s | 1 / 4 | 413 / – | – | final (~5 d); the 20 h reading of 145 was lag |
+| #59 rth | explainer | 1,298 (1,081) | 59.7% / 19.6 s | 2 / 5 | 368 / 10.7 s | 990 | final |
+| #53 rubblesnake | other (rescue) | 1,260 (1,128) | 67.6% / 22.3 s | 3 / 3 | 185 / 12.5 s | **4,869** | ~3 d; best 3s hold + avg watch of the period; FB reach ~7x usual |
+| #60 guardbots | other (security) | 1,219 (1,078) | 58.4% / 18.4 s | 2 / 2 | 0 / 10.8 s | 1,073 | ~2 d, close to final |
+| #54 aeddrone | other (CPR, names a person) | 90 (64) | 53.7% / 12.6 s | 0 / 0 | – | 0 | ~19 h FRESH; re-check next review |
+| Go2 buy-style carousel (29.12), stigmas #2 (27.12) | columns | – | – | – | 369 / 4.4 s | 4-8 | FB 4-8 reach |
+### Findings
+- IG plateau holds for 9 reels in a row: ep056 1,234 · ep050 1,253 · ep058 1,240 · ep051 1,360 · ep057 1,321 · ep059 1,298 · ep052 1,202 · ep053 1,260 · ep060 1,219 (range 1.2-1.36K). Topic, 3s hold (47-68%) and hook do not move it. Last breakout: ep049 (20.12). ep053's 67.6% 3s hold / 22 s avg watch is the best of the period and still landed at 1.26K views with 3 shares -> retention alone does not lift reach; sends do.
+- No family/elder-care reel since ep051 (24.12) -> the niche comparison (ep042-051 family avg ~5.3K vs other ~1.1K) has had no new family data in 12 days; the decision (deferred to ~4.1) can't be made from the "other" group alone.
+- FB: ep053 reach 4,869 (usual 250-1,100) — one-off so far; TikTok 185-413 reach flat.
+- IG followers 270 (29.12) vs 258 (25.12) vs 251 (21.12): +12 in 4 days = 3/day (need ~11/day for 1,000 by Feb).
+- Follows per reel: not available this run (no screenshots).
