@@ -32,3 +32,4 @@
 - 2026-12-29 ep055 caption: worked — Wikipedia + army-technology Mk9 settled it in 4 fetches; watch colourful "deep facts" with no source (crane) → swap for a sourced detail, and "X built it" when X only commissioned/used it.
 - 2026-12-30 ep062 caption: worked — 25.12 script check + 2 searches settled it; watch stats retold with an extra outcome ("wander" → "wander or get lost") and benefits stated as certain ("חוסך").
 - 2026-12-31 news/20261231: worked — 4 searches + 6 fetches; preview articles ("to debut") go stale after the event → always search for the post-launch report (HD follow-up had specs). Watch "first time" framing in DM "why it matters".
+- 2026-12-31 ep063 caption: worked — 3 searches + 2 fetches (one official Figure post) settled all; watch vague time words ('לפני כמה שנים') for events a decade old, and 'showed it examples' when the source only says 'dataset'.
