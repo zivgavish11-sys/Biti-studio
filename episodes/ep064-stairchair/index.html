@@ -1,0 +1,434 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP064-stairchair — how does a wheelchair climb stairs without falling back? Type 'buy' (parent), early_product test. pro-v3 outdoor light, light 'pro'.
+// FRESH world: a 1960s 'shikun' housing block in a southern Israeli town at golden late afternoon — pale-ochre shpritz plaster, pastel roller shutters,
+// closed balconies, AC units, solar water heaters, a pilotis-free ground floor with the stairwell as a DOLLHOUSE CUTAWAY (front wall hides for the inside shots),
+// terrazzo stairs + oil-painted dado + mailboxes; outside: ochre pavers, red-white kerb, palms + olive trees, parked cars. Warm sun, long shadows.
+// Chair = my own generic two-wheel self-balancing stair-climbing wheelchair (no brand): 2 big wheels, tilt sensor (IMU) in the base, two rubber tracks that
+// come down from under the seat, a seat-levelling motor. Grandma = people/mannequin-elder in style D. No Biti on screen. Keyword CTA 'מדרגות' (dm.md).
+// Phrases: 0-2 hook (mid-climb, level seat) | 3 how? | 4-5 two big wheels only (sidewalk) | 6-7 balances like a segway | 8-9 tilt sensors (x-ray IMU + gauge)
+//          10-11 starts to fall forward → wheels roll forward and catch | 12-14 at the stairs: two tracks come down (tank) | 15-16 turns, climbs back-first
+//          17 re-hook | 18-22 tracks tilt, seat levelled by a motor (angle lines 31° / 0°) | 23-25 down: faces forward, sees where she goes
+//          26-28 not every stair: straight + wide enough (card) | 29-30 out to the street alone | 31-32 CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, CAST} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {elderPose} from '/engine/props/fx-ep033.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const st = await studio({look: 'hero', episode: 64, fog: .001, outro: 'card', outroAt: 31,
+  hook: ['איך כיסא גלגלים עולה <span class="pill">מדרגות</span>', 'בלי ליפול אחורה?'], hookEnd: 5.0,
+  keys: ['שלישית,', 'מעלית,', 'מדרגות.', 'בלבד.', 'סגווי.', 'הטיה,', 'נוטה.', 'קדימה?', 'ותופסים', 'זחלים,', 'טנק.', 'הגב', 'החשוב:', 'איתם.', 'מנוע', 'ישר,', 'הפוך:', 'לאן', 'ישרות,', 'רחבות.', 'לבד'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "מדרגות"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const Q = new URLSearchParams(location.search);
+const M = async (n, p = scene) => { const o = (await st.model(n)).object; p.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const rbox = (w, h, d, r, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 16, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const J = (o, n) => o.getObjectByName(n);
+const fitH = (o, h) => { const b = new THREE.Box3().setFromObject(o); o.scale.multiplyScalar(h / (b.max.y - b.min.y)); };
+const ACC = '#8ea6ff', DEEP = '#4f6fe0';
+const canvasTex = (w, h, fn, rep = [1, 1]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const texMat = (tex, rough = .85, extra = {}) => { const m = new THREE.MeshStandardMaterial({map: tex, roughness: rough, ...extra}); m.userData.real = true; return m; };
+
+// ================= materials =================
+const shpritz = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#d9c3a0'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = rnd(i, 1); x.fillStyle = `rgba(${v > .5 ? 255 : 90},${v > .5 ? 245 : 70},${v > .5 ? 230 : 50},${.04 + rnd(i, 2) * .07})`; x.beginPath(); x.arc(rnd(i, 3) * w, rnd(i, 4) * h, 1 + rnd(i, 5) * 3.5, 0, 7); x.fill(); }
+  for (let i = 0; i < 14; i++) { x.fillStyle = `rgba(120,95,60,${.03 + rnd(i, 7) * .04})`; x.fillRect(rnd(i, 8) * w, 0, 6 + rnd(i, 9) * 20, h); } }, [3, 3]);
+const terrazzo = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#d8d2c6'; x.fillRect(0, 0, w, h); const cols = ['#8d8679', '#b9ab95', '#f4efe6', '#6f6a60', '#a4553f', '#e0d6c4'];
+  for (let i = 0; i < 5200; i++) { x.fillStyle = cols[i % cols.length]; x.globalAlpha = .55 + rnd(i, 1) * .45; x.beginPath(); const r = 1 + rnd(i, 2) * 4.5; x.ellipse(rnd(i, 3) * w, rnd(i, 4) * h, r, r * (.5 + rnd(i, 5) * .5), rnd(i, 6) * 3, 0, 7); x.fill(); } x.globalAlpha = 1; }, [2, 2]);
+const pavers = canvasTex(512, 512, (x, w, h) => { const n = 8, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = rnd(i * 13 + j, 3); x.fillStyle = v > .8 ? '#b88f62' : v > .5 ? '#c9b08c' : '#bfae98'; x.fillRect(i * s, j * s, s, s);
+    for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(80,60,40,${.05 + rnd(k, i + j) * .06})`; x.fillRect(i * s + rnd(k, 1 + i) * s, j * s + rnd(k, 2 + j) * s, 2, 2); } }
+  x.strokeStyle = 'rgba(70,58,44,.55)'; x.lineWidth = 3; for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke(); x.beginPath(); x.moveTo(0, i * s); x.lineTo(w, i * s); x.stroke(); } }, [28, 1.45]);
+const asphalt = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#4a4a4c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 7000; i++) { x.fillStyle = `rgba(${rnd(i, 1) > .5 ? 200 : 20},${rnd(i, 1) > .5 ? 200 : 20},${rnd(i, 1) > .5 ? 200 : 20},${.05 + rnd(i, 2) * .08})`; x.fillRect(rnd(i, 3) * w, rnd(i, 4) * h, 2, 2); } }, [12, 2]);
+const MAT = {wall: texMat(shpritz, .95), wallB: texMat(shpritz, .95, {color: 0xf3e6d6}), trim: R(0xe9e1d2, .8), shutter: [R(0x8fb3c2, .7), R(0xa8c2a3, .7), R(0xe6d8b8, .7), R(0x9fb0c8, .7)], glass: R(0x3d4a55, .15, .3),
+  alu: R(0xc8ccd0, .35, .7), ac: R(0xeeeeea, .6), dark: R(0x2d2f33, .6), black: R(0x17181a, .5), terr: texMat(terrazzo, .45), terrR: texMat(terrazzo, .5, {color: 0xcfc7b8}), cut: R(0x9a958c, .9),
+  dado: R(0x7f9d92, .45), plaster: R(0xcfc3ad, .92), wood: R(0x7b5234, .55), rail: R(0x3c4046, .4, .6), mail: R(0x9aa0a6, .4, .6), door: R(0x5b4a3c, .6), pav: texMat(pavers, .9), asph: texMat(asphalt, .95),
+  kerbR: R(0xc23b32, .7), kerbW: R(0xeeeeea, .7), soil: R(0x8a6a48, .95), concrete: R(0xbdb6aa, .9), lamp: R(0xfff1d6, .5, 0, {emissive: 0xffd9a0, emissiveIntensity: 1.2})};
+
+// ================= the stairs (inside the stairwell) =================
+// flight rises toward −x: step k (1..NS) tread top y = k·RH over x ∈ [−k·RUN, −(k−1)·RUN]; landing at y = NS·RH for x < −NS·RUN (well, −(NS−1)·RUN)
+const NS = 12, RH = .17, RUN = .28, TH = Math.atan2(RH, RUN);          // ≈ 31°
+const Z0 = -.78, Z1 = .52;                                            // stair width (z)
+const XTOP = -(NS - 1) * RUN;                                         // top nosing
+const profile = x => { if (x >= 0) return 0; const k = Math.ceil(-x / RUN + 1e-9); return Math.min(NS, k) * RH; };
+const WELL = new THREE.Group(); scene.add(WELL);
+{ for (let k = 1; k <= NS; k++) { const x0 = -(k - 1) * RUN, x1 = -k * RUN, y = k * RH;
+    const s = box(RUN + .025, y, Z1 - Z0, MAT.terrR, (x0 + x1) / 2 + .0125, y / 2, (Z0 + Z1) / 2, WELL);
+    const tr = box(RUN + .04, .03, Z1 - Z0 + .01, MAT.terr, (x0 + x1) / 2 + .02, y - .014, (Z0 + Z1) / 2, WELL); }   // tread slab with a nosing lip
+  // landing + lobby floor
+  box(2.2, NS * RH, Z1 - Z0, MAT.terrR, XTOP - RUN - 1.1 + .0, NS * RH / 2, (Z0 + Z1) / 2, WELL);
+  box(2.24, .03, Z1 - Z0 + .01, MAT.terr, XTOP - RUN - 1.1, NS * RH - .014, (Z0 + Z1) / 2, WELL);
+  const lob = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.5).rotateX(-Math.PI / 2), MAT.terr); lob.position.set(2.2, .006, (Z0 + Z1) / 2 + .09); lob.receiveShadow = true; WELL.add(lob);
+  // the cut face of the flight (front, z = Z1): a darker saw-tooth band so the cutaway reads as a section
+  const sh = new THREE.Shape(); sh.moveTo(.02, 0); sh.lineTo(.02, RH); for (let k = 1; k <= NS; k++) { sh.lineTo(-(k - 1) * RUN, k * RH); if (k < NS) sh.lineTo(-k * RUN, k * RH); } sh.lineTo(XTOP - RUN - 2.2, NS * RH); sh.lineTo(XTOP - RUN - 2.2, 0); sh.lineTo(.02, 0);
+  const cf = new THREE.Mesh(new THREE.ShapeGeometry(sh), MAT.cut); cf.position.z = Z1 + .008; WELL.add(cf); }
+// walls: back wall (z = Z0) white plaster + oil-paint dado following the stairs, left wall, right wall, ceiling
+const WX0 = XTOP - RUN - 2.2, WX1 = 4.4, WY = 4.5;
+{ const bw = new THREE.Mesh(new THREE.PlaneGeometry(WX1 - WX0, WY), MAT.plaster); bw.position.set((WX0 + WX1) / 2, WY / 2, Z0 - .01); bw.receiveShadow = true; WELL.add(bw);
+  const d = new THREE.Shape(); const DH = 1.25; d.moveTo(WX1, 0); d.lineTo(WX1, DH); d.lineTo(.2, DH); d.lineTo(XTOP + .2, NS * RH + DH); d.lineTo(WX0, NS * RH + DH); d.lineTo(WX0, NS * RH); d.lineTo(XTOP, NS * RH); d.lineTo(0, 0); d.lineTo(WX1, 0);
+  const dm = new THREE.Mesh(new THREE.ShapeGeometry(d), MAT.dado); dm.position.z = Z0 - .004; dm.receiveShadow = true; WELL.add(dm);
+  const l = new THREE.Shape(); l.moveTo(WX1, DH); l.lineTo(.2, DH); l.lineTo(XTOP + .2, NS * RH + DH); l.lineTo(WX0, NS * RH + DH); l.lineTo(WX0, NS * RH + DH + .035); l.lineTo(XTOP + .2, NS * RH + DH + .035); l.lineTo(.2, DH + .035); l.lineTo(WX1, DH + .035);
+  const lm = new THREE.Mesh(new THREE.ShapeGeometry(l), R(0x55685f, .5)); lm.position.z = Z0 - .002; WELL.add(lm);
+  box(.2, WY, Z1 - Z0 + .2, MAT.plaster, WX0 - .1, WY / 2, (Z0 + Z1) / 2, WELL); box(.2, WY, Z1 - Z0 + .2, MAT.plaster, WX1 + .1, WY / 2, (Z0 + Z1) / 2, WELL);
+  box(.2, 1.25, Z1 - Z0 + .2, MAT.dado, WX1 + .09, .625, (Z0 + Z1) / 2, WELL).castShadow = false;
+  const ce = box(WX1 - WX0 + .4, .2, Z1 - Z0 + .2, MAT.plaster, (WX0 + WX1) / 2, WY + .1, (Z0 + Z1) / 2, WELL); ce.castShadow = false;
+  // landing window (back wall) with a deep sill + steel frame, warm light outside
+  const wx = XTOP - RUN - 1.1; box(1.1, 1.0, .06, R(0xf7e4c2, .3, 0, {emissive: 0xf2d2a0, emissiveIntensity: .9}), wx, NS * RH + 1.55, Z0 - .04, WELL).castShadow = false;
+  for (const dx of [-.55, 0, .55]) box(.04, 1.02, .08, MAT.rail, wx + dx, NS * RH + 1.55, Z0 - .02, WELL); for (const dy of [-.5, .5]) box(1.14, .04, .08, MAT.rail, wx, NS * RH + 1.55 + dy, Z0 - .02, WELL);
+  // wooden handrail on steel brackets along the wall
+  const rl = [[.6, .92], [0, RH + .9], [XTOP, NS * RH + .9], [XTOP - .8, NS * RH + .9]];
+  for (let i = 0; i < rl.length - 1; i++) { const [x0, y0] = rl[i], [x1, y1] = rl[i + 1]; const L = Math.hypot(x1 - x0, y1 - y0); const r = cyl(.025, L, MAT.wood, (x0 + x1) / 2, (y0 + y1) / 2, Z0 + .07, WELL, 12); r.rotation.z = Math.PI / 2 + Math.atan2(y1 - y0, x1 - x0); }
+  for (const x of [.4, -.9, -2.2, XTOP - .5]) { const y = x > 0 ? .92 : x < XTOP ? NS * RH + .9 : profile(x) + .9 - RH * .5 + .06; box(.02, .02, .07, MAT.rail, x, y - .03, Z0 + .035, WELL); }
+  // mailboxes (3 × 4 small doors) + a fuse cabinet + the timer light switch (orange dot) + a pot plant
+  const mb = new THREE.Group(); mb.position.set(2.75, 1.35, Z0 + .09); WELL.add(mb); box(1.0, .72, .16, MAT.mail, 0, 0, -.02, mb);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { box(.22, .2, .012, R(0xb3b8bd, .35, .6), -.36 + i * .24, -.23 + j * .23, .064, mb); box(.08, .012, .01, MAT.dark, -.36 + i * .24, -.17 + j * .23, .072, mb); }
+  box(.6, .9, .06, R(0xcfc9bd, .6), 1.55, 1.1, Z0 + .03, WELL); box(.05, .08, .02, MAT.dark, 1.3, 1.1, Z0 + .07, WELL);
+  box(.07, .11, .02, R(0xf2f0ea, .5), .75, 1.32, Z0 + .01, WELL); box(.02, .02, .012, R(0xff9a3a, .4, 0, {emissive: 0xff8a2a, emissiveIntensity: 1.5}), .75, 1.34, Z0 + .026, WELL);
+  // ceiling lamp (round glass bulb cover)
+  const lampM = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 10, 0, 6.3, 0, 1.6), MAT.lamp); lampM.position.set(1.0, WY - .02, -.12); lampM.rotation.x = Math.PI; WELL.add(lampM); }
+
+// ================= the shikun block (facade around the stairwell) =================
+const BLD = new THREE.Group(); scene.add(BLD);
+const FZ = .6, FH = 3.0, NF = 4, BX0 = -17, BX1 = 15, BD = 11;   // front plane z, floor height, floors, block x-range, depth
+const SX0 = WX0 - .2, SX1 = WX1 + .2, SY1 = WY + .2;                // stairwell opening in the facade
+{ // walls: the front facade is built from panels around the stairwell opening
+  const fw = (x0, x1, y0, y1) => { const o = box(x1 - x0, y1 - y0, .25, MAT.wall, (x0 + x1) / 2, (y0 + y1) / 2, FZ - .125, BLD); o.material = MAT.wall.clone(); o.material.map = shpritz.clone(); o.material.map.needsUpdate = true; o.material.map.repeat.set((x1 - x0) / 3, (y1 - y0) / 3); o.material.userData.real = true; return o; };
+  fw(BX0, SX0, 0, NF * FH + .6); fw(SX1, BX1, 0, NF * FH + .6); fw(SX0, SX1, SY1, NF * FH + .6);
+  // the cut edges of the opening (thick wall section + slab sections at each floor)
+  box(.25, SY1, .3, MAT.cut, SX0 - .01, SY1 / 2, FZ - .14, BLD); box(.25, SY1, .3, MAT.cut, SX1 + .01, SY1 / 2, FZ - .14, BLD); box(SX1 - SX0 + .5, .26, .3, MAT.cut, (SX0 + SX1) / 2, SY1 + .02, FZ - .14, BLD);
+  // side + back walls (simple), roof slab with a parapet
+  box(.3, NF * FH + .6, BD, MAT.wallB, BX0, (NF * FH + .6) / 2, FZ - BD / 2, BLD); box(.3, NF * FH + .6, BD, MAT.wallB, BX1, (NF * FH + .6) / 2, FZ - BD / 2, BLD);
+  box(BX1 - BX0, NF * FH + .6, .3, MAT.wallB, (BX0 + BX1) / 2, (NF * FH + .6) / 2, FZ - BD, BLD);
+  box(BX1 - BX0 + .3, .25, BD + .3, MAT.concrete, (BX0 + BX1) / 2, NF * FH + .1, FZ - BD / 2, BLD);
+  box(BX1 - BX0 + .4, .5, .18, MAT.trim, (BX0 + BX1) / 2, NF * FH + .6, FZ + .02, BLD);
+  // floor bands (thin slab edges) across the facade
+  for (let f = 1; f <= NF; f++) for (const [x0, x1] of [[BX0, SX0 - .13], [SX1 + .13, BX1]]) box(x1 - x0, .16, .08, MAT.trim, (x0 + x1) / 2, f * FH - .05, FZ + .03, BLD);
+  // stairwell column above the opening: tall 'thermometer' window strip (the stairwell seen from outside)
+  for (let f = 1; f <= NF - 1; f++) { box(.9, 1.8, .06, MAT.glass, (SX0 + SX1) / 2 - 1.0, f * FH + 1.6, FZ + .01, BLD); box(1.0, .06, .12, MAT.trim, (SX0 + SX1) / 2 - 1.0, f * FH + .68, FZ + .05, BLD); }
+  // apartments: windows with pastel roller shutters (half down, varied), closed balconies with aluminium frames, AC units, drain pipes
+  const bays = []; for (let x = BX0 + 1.6; x < BX1 - 1.2; x += 2.6) { if (x > SX0 - 1.4 && x < SX1 + 1.2) continue; bays.push(x); }
+  bays.forEach((x, bi) => { for (let f = 0; f < NF; f++) { const y = f * FH, s = rnd(bi * 7 + f, 11), sm_ = MAT.shutter[Math.floor(rnd(bi, f + 3) * 4)];
+    if ((bi + f) % 3 === 1) { // closed balcony: parapet + aluminium sliding windows + shutter box
+      box(2.2, 1.0, .3, MAT.trim, x, y + .5, FZ + .15, BLD); box(2.2, 1.35, .05, MAT.glass, x, y + 1.7, FZ + .22, BLD);
+      for (const dx of [-1.08, -.36, .36, 1.08]) box(.05, 1.35, .08, MAT.alu, x + dx, y + 1.7, FZ + .24, BLD); box(2.24, .22, .34, MAT.trim, x, y + 2.5, FZ + .15, BLD);
+      box(2.1, 1.35 * (.2 + .6 * s), .04, sm_, x, y + 2.37 - 1.35 * (.2 + .6 * s) / 2, FZ + .27, BLD);
+    } else { box(1.2, 1.3, .05, MAT.glass, x, y + 1.55, FZ + .005, BLD); box(1.34, .08, .14, MAT.trim, x, y + .86, FZ + .06, BLD); box(1.36, .2, .22, MAT.trim, x, y + 2.3, FZ + .08, BLD);
+      const sh = 1.3 * (.15 + .8 * s); box(1.22, sh, .04, sm_, x, y + 2.2 - sh / 2, FZ + .03, BLD); }
+    if (rnd(bi, f + 9) > .55) { const ac = rbox(.78, .5, .28, .03, MAT.ac, x + 1.2, y + .6 + rnd(bi, f) * .4, FZ + .16, BLD); for (let g = 0; g < 5; g++) box(.36, .012, .02, MAT.dark, x + 1.08, y + .5 + rnd(bi, f) * .4 + g * .06 + .05, FZ + .3, BLD); }
+  } });
+  for (const x of [SX0 - .6, SX1 + .5, BX0 + .4, BX1 - .4]) cyl(.05, NF * FH + .5, R(0x9a9288, .6), x, (NF * FH + .5) / 2, FZ + .08, BLD, 10);
+  // roof: solar water heaters (tanks + panels), TV antennas
+  for (let i = 0; i < 10; i++) { const g = new THREE.Group(); g.position.set(BX0 + 2 + i * 3.1, NF * FH + .25, FZ - 3 - (i % 2) * 2.5); g.rotation.y = .05; BLD.add(g);
+    const tk = cyl(.28, 1.4, R(0xdedad2, .5, .2), 0, 1.15, -.2, g, 14); tk.rotation.z = Math.PI / 2; box(1.5, .04, .95, R(0x2a3346, .3, .3), 0, .65, .35, g).rotation.x = -.7;
+    for (const dx of [-.6, .6]) box(.04, 1.0, .04, MAT.alu, dx, .5, -.2, g); }
+  for (let i = 0; i < 4; i++) { const ax = BX0 + 5 + i * 7; cyl(.02, 2.2, MAT.alu, ax, NF * FH + 1.3, FZ - 6, BLD, 6); box(1.0, .02, .02, MAT.alu, ax, NF * FH + 2.2, FZ - 6, BLD); }
+}
+// the stairwell's own front wall (hidden in the cutaway shots): entrance door (aluminium + glass), two small windows, number plaque
+const FRONT = new THREE.Group(); scene.add(FRONT);
+const DOORX = 2.95, DOORW = 1.15;
+{ const fw = (x0, x1, y0, y1) => { const o = box(x1 - x0, y1 - y0, .25, MAT.wall.clone(), (x0 + x1) / 2, (y0 + y1) / 2, FZ - .125, FRONT); o.material.map = shpritz.clone(); o.material.map.needsUpdate = true; o.material.map.repeat.set((x1 - x0) / 3, (y1 - y0) / 3); o.material.userData.real = true; };
+  fw(SX0, DOORX - DOORW / 2, 0, SY1); fw(DOORX + DOORW / 2, SX1, 0, SY1); fw(DOORX - DOORW / 2, DOORX + DOORW / 2, 2.35, SY1);
+  for (const x of [-1.2, -3.6]) { box(.8, 1.1, .05, MAT.glass, x, 2.6, FZ + .01, FRONT); box(.9, .07, .12, MAT.trim, x, 2.02, FZ + .05, FRONT); }
+  box(DOORW + .2, .12, .3, MAT.trim, DOORX, 2.42, FZ + .05, FRONT);                               // canopy
+  box(.34, .22, .02, R(0x2f5d8a, .5), DOORX + .95, 2.0, FZ + .01, FRONT);                         // number plaque (blue, no text)
+  box(.12, .06, .015, R(0xeeeeee, .5), DOORX + .95, 2.0, FZ + .022, FRONT); }
+const DOOR = new THREE.Group(); DOOR.position.set(DOORX - DOORW / 2 + .02, 0, FZ - .02); scene.add(DOOR);     // hinge on the left, swings out (+z)
+{ box(DOORW - .04, 2.3, .05, MAT.alu, (DOORW - .04) / 2, 1.15, 0, DOOR); box(DOORW - .24, 1.5, .06, MAT.glass, (DOORW - .04) / 2, 1.35, 0, DOOR); box(.04, .3, .06, MAT.dark, DOORW - .16, 1.05, .05, DOOR); }
+// step-free threshold + ramp tile in front of the door
+box(DOORW + .3, .02, .5, MAT.concrete, DOORX, .01, FZ + .25, scene);
+
+// ================= the street =================
+const STREET = new THREE.Group(); scene.add(STREET);
+{ const sw = new THREE.Mesh(new THREE.PlaneGeometry(90, 4.6).rotateX(-Math.PI / 2), MAT.pav); sw.position.set(0, .004, FZ + 2.3); sw.receiveShadow = true; STREET.add(sw);
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(200, 60).rotateX(-Math.PI / 2), MAT.soil); gr.position.set(0, -.02, -25); gr.receiveShadow = true; STREET.add(gr);
+  const rd = new THREE.Mesh(new THREE.PlaneGeometry(200, 7.5).rotateX(-Math.PI / 2), MAT.asph); rd.position.set(0, -.12, FZ + 4.6 + 3.75); rd.receiveShadow = true; STREET.add(rd);
+  for (let x = -60; x < 60; x += 4) box(2, .005, .12, MAT.kerbW, x, -.115, FZ + 8.35, STREET).castShadow = false;
+  for (let x = -45; x < 45; x += .5) box(.5, .15, .18, (Math.round(x * 2) % 2) ? MAT.kerbR : MAT.kerbW, x + .25, -.045, FZ + 4.6, STREET);
+  const sw2 = new THREE.Mesh(new THREE.PlaneGeometry(200, 6).rotateX(-Math.PI / 2), MAT.pav); sw2.position.set(0, .004, FZ + 15.1); sw2.receiveShadow = true; STREET.add(sw2);
+  box(200, .15, .18, MAT.concrete, 0, -.045, FZ + 12.1, STREET);
+  // planters in the sidewalk: low kerbed soil squares for the trees
+  for (const x of [-12.5, -8.8, .4, 13.5]) { box(1.2, .06, 1.2, MAT.soil, x, .03, FZ + 3.7, STREET); box(1.3, .1, .06, MAT.concrete, x, .05, FZ + 3.1, STREET); box(1.3, .1, .06, MAT.concrete, x, .05, FZ + 4.3, STREET); }
+  // low garden strip along the facade (bushes) except at the door
+  for (let x = BX0 + .5; x < BX1 - .5; x += 1.1) { if (Math.abs(x - DOORX) < 1.3 || (x > SX0 && x < SX1 - 1.8)) continue; const b = new THREE.Mesh(new THREE.SphereGeometry(.42 + rnd(x, 2) * .15, 10, 8), R(0x5d7a3a, .9)); b.scale.y = .7; b.position.set(x, .28, FZ + .45); b.castShadow = b.receiveShadow = true; STREET.add(b); }
+}
+const NEARTREE = [];
+// trees (library), street lamps, a bench, a green bin, parked cars, far blocks
+const place = async (n, {h, fit, x, z, ry = 0, y = 0, p = scene}) => { const o = (await st.model(n)).object; if (h) fitH(o, h); if (fit) { const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(fit / Math.max(s.x, s.z)); }
+  o.rotation.y = ry; o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); o.position.set(x - (b.min.x + b.max.x) / 2, y - b.min.y, z - (b.min.z + b.max.z) / 2); p.add(o); return o; };
+{ const palm = (await st.model('tlv/palm')).object; fitH(palm, 8.0); const fic = (await st.model('tlv/ficus')).object; fitH(fic, 5.8);
+  [[-12.5, FZ + 3.7, palm], [-8.8, FZ + 3.7, fic], [.4, FZ + 3.7, fic], [13.5, FZ + 3.7, palm], [-22, FZ + 14, palm], [-9, FZ + 16.5, fic], [4, FZ + 16.5, palm], [18, FZ + 16, fic], [24, FZ + 3.7, fic], [-28, FZ + 3.7, fic]].forEach(([x, z, m], i) => { const o = m.clone(); o.position.set(x, 0, z); o.rotation.y = rnd(i, 4) * 6; o.scale.multiplyScalar(.9 + rnd(i, 5) * .25); scene.add(o); if (x === .4) NEARTREE.push(o); }); }
+for (const x of [-10.2, 10.5]) { const g = new THREE.Group(); g.position.set(x, 0, FZ + 4.1); scene.add(g); cyl(.06, 4.6, R(0x6f7378, .5, .5), 0, 2.3, 0, g, 10); const arm = box(.9, .06, .08, R(0x6f7378, .5, .5), -.4, 4.55, 0, g); arm.rotation.z = .12; box(.42, .1, .2, R(0x55595e, .5, .5), -.82, 4.48, 0, g); }
+await place('home/bench', {fit: 1.6, x: 11.5, z: FZ + 3.0}).catch(() => null);
+{ const bin = new THREE.Group(); bin.position.set(-11.0, 0, FZ + 3.9); scene.add(bin); rbox(.7, 1.05, .7, .04, R(0x3f6b43, .7), 0, .55, 0, bin); rbox(.74, .06, .74, .02, R(0x35593a, .7), 0, 1.1, 0, bin); }
+const CARS = [];
+{ const names = ['car/familyCar', 'car/sedanLite', 'vehicles/car-suv', 'vehicles/car-sedan']; const cols = [0xdcdcd8, 0x7a2f2a, 0x8c939c, 0x324a6b, 0xe8e8e8];
+  const park = [[-15, 1], [-9.2, 1], [-.5, 1], [17.5, 1], [-25, 1], [27, 1]];
+  for (let i = 0; i < park.length; i++) { const [x] = park[i]; const o = await M(names[i % 4]).catch(() => null); if (!o) continue; const b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()); o.scale.multiplyScalar(4.3 / Math.max(s.x, s.z));
+    const longZ = s.z > s.x; o.rotation.y = Math.PI / 2 + (longZ ? 0 : -Math.PI / 2) + (i % 2 ? Math.PI : 0); o.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(o); o.position.set(x, -.12 - b2.min.y, FZ + 5.8);
+    o.traverse(m => { if (m.isMesh && m.material && m.material.color) { const c = m.material.color; if (c.r > .5 && Math.abs(c.r - c.g) < .1) { m.material = m.material.clone(); m.material.color.setHex(cols[i % 5]); } } }); CARS.push(o); } }
+// the block across the street (seen in reverse shots) + a far row behind our block
+function farBlock(x, z, ry, w, floors, seed) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); const m = MAT.wall.clone(); m.map = shpritz.clone(); m.map.needsUpdate = true; m.map.repeat.set(w / 3, floors); m.userData.real = true;
+  box(w, floors * FH + .4, 10, m, 0, (floors * FH + .4) / 2, -5, g);
+  for (let x2 = -w / 2 + 1.4; x2 < w / 2 - 1; x2 += 2.6) for (let f = 0; f < floors; f++) { box(1.2, 1.3, .06, MAT.glass, x2, f * FH + 1.55, .02, g); const sh = 1.3 * (.2 + .7 * rnd(x2 + seed, f)); box(1.22, sh, .05, MAT.shutter[Math.floor(rnd(x2, f + seed) * 4)], x2, f * FH + 2.2 - sh / 2, .05, g); box(1.36, .2, .22, MAT.trim, x2, f * FH + 2.3, .1, g); }
+  for (let f = 1; f <= floors; f++) box(w, .14, .08, MAT.trim, 0, f * FH - .05, .03, g); return g; }
+farBlock(0, FZ + 20, Math.PI, 40, 4, 3); farBlock(-38, FZ + 20, Math.PI, 26, 3, 7); farBlock(34, FZ + 20, Math.PI, 24, 4, 9);
+farBlock(-36, FZ - 2, 0, 30, 3, 5); farBlock(38, FZ - 3, 0, 30, 4, 8); farBlock(6, FZ - 32, 0, 44, 6, 12);
+
+// ================= the chair (generic two-wheel self-balancing stair climber) =================
+const WR = .28, TL = 1.02, TRH = .13, TRR = TRH / 2, TRX = .2;            // wheel radius, track length/height, track x
+const CM = {shell: R(0xeef0f2, .35, .05), shell2: R(0xdfe3e7, .4, .05), grey: R(0x3b3f45, .45, .4), dark: R(0x202226, .5, .3), tire: R(0x1c1d20, .85), hub: R(0xa9b0b8, .3, .8), cush: R(0x2e3238, .85),
+  acc: R(0x8ea6ff, .5), rubber: R(0x18191b, .9), frame: R(0x7d848c, .35, .75), chip: R(0x8ea6ff, .45), pcb: R(0x2f5a45, .5), cell: R(0x34383e, .4, .5)};
+CM.shell.userData.real = CM.shell2.userData.real = true;
+const CH = new THREE.Group(); CH.name = 'chair'; scene.add(CH);
+const CHAS = new THREE.Group(); CH.add(CHAS);                             // pivot = wheel axle centre
+const WHEELS = [];
+for (const sx of [-1, 1]) { const w = new THREE.Group(); w.position.set(sx * .345, 0, 0); CHAS.add(w); const sp = new THREE.Group(); w.add(sp); WHEELS.push(sp);
+  const tire = new THREE.Mesh(new THREE.TorusGeometry(WR - .045, .045, 14, 40), CM.tire); tire.rotation.y = Math.PI / 2; tire.castShadow = true; sp.add(tire);
+  const rim = cyl(WR - .07, .07, CM.grey, 0, 0, 0, sp, 36); rim.rotation.z = Math.PI / 2;
+  const disc = cyl(WR - .1, .075, CM.shell2, 0, 0, 0, sp, 36); disc.rotation.z = Math.PI / 2;
+  for (let i = 0; i < 5; i++) { const s = box(.08, .03, WR - .1, CM.hub, sx * .04, 0, 0, sp); s.rotation.x = i / 5 * Math.PI * 2; s.position.set(sx * .04, Math.cos(i / 5 * Math.PI * 2) * (WR - .1) / 2, Math.sin(i / 5 * Math.PI * 2) * (WR - .1) / 2); s.rotation.x = -i / 5 * Math.PI * 2; }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(WR - .115, .009, 8, 40), CM.acc); ring.rotation.y = Math.PI / 2; ring.position.x = sx * .04; sp.add(ring);
+  const cap = cyl(.06, .09, CM.hub, 0, 0, 0, sp, 20); cap.rotation.z = Math.PI / 2; }
+// base (battery + electronics) — an x-ray-able shell
+const BODY = new THREE.Group(); CHAS.add(BODY);
+const SHELLM = CM.shell.clone(); SHELLM.userData.real = true;
+const shellMesh = rbox(.56, .32, .52, .07, SHELLM, 0, -.01, 0, BODY);
+const skirt = rbox(.5, .08, .46, .03, CM.dark, 0, -.17, 0, BODY);
+box(.58, .012, .012, CM.acc, 0, .1, .262, BODY); box(.58, .012, .012, CM.acc, 0, .1, -.262, BODY);
+const INSIDE = new THREE.Group(); BODY.add(INSIDE);
+for (let i = 0; i < 6; i++) box(.07, .2, .3, CM.cell, -.19 + i * .075, -.04, -.03, INSIDE);
+box(.44, .02, .2, CM.pcb, 0, .095, -.05, INSIDE);
+const IMU = box(.11, .045, .11, CM.chip, 0, .125, -.05, INSIDE); IMU.name = 'imu';
+for (const sx of [-1, 1]) { const mot = cyl(.09, .12, CM.grey, sx * .22, 0, 0, INSIDE, 20); mot.rotation.z = Math.PI / 2; }
+INSIDE.visible = false;
+// tracks (two rubber tracks under the base) — deploy = slide down
+const TRK = new THREE.Group(); CHAS.add(TRK);
+const TRKY_UP = -WR + .12, TRKY_DN = -WR - .055;                           // track bottom (chassis local): retracted / deployed
+const CLEATS = [];
+const LS = TL - TRH, PER = 2 * LS + 2 * Math.PI * TRR;
+function trackPt(s) { s = ((s % PER) + PER) % PER; // bottom (front→rear), rear arc, top (rear→front), front arc; local: y up from the track bottom, z forward
+  if (s < LS) return [LS / 2 - s, 0, 0];
+  s -= LS; if (s < Math.PI * TRR) { const a = s / TRR; return [-LS / 2 - Math.sin(a) * TRR, TRR - Math.cos(a) * TRR, a]; }
+  s -= Math.PI * TRR; if (s < LS) return [-LS / 2 + s, TRH, Math.PI];
+  s -= LS; const a = s / TRR; return [LS / 2 + Math.sin(a) * TRR, TRR + Math.cos(a) * TRR, Math.PI + a]; }
+for (const sx of [-1, 1]) { const g = new THREE.Group(); g.position.x = sx * TRX; TRK.add(g);
+  const sh = new THREE.Shape(); sh.moveTo(LS / 2, 0); sh.lineTo(-LS / 2, 0); sh.absarc(-LS / 2, TRR, TRR, -Math.PI / 2, Math.PI / 2, true); sh.lineTo(LS / 2, TRH); sh.absarc(LS / 2, TRR, TRR, Math.PI / 2, -Math.PI / 2, true);
+  const belt = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, {depth: .085, bevelEnabled: false, curveSegments: 16}), CM.rubber); belt.rotation.y = -Math.PI / 2; belt.position.x = .0425; belt.castShadow = true; g.add(belt);
+  const inner = new THREE.Shape(); inner.moveTo(LS / 2, .02); inner.lineTo(-LS / 2, .02); inner.absarc(-LS / 2, TRR, TRR - .02, -Math.PI / 2, Math.PI / 2, true); inner.lineTo(LS / 2, TRH - .02); inner.absarc(LS / 2, TRR, TRR - .02, Math.PI / 2, -Math.PI / 2, true);
+  const side = new THREE.Mesh(new THREE.ExtrudeGeometry(inner, {depth: .012, bevelEnabled: false, curveSegments: 16}), CM.frame); side.rotation.y = -Math.PI / 2; side.position.x = sx * .048 + .006; g.add(side);
+  for (const zz of [-LS / 2, 0, LS / 2]) { const r = cyl(TRR - .025, .1, CM.grey, 0, TRR, zz, g, 18); r.rotation.z = Math.PI / 2; }
+  const cl = []; for (let i = 0; i < 38; i++) { const c = box(.09, .014, .022, CM.dark, 0, 0, 0, g); c.castShadow = false; cl.push(c); } CLEATS.push(cl);
+  // struts up into the base (telescope when the track comes down)
+  for (const zz of [-.16, .16]) { const s = cyl(.018, 1, CM.frame, -sx * .02, 0, zz, g, 8); s.name = 'strut'; } }
+function setTracks(k, travel) { const y = lerp(TRKY_UP, TRKY_DN, k); TRK.position.y = y;
+  for (const cl of CLEATS) cl.forEach((c, i) => { const [z, yy, a] = trackPt(i / cl.length * PER - travel); c.position.set(0, yy + (a < .01 ? -.004 : 0), z); c.rotation.x = -a; });
+  TRK.traverse(o => { if (o.name === 'strut') { const top = -.12 - y; o.scale.y = Math.max(.05, top - TRH); o.position.y = TRH + o.scale.y / 2; } }); }
+// seat (levelled by a motor at the pivot)
+const SEATP = new THREE.Group(); SEATP.position.set(0, .19, -.02); CHAS.add(SEATP);
+const colM = cyl(.05, .2, CM.grey, 0, -.08, 0, SEATP, 16);
+const MOTOR = cyl(.075, .16, CM.grey, 0, 0, 0, SEATP, 24); MOTOR.rotation.z = Math.PI / 2; MOTOR.name = 'levelMotor';
+const motorRing = new THREE.Mesh(new THREE.TorusGeometry(.076, .008, 8, 30), CM.acc.clone()); motorRing.rotation.y = Math.PI / 2; motorRing.position.x = .081; SEATP.add(motorRing);
+const motorRing2 = motorRing.clone(); motorRing2.position.x = -.081; SEATP.add(motorRing2);
+const SEAT = new THREE.Group(); SEAT.position.y = .06; SEATP.add(SEAT);
+rbox(.5, .04, .5, .015, CM.grey, 0, .0, .02, SEAT);
+rbox(.48, .07, .47, .03, CM.cush, 0, .05, .03, SEAT);
+const back = new THREE.Group(); back.position.set(0, .06, -.22); back.rotation.x = -.12; SEAT.add(back);
+rbox(.48, .56, .07, .03, CM.cush, 0, .3, 0, back); rbox(.5, .58, .03, .012, CM.shell, 0, .3, -.05, back);
+box(.42, .012, .012, CM.acc, 0, .56, -.067, back);
+for (const sx of [-1, 1]) { const arm = new THREE.Group(); arm.position.set(sx * .28, .2, .03); SEAT.add(arm); rbox(.07, .045, .42, .02, CM.cush, 0, 0, 0, arm); box(.025, .2, .025, CM.frame, 0, -.11, -.15, arm); box(.025, .2, .025, CM.frame, 0, -.11, .14, arm); }
+// joystick on the right armrest (her right = −x) with a small status screen
+const JOY = new THREE.Group(); JOY.position.set(-.28, .225, .2); SEAT.add(JOY); rbox(.07, .04, .09, .015, CM.dark, 0, 0, 0, JOY); cyl(.008, .06, CM.frame, 0, .04, .0, JOY, 8); const knob = new THREE.Mesh(new THREE.SphereGeometry(.018, 12, 10), CM.dark); knob.position.y = .075; JOY.add(knob);
+box(.05, .004, .03, CM.acc, 0, .022, -.03, JOY);
+// footrest
+const FOOT = new THREE.Group(); FOOT.position.set(0, -.02, .25); SEAT.add(FOOT);
+for (const sx of [-1, 1]) { const s = box(.025, .42, .025, CM.frame, sx * .13, -.2, .06, FOOT); s.rotation.x = -.28; }
+rbox(.36, .025, .2, .01, CM.grey, 0, -.4, .14, FOOT);
+// grandma
+const GMA = await M('people/mannequin-elder', SEAT);
+const SEATTOP = .085;                                                      // top of the cushion (SEAT local)
+// chair pose: X along the stairs (world x), Z (world z), yaw, pitch (chassis, about the axle frame), seat level (1 = level), tracks (0..1), wheel travel
+const PITCH_BAL = {v: 0};
+function placeChair({x, z, yaw, pitch = 0, level = 0, tracks = 0, travel = 0, wheelRot = null, onStairs = false}) {
+  CH.position.set(x, 0, z); CH.rotation.set(0, yaw, 0);
+  CHAS.rotation.set(pitch, 0, 0);
+  setTracks(tracks, travel);
+  SEATP.rotation.x = -pitch * level;
+  WHEELS.forEach(w => w.rotation.x = wheelRot ?? travel / WR);
+  // height: on wheels = axle at WR (+ tracks pushing it up once they reach the ground); on the stairs = rest the track bottom on the support profile
+  if (!onStairs) { const lift = Math.max(0, -(TRK.position.y) - WR); CHAS.position.set(0, WR + lift, 0); return; }
+  // stairs (chair faces +x, chassis pitched about local x): track bottom point u (local z) → world (x + z', y + y')
+  const yb = TRK.position.y, c = Math.cos(pitch), s = Math.sin(pitch); let Y = -1e9;
+  for (let i = 0; i <= 48; i++) { const u = -TL / 2 + TL * i / 48; const zp = yb * s + u * c, yp = yb * c - u * s; const wx = x + zp; const sup = profile(wx); Y = Math.max(Y, sup - yp); }
+  CHAS.position.set(0, Y, 0);
+}
+// pitch from the position on the flight (ramps in as the track climbs onto the first nosing, out at the top)
+const stairPitch = x => TH * sm(.62, -.42, x) * (1 - sm(XTOP + .48, XTOP - .5, x));
+
+// ================= look =================
+const SUN = [-.52, .42, .74];
+const PL = await proLook(st, {mode: 'outdoor', robots: [CH], people: [], sun: SUN, exposure: .52, vig: .2, env: .25, fill: .2, sunI: 2.7, haze: 0xe9d9c2, focus: V(0, 1, 0)});
+dressPerson(GMA, {...CAST.grandma, shirt: 0x9a6f8e, cardigan: 0x6a5470, pants: 0x4a4f5a});
+GMA.traverse(o => { if (o.isMesh) o.castShadow = true; });
+elderPose(GMA, 'sit', 1, {seat: .46});
+{ GMA.position.set(0, SEATTOP - .46 - .01, -.03); }
+const bulb = new THREE.PointLight(0xffd6a0, 2.2, 7, 1.6); bulb.position.set(1.0, WY - .3, -.1); scene.add(bulb);
+const inFill = new THREE.PointLight(0xffe2bf, 1.4, 9, 1.4); inFill.position.set(-1.6, 3.2, .3); scene.add(inFill);
+// x-ray material for the base shell
+const shellX = new THREE.MeshStandardMaterial({color: 0xeef0f2, roughness: .35, transparent: true, opacity: .16, depthWrite: false}); shellX.userData.real = true;
+
+// ================= cards =================
+const CK = {};
+const tiltDraw = (c, t, r) => { const {x, y, w, h, p} = r; const a = CK.tilt || 0; c.direction = 'ltr';
+  // a level: arc + needle + degrees
+  const cx = x + w * .5, cy = y + h * .82, RR = Math.min(w * .42, h * .72);
+  c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 3 * p; c.beginPath(); c.arc(cx, cy, RR, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+  for (let i = -4; i <= 4; i++) { const an = -Math.PI / 2 + i * .09; c.strokeStyle = i === 0 ? '#fff' : 'rgba(255,255,255,.35)'; c.lineWidth = (i === 0 ? 1.2 : .7) * p; c.beginPath(); c.moveTo(cx + Math.cos(an) * RR * .86, cy + Math.sin(an) * RR * .86); c.lineTo(cx + Math.cos(an) * RR, cy + Math.sin(an) * RR); c.stroke(); }
+  const an = -Math.PI / 2 + clamp(a * 2.2, -.45, .45); const big = Math.abs(a) > .07;
+  c.strokeStyle = big ? '#f0502a' : ACC; c.lineWidth = 2.4 * p; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(an) * RR * .8, cy + Math.sin(an) * RR * .8); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, 2.2 * p, 0, 7); c.fill();
+  c.fillStyle = big ? '#f0502a' : '#fff'; c.font = `800 ${13 * p}px Rubik`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`${Math.abs(a * 57.3).toFixed(0)}°`, cx, cy - RR * .42); };
+const TC = glassCard(st, {w: .27, h: .2, title: 'חיישן הטיה', draw: tiltDraw});
+const segDraw = (c, t, r) => { const {x, y, w, h, p} = r; const cx = x + w / 2, gy = y + h * .92, wr = h * .16, sway = Math.sin(t * 2.4) * .08;
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = .8 * p; c.beginPath(); c.moveTo(x, gy); c.lineTo(x + w, gy); c.stroke();
+  c.save(); c.translate(cx, gy - wr); c.rotate(sway);
+  c.strokeStyle = '#fff'; c.lineWidth = 2 * p; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -h * .5); c.lineTo(-w * .06, -h * .5); c.stroke();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(0, -h * .62, h * .06, 0, 7); c.fill(); c.beginPath(); c.moveTo(0, -h * .54); c.lineTo(0, -h * .2); c.stroke();
+  c.restore(); c.fillStyle = ACC; c.beginPath(); c.arc(cx, gy - wr, wr, 0, 7); c.fill(); c.fillStyle = '#10142a'; c.beginPath(); c.arc(cx, gy - wr, wr * .45, 0, 7); c.fill(); };
+const SC = glassCard(st, {w: .22, h: .2, title: 'כמו סגווי', draw: segDraw});
+const stairsDraw = (c, t, r) => { const {x, y, w, h, p} = r; const k = CK.types || 0; c.textBaseline = 'middle';
+  const icon = (ix, kind, ok, a) => { if (a <= 0) return; c.save(); c.globalAlpha = a; const s = w * .14, cy = y + h * .45;
+    c.strokeStyle = '#fff'; c.lineWidth = 1.4 * p; c.lineJoin = 'round'; c.beginPath();
+    if (kind === 'straight') { for (let i = 0; i < 4; i++) { const xx = ix - s + i * s * .5, yy = cy + s * .7 - i * s * .45; if (!i) c.moveTo(xx, yy); c.lineTo(xx, yy - s * .45); c.lineTo(xx + s * .5, yy - s * .45); } }
+    else if (kind === 'spiral') { for (let i = 0; i <= 40; i++) { const an = i / 40 * Math.PI * 3.2, rr = s * (.2 + .8 * i / 40); const xx = ix + Math.cos(an) * rr, yy = cy + Math.sin(an) * rr * .7; i ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } }
+    else { c.moveTo(ix - s * .15, cy - s); c.lineTo(ix - s * .15, cy + s); c.moveTo(ix + s * .15, cy - s); c.lineTo(ix + s * .15, cy + s); for (let i = 0; i < 4; i++) { c.moveTo(ix - s * .15, cy - s + i * s * .6); c.lineTo(ix + s * .15, cy - s + i * s * .6); } }
+    c.stroke();
+    const my = y + h * .88; c.lineWidth = 2 * p; c.lineCap = 'round'; c.strokeStyle = ok ? ACC : '#f0502a'; c.beginPath();
+    if (ok) { c.moveTo(ix - s * .35, my); c.lineTo(ix - s * .08, my + s * .25); c.lineTo(ix + s * .4, my - s * .3); } else { c.moveTo(ix - s * .3, my - s * .3); c.lineTo(ix + s * .3, my + s * .3); c.moveTo(ix + s * .3, my - s * .3); c.lineTo(ix - s * .3, my + s * .3); }
+    c.stroke(); c.restore(); };
+  icon(x + w * .82, 'straight', true, sm(0, .25, k)); icon(x + w * .5, 'spiral', false, sm(.3, .55, k)); icon(x + w * .18, 'narrow', false, sm(.6, .85, k)); };
+const STC = glassCard(st, {w: .3, h: .19, title: 'לא כל מדרגה', draw: stairsDraw});
+
+// ================= chair timeline (pure in t) =================
+const YAW_F = Math.PI / 2, YAW_B = -Math.PI / 2;      // facing +x (down the stairs / along the sidewalk), facing −x (toward the stairs)
+const SWZ = FZ + 2.35;                                  // sidewalk lane
+const CUT_IN = A[4], CUT_LOB = A[12], CUT_DN = A[23], CUT_OUT = A[29];
+const TURN0 = A[15] + .05, TURN1 = B[15] + .25, CLIMB0 = A[16] + .2;
+function chairAt(t) {
+  if (t < CUT_IN) {                                     // hook: mid-climb, seat level
+    const x = lerp(-.55, -1.75, sm(-.5, CUT_IN + 1.5, t)); const p = stairPitch(x); const trav = -x * 1.0;
+    return {x, z: -.13, yaw: YAW_F, pitch: p, level: 1, tracks: 1, travel: -x * 3.2, onStairs: true}; }
+  if (t < CUT_LOB) {                                    // sidewalk: balancing on two wheels
+    let x = -6.2 + .9 * sm(A[4], A[6], t) + 1.5 * sm(A[6] + .1, B[7], t) + .38 * sm(A[11] - .05, A[11] + .55, t);
+    const sway = .045 * Math.sin(t * 2.1) * win(t, A[6], B[9] + .3, .5) + .02 * Math.sin(t * 3.3 + 1) * win(t, A[8], B[9], .5);
+    const fall = .2 * sm(A[10] - .05, B[10] - .05, t) * (1 - sm(A[11] - .05, A[11] + .5, t));
+    const over = -.05 * Math.sin(clamp((t - (A[11] + .3)) / .8) * Math.PI);
+    const p = sway + fall + over; PITCH_BAL.v = p;
+    return {x, z: SWZ, yaw: YAW_F, pitch: p, level: 0, tracks: 0, travel: x - (-6.2), onStairs: false}; }
+  if (t < CUT_DN) {                                     // lobby → stairs
+    const a = sm(CUT_LOB - .2, A[13] - .05, t);
+    const tr = sm(A[13] + .2, B[14] - .1, t);
+    const turn = sm(TURN0, TURN1, t);
+    const climb = clamp((t - CLIMB0) / (CUT_DN - CLIMB0));
+    const xApp = lerp(2.15, .78, a);
+    const x = t < CLIMB0 ? xApp : lerp(.78, -2.35, climb * (.85 + .15 * climb));
+    const yaw = lerp(YAW_B, YAW_F, turn);
+    return {x, z: -.13, yaw, pitch: t < CLIMB0 ? 0 : stairPitch(x), level: 1, tracks: tr, travel: t < CLIMB0 ? (2.15 - xApp) + turn * .6 : 1.37 + .6 + (.78 - x), onStairs: t >= CLIMB0, wheelRot: t < A[13] ? (2.15 - xApp) / WR : (2.15 - .78) / WR}; }
+  if (t < CUT_OUT) {                                    // down the stairs, facing forward
+    const x = lerp(XTOP - .75, -.9, clamp((t - CUT_DN) / (CUT_OUT - CUT_DN)) * (1 - .25 * sm(A[26], B[28], t)));
+    return {x, z: -.13, yaw: YAW_F, pitch: stairPitch(x), level: 1, tracks: 1, travel: x * 3.2, onStairs: true, wheelRot: 0}; }
+  // out of the door and along the sidewalk
+  const u = clamp((t - CUT_OUT + .6) / 3.2), v = clamp((t - CUT_OUT - 2.0) / 4.5);
+  const pOut = V(DOORX, 0, FZ - .5).lerp(V(DOORX, 0, SWZ - .35), sm(0, 1, u));
+  const x = pOut.x + 3.4 * v * v * (3 - 2 * v), z = pOut.z;
+  const yaw = lerp(0, YAW_F, sm(.55, 1.0, u));
+  return {x, z, yaw, pitch: .02 * Math.sin(t * 2.2), level: 0, tracks: 0, travel: (pOut.z - FZ) + x - DOORX, onStairs: false};
+}
+
+// ================= frame =================
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const camVP = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+st.frame(t => {
+  const cs = chairAt(t); placeChair(cs); CH.updateMatrixWorld(true);
+  const inside = t < CUT_IN || (t >= CUT_LOB && t < CUT_OUT);
+  FRONT.visible = DOOR.visible = !inside;
+  NEARTREE.forEach(o => o.visible = !(t >= CUT_DN && t < CUT_OUT));   // the high 'not every stair' shot passes its canopy
+  DOOR.rotation.y = -1.35 * sm(CUT_OUT - .5, CUT_OUT + .3, t);
+  // x-ray of the base (tilt sensor)
+  const xr = win(t, A[8] - .15, B[11] + .2, .35); INSIDE.visible = xr > .02; shellMesh.material = xr > .02 ? shellX : SHELLM; shellX.opacity = 1 - .84 * xr;
+  // grandma's face + head
+  setExpression(GMA, t > A[10] && t < A[11] + .6 ? 'surprised' : (t > CUT_OUT ? 'happy' : (t > A[24] && t < B[25] ? 'smile' : 'calm')));
+  { const hd = J(GMA, 'head'); if (hd) hd.rotation.x = -.05 + (t > A[24] && t < B[25] ? .18 : 0) + (t > A[10] && t < A[11] + .4 ? .15 : 0); }
+  // ---------- camera ----------
+  const cp0 = W3(SEAT);
+  const C = cs;
+  const HK0 = [[cs.x + 2.6, 1.55, 4.2], [cs.x - .4, 1.55, -.2]];
+  let kf;
+  if (t < CUT_IN) { const sx = -1.15; kf = [k(0, [[.9, 1.6, 4.6], [-.6, 1.55, -.3]]), k(B[0], [[.5, 1.7, 4.3], [-.9, 1.6, -.3]]), k(B[1], [[.2, 2.4, 4.6], [-1.1, 1.9, -.3]]), k(B[2], [[-.6, 1.9, 3.6], [-1.3, 1.55, -.2]]), k(CUT_IN, [[-1.5, 1.6, 3.2], [-1.5, 1.45, -.2]])]; }
+  else if (t < CUT_LOB) { const X = cs.x; kf = [k(CUT_IN, [[-1.4, 1.7, 11.2], [-5.6, 2.2, SWZ - .6]]), k(B[4], [[-2.4, 1.5, 8.6], [-5.5, 1.1, SWZ]]), k(A[5] + .35, [[-3.4, 1.2, 6.1], [-5.2, .6, SWZ]]), k(B[5], [[-3.6, 1.15, 5.7], [-5.05, .55, SWZ]]), k(A[6] + .3, [[-1.0, 1.8, 7.0], [-4.2, .8, SWZ]]), k(B[7], [[-1.8, 1.4, 6.0], [-3.9, .75, SWZ]]),
+      k(A[8] + .3, [[-5.6, .75, SWZ + 1.5], [-3.75, .42, SWZ]]), k(B[9], [[-5.7, .7, SWZ + 1.9], [-3.75, .42, SWZ]]), k(A[10] + .2, [[-3.55, 1.0, SWZ + 3.3], [-3.6, .65, SWZ]]), k(B[11], [[-3.3, 1.0, SWZ + 3.4], [-3.35, .65, SWZ]])]; }
+  else if (t < CUT_DN) { kf = [k(CUT_LOB, [[4.6, 1.6, 4.6], [1.9, .8, -.1]]), k(B[12], [[4.0, 1.5, 4.0], [1.3, .7, -.1]]), k(A[13] + .3, [[1.5, .7, 2.9], [.95, .4, -.1]]), k(B[14], [[1.2, .68, 2.7], [.85, .4, -.1]]),
+      k(A[15] + .3, [[3.0, 1.9, 3.8], [.6, .8, -.1]]), k(B[16], [[2.2, 2.0, 4.1], [.0, 1.0, -.1]]), k(A[17] + .3, [[2.2, 3.0, 3.3], [-.2, .9, -.1]]), k(B[17], [[1.9, 3.1, 3.2], [-.35, .95, -.1]]),
+      k(A[18] + .3, [[-.1, 1.4, 4.0], [-.35, 1.1, -.1]]), k(B[19], [[-.9, 1.5, 3.9], [-.9, 1.25, -.1]]), k(A[20] + .3, [[.6, 1.8, 2.9], [-1.2, 1.55, -.1]]), k(B[20], [[.3, 1.9, 2.8], [-1.4, 1.6, -.1]]),
+      k(A[21] + .2, [[-1.2, 2.0, 4.6], [-1.6, 1.5, -.1]]), k(CUT_DN, [[-1.9, 2.1, 4.6], [-2.0, 1.6, -.1]])]; }
+  else if (t < CUT_OUT) { kf = [k(CUT_DN, [[-1.6, 1.9, 3.3], [-3.55, 2.55, -.1]]), k(A[24] + .3, [[-.9, 1.35, 2.7], [-2.9, 2.15, -.1]]), k(B[25], [[.2, 1.25, 2.6], [-2.2, 1.85, -.1]]),
+      k(A[26] + .3, [[-1.1, 4.2, 4.5], [-2.1, 1.35, -.1]]), k(B[28], [[-1.6, 4.3, 4.3], [-2.0, 1.25, -.1]])]; }
+  else { const cx = cs.x, cz = cs.z; kf = [k(CUT_OUT, [[7.6, 1.9, 9.4], [DOORX + .3, 1.35, FZ + .2]]), k(B[30], [[9.2, 1.5, 7.6], [cx + .7, .95, cz]]), k(END, [[10.6, 1.45, 6.6], [cx + .6, .9, cz]])]; }
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards (fixed ~1.9 m from the camera, ≤ 1/3 of the frame) ----------
+  const D = 1.9;
+  CK.tilt = PITCH_BAL.v;
+  TC.set(t, {show: win(t, A[8] + .3, B[11] + .2, .3), pos: camVP(cp, ct, D, D * .1, D * .2), face: cp, target: W3(IMU)});
+  SC.set(t, {show: win(t, A[7] - .1, B[7] + .25, .3), pos: camVP(cp, ct, D, -D * .1, D * .21), face: cp, target: null});
+  CK.types = sm(A[26], B[28], t); STC.set(t, {show: win(t, A[26], CUT_OUT - .02, .3), pos: camVP(cp, ct, D, -D * .14, D * .25), face: cp, target: null});
+  // ---------- look ----------
+  PL.update(t, ct);
+  const rh = win(t, A[17] - .05, B[17] + .2, .3);
+  st.renderer.toneMappingExposure *= (1 - .7 * (1 - sm(1.2, 3.4, t))) * (1 - .22 * rh) * (inside ? 1.08 : 1);
+  const fov = 42 + 6 * win(t, A[26], B[28], .5);
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    TC.leader(t2);
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx_, dy_) => { if (t2 >= CUT_OUT && a < CUT_OUT) return; const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx_)), Math.max(470, Math.min(1130, y + dy_)), lab, x, y, win(t2, a, b, .25), 44); };
+    const dot = (v, al, r = 9, col = ACC) => { if (al < .01) return; const [x, y, z] = PJ(v); if (z > 1) return; c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(142,166,255,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r * 2 + 3 * Math.sin(t2 * 4), 0, 7); c.stroke(); c.restore(); };
+    const arrow = (p0, p1, al, col = ACC, w = 10) => { if (al < .01) return; const [x0, y0, z0] = PJ(p0), [x1, y1, z1] = PJ(p1); if (z0 > 1 || z1 > 1) return; const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0) * sm(0, 1, al);
+      const xe = x0 + Math.cos(a) * L, ye = y0 + Math.sin(a) * L; c.save(); c.globalAlpha = Math.min(1, al * 1.5); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xe - Math.cos(a) * 18, ye - Math.sin(a) * 18); c.stroke();
+      c.beginPath(); c.moveTo(xe, ye); c.lineTo(xe - Math.cos(a - .5) * 38, ye - Math.sin(a - .5) * 38); c.lineTo(xe - Math.cos(a + .5) * 38, ye - Math.sin(a + .5) * 38); c.closePath(); c.fill(); c.restore(); };
+    const line = (p0, p1, al, col, w = 7, dash = null) => { if (al < .01) return; const [x0, y0, z0] = PJ(p0), [x1, y1, z1] = PJ(p1); if (z0 > 1 || z1 > 1) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (dash) { c.setLineDash(dash); c.lineDashOffset = -t2 * 60; } c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); return [x1, y1]; };
+    const pill = (x, y, txt, al, col = ACC) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.font = '800 46px Rubik'; c.direction = 'ltr'; const w = c.measureText(txt).width + 34; c.fillStyle = 'rgba(16,20,36,.92)'; c.beginPath(); c.roundRect(x - w / 2, y - 34, w, 68, 34); c.fill(); c.strokeStyle = col; c.lineWidth = 4; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y + 2); c.restore(); };
+    CH.updateMatrixWorld(true);
+    const hubL = WHEELS[0].localToWorld(V(0, 0, 0)), hubR = WHEELS[1].localToWorld(V(0, 0, 0));
+    // two big wheels (sidewalk)
+    { const al = win(t2, A[5] - .1, B[5] + .3, .25); dot(hubL, al, 11); dot(hubR, al, 11); tag(hubR, '2 גלגלים', A[5], B[5] + .3, -210, -260); }
+    tag(W3(IMU), 'חיישן', A[8] + .2, B[9] + .3, -200, -200);
+    // falls forward (red tilt arrow) → wheels roll forward and catch (light-blue arrow at the wheel)
+    { const al = win(t2, A[10] - .05, B[10] + .25, .2); const top = SEAT.localToWorld(V(0, .9, -.1)); arrow(top, top.clone().add(V(.55, -.25, 0)), al, '#f0502a', 12);
+      const al2 = win(t2, A[11] - .05, B[11] + .3, .25); const g = hubR.clone().add(V(.15, 0, .4)); arrow(g, g.clone().add(V(.7, 0, 0)), al2, ACC, 12); tag(hubR, 'הגלגלים זזים', A[11] + .1, B[11] + .3, 190, -300); }
+    // tracks come down
+    const tA = TRK.children[1].localToWorld(V(.05, 0, LS / 2 + TRR)), tB = TRK.children[1].localToWorld(V(.05, 0, -LS / 2 - TRR));
+    { const al = win(t2, A[13] + .1, B[14] + .35, .25); if (al > .01) { const mid = tA.clone().lerp(tB, .5); arrow(mid.clone().add(V(0, .5, .25)), mid.clone().add(V(0, .12, .25)), al * (1 - sm(B[13], B[13] + .4, t2)) + .001, DEEP, 10); tag(mid, 'זחלים', A[13] + .2, B[14] + .35, -150, -260); } }
+    // turns around, climbs with the back to the stairs
+    { const al = win(t2, A[16], B[16] + .3, .25); const bk = SEAT.localToWorld(V(0, .5, -.35)); arrow(bk, bk.clone().add(V(-.6, .35, 0)), al, ACC, 10); tag(bk, 'עם הגב', A[16] + .1, B[16] + .3, -200, -220); }
+    // the important part: track angle vs seat angle
+    { const al = win(t2, A[18] - .1, B[22] + .3, .3); if (al > .01) { const dg = Math.round(cs.pitch * 57.3);
+        const e1 = line(tB.clone().add(V(0, .02, .32)), tA.clone().add(V(0, .02, .32)), al, DEEP, 9);
+        const s0 = SEAT.localToWorld(V(0, .1, -.32)).setZ(.32), s1 = SEAT.localToWorld(V(0, .1, .32)).setZ(.32); const e2 = line(s0.clone().add(V(-.15, 0, 0)), s1.clone().add(V(.25, 0, 0)), win(t2, A[19] - .1, B[22] + .3, .3), ACC, 9);
+        if (e1) pill(Math.min(900, e1[0] + 70), e1[1] + 30, dg + '°', win(t2, A[18] + .2, B[22] + .3, .3), DEEP);
+        if (e2) pill(Math.min(900, e2[0] + 70), e2[1], '0°', win(t2, A[19] + .1, B[22] + .3, .3), ACC); }
+      const mo = MOTOR.localToWorld(V(.09, 0, 0)); dot(mo, win(t2, A[20] - .05, B[20] + .4, .25), 10); tag(mo, 'מנוע', A[20], B[20] + .4, 220, -170); }
+    // going down: she sees where she goes (sight line)
+    { const al = win(t2, A[25] - .1, B[25] + .3, .3); const hd = J(GMA, 'head'); if (hd && al > .01) { const e = hd.localToWorld(V(0, .02, .08)); line(e, V(cs.x + 2.0, profile(cs.x + 2.0) + .05, -.13), al, ACC, 6, [16, 12]); } }
+    // not every stair: straight + wide enough
+    { const al = win(t2, A[27] - .1, CUT_OUT - .02, .3); line(V(.3, RH + .02, -.13), V(XTOP - .3, NS * RH + .03, -.13), al, ACC, 7, [18, 12]); tag(V(-.75, profile(-.75) + .05, -.13), 'ישרות', A[27], CUT_OUT - .02, -170, 170);
+      const w0 = V(-.6, profile(-.6) + .03, Z0 + .05), w1 = V(-.6, profile(-.6) + .03, Z1 - .02); const a2 = win(t2, A[28] - .1, CUT_OUT - .02, .25); arrow(w0.clone().lerp(w1, .5), w1, a2, ACC, 8); arrow(w0.clone().lerp(w1, .5), w0, a2, ACC, 8); tag(w1, 'רחבות', A[28], CUT_OUT - .02, 200, 120); }
+  }};
+});
+st.ready();
+</script></body></html>
