@@ -1,5 +1,5 @@
 {
- "next_episode": 64,
+ "next_episode": 65,
  "episodes": [
   {
    "n": 1,
@@ -1022,6 +1022,29 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2027-01-03 18:00 Israel IG 6b360241897ea29066eef738 / FB 6b3602421ce30ac4b756dc33 / TikTok 6b3602425871fb99d5ba8ee1 (nightly build 31.12, Ziv pre-approved 16.12). 62.6 s, occ + QA PASS (loop WARN). Fresh world: humanoid R&D test hall (concrete, clerestory windows, trusses, flip mat, folding table with table-clamp cameras, 'examples' data wall) + Israeli living room at sunset (mom folding on the sofa). pro/humanoid backflip (hook mid-air) + slow-mo replay with joint skeleton + card; own cloth sim (cloth.js, pre-simulated): lift by corner + drop, 2 ghost drops = 3 shapes, hidden corner see-through, POINT MAP moment (cameras see folds, guessed edges '?'), pull one corner = whole towel moves, data wall → network card, learned fold (lift, lowest point, re-grasp corners, lay, fold twice), learned grasp dots on the other heaps, time card robot vs you. Buffer asset 6b36022435c3e8495656179f. Caption factcheck 31.12 (2 fixes applied). DM: episodes/ep063-laundry/dm.md. Media: media-ep063-laundry. | 31.12 CAPTION SYNC FIX: re-aligned with align_v2 (old timeline drifted ~1.5–3 s at 8.8–25 s), retimed drop/fold, re-rendered 5.5–27.5 + 38.5–44, QA + occ + check_timeline PASS, new Buffer asset 6b368e214d8747557a1a2d07 on all 3 posts, media-ep063-laundry-r2."
+  },
+  {
+   "id": 64,
+   "badge": 64,
+   "slug": "ep064-stairchair",
+   "date": "2027-01-04",
+   "status": "scheduled",
+   "scheduled": "2027-01-04 18:00 Israel",
+   "format": "long",
+   "look": "pro-v3",
+   "light": "pro",
+   "camera": "v2",
+   "frame0": "eye",
+   "type": "buy",
+   "early_product": true,
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם סומכים על כיסא כזה בשביל סבתא שלכם? כן או לא",
+    "keyword": "מדרגות",
+    "biti": []
+   },
+   "posted": "scheduled Buffer 2027-01-04 18:00 Israel IG 6b3750065871fb99d54788c8 / FB 6b3750064ded4d9c91cf1d64 / TikTok 6b37500685d68a419c10c083 (nightly build 1.1, Ziv pre-approved 16.12). 51.7 s, occ + QA + check_timeline PASS (loop WARN). Fresh world: 1960s southern 'shikun' block at golden hour (shpritz plaster, pastel shutters, closed balconies, AC units, solar heaters) with a dollhouse-cutaway stairwell (terrazzo flight, oil-paint dado, mailboxes) + ochre-paver street, palms/ficus, parked cars. Own generic two-wheel stair-climbing chair (IMU x-ray, rubber tracks with moving cleats, seat-levelling motor) + grandma (elder, style D). Beats: mid-climb hook, sidewalk balance + tilt card, forward fall caught, tracks down, 180° turn, back-first climb, angle lines 31°/0°, descent with sight line, 'not every stair' card (straight ✓ spiral ✗ narrow ✗), out the door. Buffer asset 6b374e5500d17fdba37e65c3. Caption factcheck 1.1 (1 fix applied). DM: episodes/ep064-stairchair/dm.md. Media: media-ep064-stairchair."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
