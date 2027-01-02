@@ -1,5 +1,5 @@
 {
- "next_episode": 65,
+ "next_episode": 66,
  "episodes": [
   {
    "n": 1,
@@ -1045,6 +1045,28 @@
     "biti": []
    },
    "posted": "scheduled Buffer 2027-01-04 18:00 Israel IG 6b3750065871fb99d54788c8 / FB 6b3750064ded4d9c91cf1d64 / TikTok 6b37500685d68a419c10c083 (nightly build 1.1, Ziv pre-approved 16.12). 51.7 s, occ + QA + check_timeline PASS (loop WARN). Fresh world: 1960s southern 'shikun' block at golden hour (shpritz plaster, pastel shutters, closed balconies, AC units, solar heaters) with a dollhouse-cutaway stairwell (terrazzo flight, oil-paint dado, mailboxes) + ochre-paver street, palms/ficus, parked cars. Own generic two-wheel stair-climbing chair (IMU x-ray, rubber tracks with moving cleats, seat-levelling motor) + grandma (elder, style D). Beats: mid-climb hook, sidewalk balance + tilt card, forward fall caught, tracks down, 180° turn, back-first climb, angle lines 31°/0°, descent with sight line, 'not every stair' card (straight ✓ spiral ✗ narrow ✗), out the door. Buffer asset 6b374e5500d17fdba37e65c3. Caption factcheck 1.1 (1 fix applied). DM: episodes/ep064-stairchair/dm.md. Media: media-ep064-stairchair."
+  },
+  {
+   "id": 65,
+   "badge": 65,
+   "slug": "ep065-eyesurgery",
+   "date": "2027-01-05",
+   "status": "scheduled",
+   "scheduled": "2027-01-05 18:00 Israel",
+   "format": "long",
+   "look": "pro-v3",
+   "light": "pro",
+   "camera": "v2",
+   "frame0": "eye",
+   "type": "deep-robot",
+   "cta": {
+    "mid_follow_s": null,
+    "end": "keyword",
+    "question": "הייתם נותנים לרובוט לעזור לנתח לכם את העין? כן או לא",
+    "keyword": "עין",
+    "biti": []
+   },
+   "posted": "scheduled Buffer 2027-01-05 18:00 Israel IG 6b389fa35491fab350924818 / FB 6b389fa357624d7ef72e5837 / TikTok 6b389fa35491fab35092483a (nightly build 2.1, Ziv pre-approved 16.12). 64.6 s, occ + QA + check_timeline PASS (loop WARN). Fresh world: modern ophthalmic OR at night (sage wall panels, speckled vinyl, LED ceiling, boom lamp, floor-stand microscope over the head, wall screen with live fundus view, anaesthesia cart, Mayo table) + MACRO set: 2 m cutaway eyeball (sclera/choroid/retina bands, cornea, iris, lens, optic nerve, retina with vessels), wrinkled membrane peeled by the needle (RCM port), light pipe. Own generic compact eye-surgery arm at the patient's shoulder + pen handle console + control tower. Patient = older woman (mom, paper cap), surgeon in scrubs/cap/mask (IK arms). Cards: hair vs membrane, Oxford 2016, computer filter (hand jitter red → smooth needle). Timeline re-spanned 14–16 (2016/Oxford) + 4/5, 8/9 by silences. Buffer asset 6b389f898396a525d2aea090. Caption factcheck 2.1 OK (optional 'מחט'→'כלי' applied in caption). DM: episodes/ep065-eyesurgery/dm.md. Media: media-ep065-eyesurgery."
   }
  ],
  "test_plan": "Ziv 2026-11-07: long ep001-006 = baseline. Test 1: 4 shorts in classic-v1 (ep007-010, 8-11.11) vs the longs. Test 2: from ep011 (12.11) 4 episodes in look 'hero-v2' (studio({look:'hero'})) at the winning length. Later tests: 3-4 videos each vs the running average. Tag every new episode with format + look."
