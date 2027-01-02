@@ -160,3 +160,4 @@ _Not defined yet._ Interview started 2026-11-03 (Q1 sent: block vs. warn). Until
 - 2026-12-31 news/20261231 חדשות השבוע (posts 31.12 12:00): 1 real fix (NORA "no specs" outdated — specs + 2027 concept plan published 29.12) + 1 soft (IDF DM "first time"); rest OK. ToI, TechNode, Korea Times, Humanoids Daily x2, Global Times. Push sent (<12h).
 - 2026-12-31 ep063-laundry caption (posts 3.1 18:00): 1 soft fix (Laundroid 'לפני כמה שנים' → 2015) + 1 optional (Figure 'הראתה' → 'אימנה'); rest OK. figure.ai, Wikipedia Laundroid/Moravec, TechCrunch. No push (>12h).
 - 2027-01-01 ep064-stairchair caption: 1 soft fix (30 steps/min = "up to" spec, not reporter measurement); rest OK. New Atlas 2023, maxon; reused 25.12 sources. No push (soft fix).
+- 2027-01-02 ep065-eyesurgery caption (posts 5.1): OK, no fixes (optional מחט→כלי). Oxford BRC 2016 + 2018, ox.ac.uk. No push.
