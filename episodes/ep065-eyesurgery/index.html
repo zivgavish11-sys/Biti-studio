@@ -1,0 +1,445 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js","three/addons/":"/engine/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// EP065-eyesurgery — how do you operate inside the eye when every hand trembles? Type 'deep-robot'. pro-v3 studio light, light 'pro'.
+// FRESH world: a modern ophthalmic operating theatre at night — sage-grey wall panels, pale blue-grey speckled vinyl, ceiling LED panels, a boom surgical
+// lamp, a floor-stand operating microscope whose head hangs over the patient, a wall screen with the live microscope view, anaesthesia cart + monitor,
+// a Mayo instrument table. Patient = an older woman ('mom', paper cap, drape to the chin) lying on the table. Surgeon in scrubs/cap/mask sits at the head.
+// Robot = my own generic compact eye-surgery arm (no brand): clamps on the head-end rail, a short column + two links + an instrument holder that keeps the
+// needle pivoting about the small port in the eye wall; the surgeon moves a pen-like handle on a side console; a control tower computer sits between them.
+// MACRO set (same world, far off at x 40): a 2 m cutaway eyeball (sclera / choroid / retina bands on the cut, cornea, iris, lens, optic nerve), the retina
+// with vessels, a thin wrinkled membrane on it that the needle peels, a light pipe. No Biti on screen. Keyword CTA 'עין' (dm.md).
+// Phrases: 0-1 hook (OR, needle already in the eye) | 2-3 retina (macro, light rays) | 4-5 membrane grows, must be peeled | 6 thinner than a hair (card)
+//          7-9 a tiny tremor is bigger than it (shaking tip, red trail) | 10-13 robot: surgeon moves a handle, robot moves the needle | 14-16 Oxford 2016 card
+//          17-19 scales every motion (handle 1 cm → needle a fraction) | 20 re-hook | 21-23 computer tells intent from tremor (card) | 24-25 filters, smooth peel
+//          26-27 lets go → needle stays | 28-29 not in every hospital, surgeon decides | 30-32 mom: the hand may tremble, the needle not | 33-34 CTA
+import {proLook} from '/engine/lib/look-pro.js';
+import {glassCard} from '/engine/lib/card.js';
+import {dressPerson, setExpression, restPose} from '/engine/lib/people.js';
+import {studio, THREE, V, sm, win, camPath} from '/engine/lib/core.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const st = await studio({look: 'hero', episode: 65, fog: .001, outro: 'card', outroAt: 33,
+  hook: ['איך מנתחים בתוך <span class="pill">עין</span>,', 'כשהיד רועדת?'], hookEnd: 5.6,
+  keys: ['העין', 'ומסוכנים', 'רשתית:', 'האור.', 'קרום,', 'לקלף.', 'משערה.', 'ורעד', 'גדול', 'מחזיק', 'ידית,', 'המחט.', 'באוקספורד,', 'הראשונה', 'מקטין', 'סנטימטר,', 'שבריר', 'המטורף:', 'רעד.', 'מהירה,', 'מסנן', 'המכוונת.', 'עוזב', 'במקום.', 'מחליט', 'אמא,', 'לרעוד.', 'לא.', 'עין,'],
+  scenes: (A, B, E) => [0, E]});
+document.getElementById('fbtn').textContent = 'כתבו "עין"'; document.getElementById('fbtn').style.direction = 'rtl';
+const {scene, A, B, END} = st;
+const Q = new URLSearchParams(location.search);
+const M = async (n, p = scene) => { const o = (await st.model(n)).object; p.add(o); return o; };
+const W3 = o => o.getWorldPosition(new THREE.Vector3());
+const R = (color, rough = .8, metal = 0, extra = {}) => { const m = new THREE.MeshStandardMaterial({color, roughness: rough, metalness: metal, ...extra}); m.userData.real = true; return m; };
+const box = (w, h, d, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const rbox = (w, h, d, r, m, x, y, z, p = scene) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cyl = (r, h, m, x, y, z, p = scene, seg = 16, r2 = r) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r2, h, seg), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const rod = (a, b, r, m, p = scene, seg = 12) => { const d = b.clone().sub(a), L = d.length(); const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, L, seg), m); o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); o.castShadow = true; p.add(o); return o; };
+const setRod = (o, a, b) => { const d = b.clone().sub(a), L = d.length(); o.position.copy(a).add(b).multiplyScalar(.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); o.scale.set(1, L / o.geometry.parameters.height, 1); };
+const lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const rnd = (i, k = 0) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+const J = (o, n) => o.getObjectByName(n);
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+function ik(joints, eff, target, it = 12) { for (let n = 0; n < it; n++) for (const j of joints) { j.updateMatrixWorld(true); const jp = W3(j), e = W3(eff); const v1 = e.sub(jp).normalize(), v2 = target.clone().sub(jp).normalize(); if (v1.dot(v2) > .99999) continue;
+    _q.setFromUnitVectors(v1, v2); const jw = j.getWorldQuaternion(new THREE.Quaternion()); const pw = j.parent.getWorldQuaternion(new THREE.Quaternion()); j.quaternion.copy(pw.invert().multiply(_q.multiply(jw))); j.updateMatrixWorld(true); } }
+const ACC = '#8ea6ff', DEEP = '#4f6fe0', RED = '#f0502a';
+const canvasTex = (w, h, fn, rep = [1, 1]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const texMat = (tex, rough = .85, extra = {}) => { const m = new THREE.MeshStandardMaterial({map: tex, roughness: rough, ...extra}); m.userData.real = true; return m; };
+
+// ================= materials =================
+const vinyl = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#b9c3c6'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = rnd(i, 1); x.fillStyle = v > .6 ? 'rgba(235,240,240,.5)' : v > .3 ? 'rgba(120,132,138,.35)' : 'rgba(90,110,125,.3)'; x.fillRect(rnd(i, 2) * w, rnd(i, 3) * h, 1 + rnd(i, 4) * 2.5, 1 + rnd(i, 5) * 2.5); }
+  x.strokeStyle = 'rgba(80,90,95,.22)'; x.lineWidth = 2; x.strokeRect(0, 0, w, h); }, [6, 6]);
+const panel = canvasTex(512, 512, (x, w, h) => { x.fillStyle = '#c9d3cc'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(255,255,255,${rnd(i, 1) * .05})`; x.fillRect(rnd(i, 2) * w, rnd(i, 3) * h, 3, 3); }
+  x.strokeStyle = 'rgba(70,85,78,.45)'; x.lineWidth = 3; x.strokeRect(1.5, 1.5, w - 3, h - 3); }, [1, 1]);
+const MAT = {floor: texMat(vinyl, .45), wall: texMat(panel, .7), ceil: R(0xe7ebea, .9), led: R(0xf4f8ff, .5, 0, {emissive: 0xeaf2ff, emissiveIntensity: 1.1}),
+  steel: R(0xc9ced3, .3, .8), steelD: R(0x8d949b, .35, .7), white: R(0xeef1f3, .4, .05), whiteM: R(0xe2e6e9, .55), grey: R(0x5c636b, .45, .3), dark: R(0x24272c, .5, .2), black: R(0x141518, .5),
+  pad: R(0x2e3a45, .7), drape: R(0x2f6f93, .9), drapeD: R(0x285f80, .9), cabinet: R(0xdfe4e2, .5), glass: R(0x7f98a6, .1, .2, {transparent: true, opacity: .35}), screenOff: R(0x0c0f14, .25)};
+
+// ================= the operating room =================
+const ROOM = new THREE.Group(); scene.add(ROOM);
+const RX0 = -3.4, RX1 = 4.2, RZ0 = -2.8, RZ1 = 5.0, RH = 3.0;
+{ const f = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, RZ1 - RZ0).rotateX(-Math.PI / 2), MAT.floor); f.position.set((RX0 + RX1) / 2, 0, (RZ0 + RZ1) / 2); f.receiveShadow = true; ROOM.add(f);
+  const wall = (w, h, x, y, z, ry, rep) => { const m = MAT.wall.clone(); m.map = panel.clone(); m.map.needsUpdate = true; m.map.repeat.set(w / 1.2, h / 1.5); m.userData.real = true; const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; o.receiveShadow = true; ROOM.add(o); return o; };
+  wall(RX1 - RX0, RH, (RX0 + RX1) / 2, RH / 2, RZ0, 0); wall(RZ1 - RZ0, RH, RX0, RH / 2, (RZ0 + RZ1) / 2, Math.PI / 2); wall(RZ1 - RZ0, RH, RX1, RH / 2, (RZ0 + RZ1) / 2, -Math.PI / 2); wall(RX1 - RX0, RH, (RX0 + RX1) / 2, RH / 2, RZ1, Math.PI);
+  const c = new THREE.Mesh(new THREE.PlaneGeometry(RX1 - RX0, RZ1 - RZ0).rotateX(Math.PI / 2), MAT.ceil); c.position.set((RX0 + RX1) / 2, RH, (RZ0 + RZ1) / 2); ROOM.add(c);
+  // skirting (coved vinyl) + a dado rail
+  for (const [w, x, z, ry] of [[RX1 - RX0, (RX0 + RX1) / 2, RZ0 + .02, 0], [RZ1 - RZ0, RX0 + .02, (RZ0 + RZ1) / 2, Math.PI / 2], [RZ1 - RZ0, RX1 - .02, (RZ0 + RZ1) / 2, -Math.PI / 2]]) { const s = box(w, .12, .03, R(0x8d999e, .5), x, .06, z, ROOM); s.rotation.y = ry; const d = box(w, .05, .04, R(0xb7c2bc, .5), x, 1.05, z, ROOM); d.rotation.y = ry; }
+  // ceiling LED panels
+  for (const [x, z] of [[-1.8, -1.2], [0, -1.2], [1.8, -1.2], [-1.8, 1.4], [1.8, 1.4], [-1.8, 3.6], [0, 3.6], [1.8, 3.6]]) { const p = box(1.1, .02, 1.1, MAT.led, x, RH - .012, z, ROOM); p.castShadow = false; }
+  // laminar-flow ceiling over the table: a big frame with a mesh look
+  { const lf = box(2.6, .04, 2.2, R(0xdde3e6, .6), 0, RH - .02, .1, ROOM); lf.castShadow = false; for (let i = -5; i <= 5; i++) box(.012, .02, 2.1, R(0xc4ccd0, .6), i * .23, RH - .045, .1, ROOM).castShadow = false; }
+  // back wall: glass-front cabinets + the wall screen (microscope live view) + a clock panel
+  for (let i = 0; i < 3; i++) { const x = -2.7 + i * .85; box(.8, 1.9, .42, MAT.cabinet, x, 1.15, RZ0 + .21, ROOM); box(.72, .8, .02, MAT.glass, x, 1.55, RZ0 + .43, ROOM); for (let s = 0; s < 3; s++) box(.7, .015, .36, MAT.whiteM, x, 1.22 + s * .3, RZ0 + .22, ROOM);
+    for (let b = 0; b < 5; b++) box(.1, .12 + rnd(i, b) * .1, .12, [R(0x7fa9c9, .6), R(0xf2f2ee, .6), R(0x9cc59a, .6)][(i + b) % 3], x - .28 + b * .13, 1.29 + .06, RZ0 + .24, ROOM); }
+  box(.8, .04, .44, R(0xb0b8bd, .4, .4), -1.85, 2.12, RZ0 + .22, ROOM);
+}
+// the wall screen with the live microscope picture (drawn: orange fundus + vessels + instrument), on the back wall
+const wallScr = st.screen([1.5, .85], (c, t, W, H) => { c.fillStyle = '#07090c'; c.fillRect(0, 0, W, H); const cx = W * .5, cy = H * .5, r = H * .46;
+  const g = c.createRadialGradient(cx - r * .2, cy, r * .05, cx, cy, r); g.addColorStop(0, '#f2a46a'); g.addColorStop(.55, '#d2693f'); g.addColorStop(1, '#5a1c12'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  c.fillStyle = '#f7dfb4'; c.beginPath(); c.ellipse(cx - r * .45, cy, r * .11, r * .13, 0, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(140,25,20,.85)'; c.lineCap = 'round'; for (let i = 0; i < 7; i++) { c.lineWidth = 6 - i * .5; c.beginPath(); let x = cx - r * .45, y = cy; c.moveTo(x, y); const a0 = -1.2 + i * .4; for (let s = 0; s < 14; s++) { x += Math.cos(a0 + Math.sin(s * .7 + i) * .3) * r * .07; y += Math.sin(a0 + Math.sin(s * .7 + i) * .3) * r * .07 * (i % 2 ? 1 : -1); c.lineTo(x, y); } c.stroke(); }
+  c.fillStyle = 'rgba(235,232,225,.55)'; c.beginPath(); c.ellipse(cx + r * .08, cy + r * .05, r * .22, r * .17, .3, 0, 7); c.fill();
+  const tx = cx + r * .2 + Math.sin(t * 1.3) * r * .04, ty = cy + r * .02; c.strokeStyle = '#d9dde2'; c.lineWidth = 10; c.beginPath(); c.moveTo(cx + r * 1.2, cy - r * 1.1); c.lineTo(tx, ty); c.stroke();
+  const vg = c.createRadialGradient(cx, cy, r * .7, cx, cy, r); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = vg; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); }, {light: .9, px: 768});
+wallScr.mesh.position.set(.55, 1.75, RZ0 + .04); scene.add(wallScr.mesh); wallScr.mesh.userData.noText = true;
+box(1.58, .93, .05, MAT.dark, .55, 1.75, RZ0 + .015, ROOM);
+
+// ================= the operating table + patient =================
+const TTOP = .84;                                                          // table top (mattress surface)
+const TABLE = new THREE.Group(); scene.add(TABLE);
+{ rbox(1.9, .08, .56, .03, MAT.pad, .85, TTOP - .04, 0, TABLE);          // mattress (head end at x ≈ −.1)
+  box(1.8, .05, .5, MAT.steelD, .85, TTOP - .105, 0, TABLE);
+  rbox(.34, .07, .3, .03, MAT.pad, -.22, TTOP - .03, 0, TABLE);            // head rest (narrower)
+  box(.3, .04, .26, MAT.steelD, -.22, TTOP - .075, 0, TABLE);
+  cyl(.11, .62, MAT.white, .9, .43, 0, TABLE, 24); rbox(.7, .1, .5, .04, MAT.white, .9, .06, 0, TABLE);
+  box(.5, .06, .3, MAT.grey, .9, .14, 0, TABLE);
+  // side rails (the robot clamps on the head-end rail)
+  for (const sz of [-1, 1]) box(1.7, .025, .02, MAT.steel, .8, TTOP - .09, sz * .29, TABLE);
+  box(.02, .025, .3, MAT.steel, -.38, TTOP - .09, 0, TABLE); box(.36, .025, .02, MAT.steel, -.22, TTOP - .09, -.15, TABLE); }
+const PAT = new THREE.Group(); scene.add(PAT);
+const patBody = await M('people/mannequin-walk', PAT);
+restPose(patBody); for (const n of ['hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'torso', 'neck', 'head', 'pelvis']) { const o = J(patBody, n); if (o) o.rotation.set(0, 0, 0); } patBody.scale.multiplyScalar(.86);
+{ const sL = J(patBody, 'shoulderL'), sR = J(patBody, 'shoulderR'); if (sL) sL.rotation.set(0, 0, .12); if (sR) sR.rotation.set(0, 0, -.12); for (const n of ['elbowL', 'elbowR']) { const o = J(patBody, n); if (o) o.rotation.set(0, 0, 0); } }
+// ================= surgeon (seated at the head, in the microscope) =================
+const SURG = new THREE.Group(); scene.add(SURG);
+const surg = await M('people/mannequin-sit', SURG);
+
+// ================= operating microscope (floor stand, boom over the head) =================
+const MIC = new THREE.Group(); scene.add(MIC);
+const MIC_HEAD = V(-.18, 1.42, -.03);
+{ const bx = -.75, bz = -1.35; rbox(.75, .12, .75, .04, MAT.white, bx, .07, bz, MIC); for (const [dx, dz] of [[-.32, -.32], [.32, -.32], [-.32, .32], [.32, .32]]) cyl(.04, .05, MAT.dark, bx + dx, .025, bz + dz, MIC, 12);
+  rbox(.3, .5, .3, .04, MAT.white, bx, .37, bz, MIC); cyl(.07, 1.55, MAT.white, bx, 1.35, bz, MIC, 20);
+  // boom: column top → elbow → over the head
+  const top = V(bx, 2.1, bz), elb = V(-.55, 2.05, -.55); rbox(.16, .16, .16, .03, MAT.white, top.x, top.y, top.z, MIC);
+  rod(top, elb, .055, MAT.white, MIC); rbox(.14, .14, .14, .03, MAT.grey, elb.x, elb.y, elb.z, MIC);
+  const drop = V(MIC_HEAD.x - .02, 1.85, MIC_HEAD.z); rod(elb, drop, .05, MAT.white, MIC); rod(drop, V(MIC_HEAD.x, 1.56, MIC_HEAD.z), .035, MAT.steelD, MIC);
+  // optics head: body + objective + binocular tube toward the surgeon (−x) + assistant side scope
+  const H = new THREE.Group(); H.position.copy(MIC_HEAD); MIC.add(H);
+  rbox(.2, .15, .22, .04, MAT.white, 0, .05, 0, H); cyl(.065, .06, MAT.dark, 0, -.05, 0, H, 24); cyl(.055, .006, R(0x35506b, .1, .3), 0, -.081, 0, H, 24);
+  box(.05, .16, .04, MAT.grey, .0, -.03, .13, H); }
+// ================= boom surgical lamp =================
+{ const base = V(1.2, RH - .05, -.4); cyl(.09, .1, MAT.white, base.x, base.y - .05, base.z, scene, 20); const el = V(1.0, 2.55, .2); rod(base, el, .04, MAT.white); rod(el, V(.7, 2.3, .5), .035, MAT.white);
+  const L = new THREE.Group(); L.position.set(.7, 2.25, .5); L.rotation.set(.55, 0, -.5); scene.add(L); cyl(.32, .09, MAT.white, 0, 0, 0, L, 32); cyl(.29, .01, R(0xf8fbff, .4, 0, {emissive: 0xffffff, emissiveIntensity: .8}), 0, -.05, 0, L, 32); cyl(.03, .14, MAT.grey, 0, -.1, 0, L, 12); }
+// ================= anaesthesia cart + monitor, Mayo table, stools =================
+{ const ax = .35, az = -1.55; rbox(.75, 1.2, .6, .04, MAT.whiteM, ax, .65, az); box(.78, .04, .62, MAT.grey, ax, 1.27, az); rbox(.55, .3, .08, .02, MAT.dark, ax, 1.55, az + .05); for (let i = 0; i < 4; i++) cyl(.04, .05, MAT.dark, ax - .3 + (i % 2) * .6, .04, az - .24 + Math.floor(i / 2) * .48, scene, 10);
+  for (let i = 0; i < 3; i++) box(.6, .02, .02, MAT.steelD, ax, .4 + i * .3, az + .305); }
+const vit = st.screen([.5, .3], (c, t, W, H) => { c.fillStyle = '#05080b'; c.fillRect(0, 0, W, H); const rows = [['#4ade80', 1.15], ['#38bdf8', .9], ['#facc15', .7]];
+  rows.forEach(([col, f], i) => { c.strokeStyle = col; c.lineWidth = 3; c.beginPath(); const y0 = H * (.2 + i * .28); for (let x = 0; x < W * .72; x += 3) { const ph = (x / W * 5 - t * f) % 1; const sp = ph > .9 && ph < .95 ? -H * .12 : Math.sin(ph * 6.28) * H * .02; x ? c.lineTo(x, y0 + sp) : c.moveTo(x, y0 + sp); } c.stroke();
+    c.fillStyle = col; c.fillRect(W * .78, y0 - H * .08, W * .17, H * .16); }); }, {light: .9, px: 512});
+vit.mesh.position.set(.35, 1.55, -1.55 + .095); scene.add(vit.mesh); vit.mesh.userData.noText = true;
+{ const mx = 1.05, mz = .95; cyl(.02, .9, MAT.steel, mx - .2, .45, mz); box(.6, .02, .42, MAT.steel, mx, .92, mz); box(.5, .02, .34, MAT.drape, mx, .935, mz); rbox(.45, .05, .5, .02, MAT.steelD, mx - .2, .03, mz);
+  for (let i = 0; i < 5; i++) { const o = rod(V(mx - .15 + i * .07, .95, mz - .1), V(mx - .12 + i * .07, .95, mz + .1), .005, MAT.steel); } }
+// stool for the surgeon (gas lift, round seat)
+const STOOL_Y = .52;
+{ const sx = -.86; cyl(.2, .06, MAT.dark, sx, STOOL_Y - .03, 0, scene, 24); cyl(.025, STOOL_Y - .1, MAT.steel, sx, (STOOL_Y - .1) / 2 + .04, 0); const ring = new THREE.Mesh(new THREE.TorusGeometry(.2, .012, 8, 30), MAT.steel); ring.rotation.x = Math.PI / 2; ring.position.set(sx, .2, 0); scene.add(ring); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; rod(V(sx, .06, 0), V(sx + Math.cos(a) * .28, .03, Math.sin(a) * .28), .018, MAT.steel); } }
+
+// ================= the robot (generic compact eye-surgery arm) =================
+const RB = {shell: R(0xf1f3f5, .32, .05), grey: R(0x4a5058, .4, .4), dark: R(0x1e2126, .45, .3), acc: R(0x8ea6ff, .5), steel: R(0xd3d8dd, .22, .9)};
+const ROB = new THREE.Group(); ROB.name = 'robot'; scene.add(ROB);
+const RBASE = V(.32, TTOP - .09, .3);                                         // clamp on the side rail next to the patient's right shoulder (+z, camera side)
+const EYE_OR = V(-.175, 1.072, .023);                                        // the operated (right) eye, world (set after the patient is placed)
+const PORT_OR = V(0, 0, 0), OUT0 = V(.45, .7, .55).normalize();           // port on the eye wall (temporal-upper), needle comes from outside along OUT
+const RJ = {}; // joints placed every frame (rods between them)
+{ const clamp_ = new THREE.Group(); clamp_.position.copy(RBASE); ROB.add(clamp_); rbox(.09, .07, .08, .015, RB.grey, 0, 0, 0, clamp_); box(.02, .05, .03, RB.dark, .05, -.02, 0, clamp_);
+  cyl(.028, .34, RB.shell, RBASE.x, RBASE.y + .2, RBASE.z, ROB, 20); cyl(.03, .012, RB.acc, RBASE.x, RBASE.y + .07, RBASE.z, ROB, 20);
+  RJ.j1 = V(RBASE.x, RBASE.y + .39, RBASE.z);
+  const jm = (r) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), RB.grey); o.castShadow = true; ROB.add(o); return o; };
+  RJ.s1 = jm(.036); RJ.s1.position.copy(RJ.j1); RJ.r1 = new THREE.Mesh(new THREE.TorusGeometry(.037, .005, 8, 28), RB.acc); ROB.add(RJ.r1);
+  RJ.s2 = jm(.03); RJ.r2 = new THREE.Mesh(new THREE.TorusGeometry(.031, .005, 8, 28), RB.acc); ROB.add(RJ.r2); RJ.s3 = jm(.024);
+  RJ.l1 = cyl(.024, 1, RB.shell, 0, 0, 0, ROB, 18); RJ.l2 = cyl(.02, 1, RB.shell, 0, 0, 0, ROB, 18);
+  RJ.hold = cyl(.016, 1, RB.shell, 0, 0, 0, ROB, 16); RJ.holdRing = cyl(.018, .01, RB.acc, 0, 0, 0, ROB, 16); RJ.tip = cyl(.007, 1, RB.steel, 0, 0, 0, ROB, 10); }
+const NEEDLE_OR = cyl(.0011, 1, RB.steel, 0, 0, 0, scene, 8);              // OR-scale needle: collet → eye port → a few mm inside
+// pose the arm: out = unit dir from the port to outside (pivot = the port = remote centre of motion), depth = how far the needle is in (m)
+function placeRobot(out, depth = .008) {
+  const W = PORT_OR.clone().addScaledVector(out, .19);                 // wrist = top of the holder
+  const C = PORT_OR.clone().addScaledVector(out, .035);                 // collet (holder tip)
+  const E = RJ.j1.clone().lerp(W, .5).add(V(0, .12, 0)).add(V(.02, 0, .05));
+  setRod(RJ.l1, RJ.j1, E); setRod(RJ.l2, E, W); RJ.s2.position.copy(E); RJ.s3.position.copy(W);
+  RJ.r1.position.copy(RJ.j1); RJ.r1.rotation.x = Math.PI / 2; RJ.r2.position.copy(E); RJ.r2.quaternion.setFromUnitVectors(V(0, 0, 1), E.clone().sub(RJ.j1).cross(W.clone().sub(E)).normalize());
+  setRod(RJ.hold, W, PORT_OR.clone().addScaledVector(out, .06)); RJ.holdRing.position.copy(PORT_OR.clone().addScaledVector(out, .16)); RJ.holdRing.quaternion.setFromUnitVectors(V(0, 1, 0), out);
+  setRod(RJ.tip, PORT_OR.clone().addScaledVector(out, .062), C);
+  setRod(NEEDLE_OR, C, PORT_OR.clone().addScaledVector(out, -depth)); }
+// control tower (computer) + the side console with the surgeon's pen handle
+const TOWER = new THREE.Group(); TOWER.position.set(-1.55, 0, -.55); TOWER.rotation.y = .9; scene.add(TOWER);
+{ rbox(.55, 1.15, .5, .04, RB.shell, 0, .62, 0, TOWER); box(.56, .02, .51, RB.acc, 0, .9, 0, TOWER); for (let i = 0; i < 4; i++) cyl(.035, .05, RB.dark, -.2 + (i % 2) * .4, .03, -.18 + Math.floor(i / 2) * .36, TOWER, 10);
+  for (let i = 0; i < 6; i++) box(.34, .01, .01, RB.dark, 0, .35 + i * .04, .253, TOWER); rbox(.5, .33, .05, .02, RB.dark, 0, 1.42, .04, TOWER); cyl(.02, .2, RB.grey, 0, 1.2, .0, TOWER, 10); }
+const towerScr = st.screen([.46, .29], (c, t, W, H) => { c.fillStyle = '#0b1020'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(142,166,255,.25)'; c.lineWidth = 2; for (let i = 1; i < 6; i++) { c.beginPath(); c.moveTo(0, H * i / 6); c.lineTo(W, H * i / 6); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; c.beginPath(); for (let x = 0; x < W; x += 3) { const u = x / W * 6 + t * .8; const y = H * .35 + Math.sin(u) * H * .1 + Math.sin(u * 9.3) * H * .04; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.strokeStyle = ACC; c.lineWidth = 5; c.beginPath(); for (let x = 0; x < W; x += 3) { const u = x / W * 6 + t * .8; const y = H * .72 + Math.sin(u) * H * .1; x ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }, {light: .9, px: 512});
+towerScr.mesh.position.set(0, 1.42, .068); TOWER.add(towerScr.mesh); towerScr.mesh.userData.noText = true;
+const CONS = new THREE.Group(); CONS.position.set(-.66, 0, .4); scene.add(CONS);
+{ cyl(.03, .78, RB.grey, 0, .39, 0, CONS, 12); rbox(.4, .05, .34, .02, RB.dark, 0, .04, 0, CONS); rbox(.26, .05, .22, .02, RB.shell, 0, .8, 0, CONS); rbox(.2, .025, .14, .012, R(0x2a3038, .6), .02, .81, -.02, CONS);
+  box(.2, .008, .005, RB.acc, .0, .827, .09, CONS); }
+// pen handle (master): a gimbal on the console top, a pen-like grip
+const HANDLE = new THREE.Group(); HANDLE.position.set(-.66, .86, .4); scene.add(HANDLE);
+const HGIMB = new THREE.Group(); HANDLE.add(HGIMB);
+{ const s = new THREE.Mesh(new THREE.SphereGeometry(.025, 20, 14), RB.grey); HGIMB.add(s); const r = new THREE.Mesh(new THREE.TorusGeometry(.03, .004, 8, 24), RB.acc); r.rotation.x = Math.PI / 2; HGIMB.add(r);
+  const pen = cyl(.011, .15, RB.shell, 0, .085, 0, HGIMB, 14); pen.rotation.x = 0; cyl(.013, .03, RB.dark, 0, .12, 0, HGIMB, 14); }
+
+// ================= MACRO: the cutaway eyeball (2 m), far from the room =================
+const MC = V(40, 1.6, 0);                                                  // eye centre; optical axis = +x (cornea at +x), cut plane z = 0 (front half removed)
+const EYE = new THREE.Group(); EYE.position.copy(MC); scene.add(EYE);
+const LIMB = 38 * Math.PI / 180;                                           // limbus angle from the front axis
+// lathe half-shell about +x, keep z ≤ 0
+const shell = (r, fromBack, toAng, m, seg = 64) => { const pts = []; for (let i = 0; i <= 40; i++) { const b = lerp(fromBack, Math.PI - toAng, i / 40); pts.push(new THREE.Vector2(r * Math.sin(b), -r * Math.cos(b))); }
+  const g = new THREE.LatheGeometry(pts, seg, Math.PI / 2, Math.PI); g.rotateZ(-Math.PI / 2); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; EYE.add(o); return o; };
+const band = (r1, r2, a0, a1, m, z = .002) => { const s = new THREE.Shape(); const N = 60; for (let i = 0; i <= N; i++) { const a = lerp(a0, a1, i / N); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r2, Math.sin(a) * r2); } for (let i = N; i >= 0; i--) { const a = lerp(a0, a1, i / N); s.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); }
+  const o = new THREE.Mesh(new THREE.ShapeGeometry(s), m); o.position.z = z; EYE.add(o); return o; };
+// retina texture: orange-pink fundus with vessels from the optic disc (equirect over the back half: u = (phi−π)/π, v = 1 − theta/π)
+const dirUV = d => { const th = Math.acos(clamp(d.y, -1, 1)); let ph = Math.atan2(d.z, -d.x); if (ph < 0) ph += Math.PI * 2; return [(ph - Math.PI) / Math.PI, 1 - th / Math.PI]; };
+const D_MEM = V(-.74, .06, -.67).normalize();                               // membrane centre (on the inner back wall, facing the camera from +z)
+const D_DISC = V(-.92, .02, -.38).normalize();                              // optic disc
+// the retina is a lathe about x — build its own UV from the direction of every vertex (so the texture is in the same frame as dirUV)
+const retTex = canvasTex(2048, 1024, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#d9774f'); g.addColorStop(1, '#c9603f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(${rnd(i, 1) > .5 ? 250 : 120},${rnd(i, 1) > .5 ? 170 : 40},${rnd(i, 1) > .5 ? 110 : 20},${.05 + rnd(i, 2) * .06})`; x.beginPath(); x.arc(rnd(i, 3) * w, rnd(i, 4) * h, 2 + rnd(i, 5) * 8, 0, 7); x.fill(); }
+  const [du, dv] = dirUV(D_DISC); const cx = du * w, cy = (1 - dv) * h; const [mu, mv] = dirUV(D_MEM); const mx = mu * w, my = (1 - mv) * h;
+  const mg = x.createRadialGradient(mx, my, 5, mx, my, 120); mg.addColorStop(0, 'rgba(120,40,20,.45)'); mg.addColorStop(1, 'rgba(120,40,20,0)'); x.fillStyle = mg; x.beginPath(); x.arc(mx, my, 120, 0, 7); x.fill();
+  x.lineCap = 'round'; const vessel = (x0, y0, a, len, wid, depth, seed) => { let px = x0, py = y0; x.strokeStyle = depth % 2 ? 'rgba(150,30,22,.9)' : 'rgba(120,20,18,.95)'; x.lineWidth = wid; x.beginPath(); x.moveTo(px, py);
+      const n = 16; for (let s = 0; s < n; s++) { a += (rnd(seed, s) - .5) * .5; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n * .9; x.lineTo(px, py); if (depth < 3 && s > 4 && rnd(seed, s + 40) > .82) { x.stroke(); vessel(px, py, a + (rnd(seed, s + 7) > .5 ? .7 : -.7), len * .55, wid * .65, depth + 1, seed * 3 + s); x.strokeStyle = depth % 2 ? 'rgba(150,30,22,.9)' : 'rgba(120,20,18,.95)'; x.lineWidth = wid; x.beginPath(); x.moveTo(px, py); } }
+      x.stroke(); };
+  for (let i = 0; i < 8; i++) vessel(cx, cy, -Math.PI + i * Math.PI / 4 + .2, 520, 11, 0, 11 + i * 7);
+  const dg = x.createRadialGradient(cx, cy, 4, cx, cy, 46); dg.addColorStop(0, '#fff3d6'); dg.addColorStop(.7, '#f4d49c'); dg.addColorStop(1, 'rgba(240,190,130,0)'); x.fillStyle = dg; x.beginPath(); x.arc(cx, cy, 46, 0, 7); x.fill(); });
+retTex.wrapS = retTex.wrapT = THREE.ClampToEdgeWrapping;
+const EM = {sclera: R(0xf2eee6, .6), scleraCut: R(0xe8e2d6, .85), choroid: R(0x5a1f1a, .8), retina: texMat(retTex, .6, {side: THREE.DoubleSide}), retinaCut: R(0xd8795a, .7),
+  cornea: new THREE.MeshStandardMaterial({color: 0xdfeef5, roughness: .05, metalness: 0, transparent: true, opacity: .22, depthWrite: false, side: THREE.DoubleSide}), corneaCut: R(0xcfe3ec, .3, 0, {transparent: true, opacity: .6}),
+  iris: R(0x6b4a2b, .7), irisIn: R(0x3a2616, .7), lens: new THREE.MeshStandardMaterial({color: 0xf3e3bf, roughness: .1, transparent: true, opacity: .42, depthWrite: false}), nerve: R(0xe9d8bf, .7), nerveCut: R(0xd9c4a4, .9),
+  membrane: new THREE.MeshStandardMaterial({color: 0xc9c4ba, roughness: .3, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false}), needle: R(0xd6dbe0, .18, .95), pipe: R(0xeeeeee, .3, .2), port: R(0x9aa3ad, .35, .6)};
+for (const m of [EM.cornea, EM.lens, EM.membrane]) m.userData.real = true;
+const SCL = shell(1.0, 0, LIMB, EM.sclera);
+const RET = shell(.955, 0, LIMB + .22, EM.retina);
+{ const pos = RET.geometry.attributes.position, uv = RET.geometry.attributes.uv, v = new THREE.Vector3(); for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).normalize(); const [u, w] = dirUV(v); uv.setXY(i, u, w); } uv.needsUpdate = true; }
+const CHO = shell(.975, 0, LIMB + .1, EM.choroid); CHO.material = EM.choroid; CHO.geometry.scale(1, 1, 1);
+// cut bands on the z = 0 plane (the C shape: from the limbus around the back to the other side)
+band(.975, 1.0, LIMB, Math.PI * 2 - LIMB, EM.scleraCut); band(.955, .975, LIMB + .1, Math.PI * 2 - LIMB - .1, EM.choroid); band(.94, .955, LIMB + .22, Math.PI * 2 - LIMB - .22, EM.retinaCut);
+// cornea: sphere cap r .65 centred at x .58, from the limbus to the apex (x 1.23)
+{ const Rc = .65, c0 = .58, g0 = Math.atan2(Math.sin(LIMB), Math.cos(LIMB) - c0); const pts = []; for (let i = 0; i <= 30; i++) { const g = lerp(g0, 0, i / 30); pts.push(new THREE.Vector2(Rc * Math.sin(g), c0 + Rc * Math.cos(g))); }
+  const mk = (rr) => { const p2 = pts.map(p => new THREE.Vector2(p.x * rr, c0 + (p.y - c0) * rr)); const g = new THREE.LatheGeometry(p2, 48, Math.PI / 2, Math.PI); g.rotateZ(-Math.PI / 2); return g; };
+  const co = new THREE.Mesh(mk(1), EM.cornea); co.renderOrder = 3; EYE.add(co);
+  const s = new THREE.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](p.y, p.x)); for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; s.lineTo(c0 + (p.y - c0) * .95, p.x * .95); }
+  const cc = new THREE.Mesh(new THREE.ShapeGeometry(s), EM.corneaCut); cc.position.z = .002; EYE.add(cc); const cc2 = cc.clone(); cc2.scale.y = -1; EYE.add(cc2); }
+// iris (annulus in the plane x = .77, half) + lens (half ellipsoid)
+{ const g = new THREE.RingGeometry(.2, .6, 48, 1, Math.PI, Math.PI); const ir = new THREE.Mesh(g, EM.iris); ir.rotation.y = Math.PI / 2; ir.position.x = .77; EYE.add(ir);
+  ir.material = EM.iris.clone(); ir.material.side = THREE.DoubleSide; const g2 = new THREE.RingGeometry(.2, .32, 48, 1, Math.PI, Math.PI); const ir2 = new THREE.Mesh(g2, EM.irisIn); ir2.material = EM.irisIn.clone(); ir2.material.side = THREE.DoubleSide; ir2.rotation.y = Math.PI / 2; ir2.position.x = .772; EYE.add(ir2);
+  box(.02, .4, .004, EM.iris, .77, .4, .002, EYE); box(.02, .4, .004, EM.iris, .77, -.4, .002, EYE);
+  const lg = new THREE.SphereGeometry(1, 40, 24, Math.PI, Math.PI); const le = new THREE.Mesh(lg, EM.lens); le.scale.set(.17, .42, .42); le.position.x = .6; le.renderOrder = 2; EYE.add(le);
+  const lc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), R(0xeedcb0, .4, 0, {transparent: true, opacity: .7})); lc.scale.set(.17, .42, 1); lc.position.set(.6, 0, .002); EYE.add(lc); }
+// optic nerve (half tube out of the back, nasal)
+{ const g = new THREE.CylinderGeometry(.15, .17, .7, 32, 1, false, Math.PI / 2, Math.PI); const o = new THREE.Mesh(g, EM.nerve); const dn = D_DISC.clone(); o.position.copy(dn.clone().multiplyScalar(1.3)); o.quaternion.setFromUnitVectors(V(0, 1, 0), dn); EYE.add(o); }
+// stage under the eye: a dark round plinth so the macro reads as a model on a set (no floating in the void)
+{ const pl = cyl(1.5, .1, R(0x1b2238, .7), MC.x, MC.y - 1.55, MC.z - .3, scene, 64); const pl2 = cyl(1.56, .02, RB.acc, MC.x, MC.y - 1.5, MC.z - .3, scene, 64); pl2.castShadow = false;
+  const bk = new THREE.Mesh(new THREE.SphereGeometry(14, 48, 24), R(0x1a2136, .95, 0, {side: THREE.BackSide})); bk.position.copy(MC); scene.add(bk); bk.receiveShadow = true; }
+// the membrane: a thin wrinkled patch on the retina around D_MEM; peels from its −u edge (flap curls inward, its edge follows the needle)
+const MEM_N = 34, MEM_A = .2;
+const memT1 = new THREE.Vector3().crossVectors(D_MEM, V(0, 1, 0)).normalize(), memT2 = new THREE.Vector3().crossVectors(memT1, D_MEM).normalize();
+const memGeo = new THREE.PlaneGeometry(1, 1, MEM_N, MEM_N); const MEMB = new THREE.Mesh(memGeo, EM.membrane); MEMB.castShadow = false; EYE.add(MEMB); MEMB.renderOrder = 4; MEMB.frustumCulled = false;
+const memEdge = V(0, 0, 0);
+function setMembrane(grow, peel) {   // grow 0..1 (appears from the centre), peel 0..1 (edge lifts along +u)
+  const pos = memGeo.attributes.position; const aPeel = -MEM_A + 2 * MEM_A * peel * .62;
+  for (let j = 0; j <= MEM_N; j++) for (let i = 0; i <= MEM_N; i++) { const idx = j * (MEM_N + 1) + i; const a = (i / MEM_N - .5) * 2 * MEM_A, b = (j / MEM_N - .5) * 2 * MEM_A * .8;
+    const rr = Math.hypot(a / MEM_A, b / (MEM_A * .8)); const edgeW = .85 + .12 * Math.sin(Math.atan2(b, a) * 5 + 1.3);
+    const sc = clamp(grow * 1.15 - rr / edgeW * .15) > 0 ? Math.min(1, grow * 1.6) : 0;
+    const ff = rr > edgeW ? edgeW / rr : 1; const a2 = a * sc * ff, b2 = b * sc * ff; const d = D_MEM.clone().addScaledVector(memT1, a2).addScaledVector(memT2, b2).normalize();
+    const wr = .0025 * Math.sin(a * 55 + b * 20) + .002 * Math.sin(b * 70 - a * 28) + .0012 * Math.sin(a * 130 + b * 90);
+    let p = d.multiplyScalar(.942 + wr);
+    if (a < aPeel && peel > 0) { const L = (aPeel - a) * .96; const th = (.45 + L * 2.2) * Math.min(1, peel * 4); const line_ = D_MEM.clone().addScaledVector(memT1, aPeel * sc * ff).addScaledVector(memT2, b2).normalize().multiplyScalar(.942); p = line_.addScaledVector(D_MEM, -L * Math.sin(th)).addScaledVector(memT1, -L * Math.cos(th)); }
+    
+    pos.setXYZ(idx, p.x, p.y, p.z);
+    if (i === 0 && j === MEM_N / 2) memEdge.copy(p); }
+  pos.needsUpdate = true; memGeo.computeVertexNormals(); MEMB.visible = grow > .02; }
+// trocar ports + instruments (the needle pivots about its port = remote centre of motion)
+const PORT_N = V(.58, .62, -.53).normalize(), PORT_L = V(.55, -.6, -.58).normalize();
+for (const d of [PORT_N, PORT_L]) { const o = cyl(.05, .09, EM.port, 0, 0, 0, EYE, 20); o.position.copy(d.clone().multiplyScalar(1.02)); o.quaternion.setFromUnitVectors(V(0, 1, 0), d); }
+const NDL = cyl(.02, 1, EM.needle, 0, 0, 0, EYE, 14); NDL.renderOrder = 5;
+const NTIP = cyl(.012, .08, EM.needle, 0, 0, 0, EYE, 10);                 // the tiny bent pick at the tip
+const NSLEEVE = cyl(.055, 1, R(0xeef1f3, .35), 0, 0, 0, EYE, 18);          // holder sleeve outside the eye (robot side)
+const PIPE = cyl(.026, 1, EM.pipe, 0, 0, 0, EYE, 14);
+const PIPETIP = V(-.35, -.18, -.52);
+const lightCone = new THREE.Mesh(new THREE.ConeGeometry(.32, .9, 32, 1, true), new THREE.MeshBasicMaterial({color: 0xfff6e0, transparent: true, opacity: .05, depthWrite: false, side: THREE.DoubleSide})); EYE.add(lightCone);
+function placeNeedle(tipL) {   // tipL: eye-local tip position
+  const port = PORT_N.clone().multiplyScalar(1.02); const dir = tipL.clone().sub(port).normalize();
+  const inner = tipL.clone().addScaledVector(dir, -.04); setRod(NDL, port.clone().addScaledVector(dir, -.9), inner);
+  const bend = dir.clone().applyAxisAngle(memT2, -.5); setRod(NTIP, inner, inner.clone().addScaledVector(bend, .06));
+  setRod(NSLEEVE, port.clone().addScaledVector(dir, -2.4), port.clone().addScaledVector(dir, -.75));
+  const pp = PORT_L.clone().multiplyScalar(1.02), pd = PIPETIP.clone().sub(pp).normalize(); setRod(PIPE, pp.clone().addScaledVector(pd, -1.4), PIPETIP);
+  lightCone.position.copy(PIPETIP).addScaledVector(pd, .45); lightCone.quaternion.setFromUnitVectors(V(0, -1, 0), pd); }
+
+// ================= look =================
+const PL = await proLook(st, {mode: 'studio', preset: 'cool', robots: [], people: [], focus: V(0, 1.0, 0), exposure: .62});
+// patient: lay the walking mannequin on its back, head toward −x, face up (+y); left side = −z
+patBody.rotation.x = -Math.PI / 2; PAT.rotation.y = Math.PI / 2;
+{ const ph = J(patBody, 'phone'); if (ph) ph.visible = false; }
+dressPerson(patBody, {skin: 0xe4bd9c, shirt: 0xbfd4e2, pants: 0xbfd4e2, shoes: 0xdcdcdc, hair: 0x9fc4dd, hairStyle: 'short', mood: 'calm'});
+PAT.updateMatrixWorld(true);
+{ const b = new THREE.Box3().setFromObject(patBody); PAT.position.set(-.33 - b.min.x, TTOP + .005 - b.min.y, -(b.min.z + b.max.z) / 2);  }
+// drape over the body (neck down) + a soft roll under the knees
+{ const dr = rbox(1.62, .22, .66, .08, MAT.drape, .95, TTOP + .1, 0); const d2 = box(1.62, .3, .012, MAT.drapeD, .95, TTOP - .08, .335); const d3 = d2.clone(); d3.position.z = -.335; scene.add(d3); }
+// surgeon: scrubs + cap + mask, seated on the stool facing +x, leaning into the eyepieces
+dressPerson(surg, {skin: 0xc99a76, shirt: 0x3f7f8f, pants: 0x3f7f8f, shoes: 0xe9e9e9, hair: 0x3f7f8f, hairStyle: 'short', mood: 'calm'});
+{ const h = J(surg, 'headMesh'); if (h) { h.geometry.computeBoundingSphere(); const Rh = h.geometry.boundingSphere.radius, c0 = h.geometry.boundingSphere.center;
+    const mask = new THREE.Mesh(new THREE.SphereGeometry(Rh * 1.03, 24, 12, Math.PI * .22, Math.PI * .56, Math.PI * .52, Math.PI * .3), R(0x9cc8df, .85)); mask.position.copy(c0); mask.rotation.y = Math.PI; h.add(mask);
+    mask.rotation.y = 0; } }
+SURG.rotation.y = Math.PI / 2; SURG.position.set(-.51, .02, 0); SURG.updateMatrixWorld(true);
+PAT.updateMatrixWorld(true); EYE_OR.copy(W3(patBody.userData.face.eyes[0])).add(V(0, -.012, 0)); PORT_OR.copy(EYE_OR).addScaledVector(V(.12, .55, .8).normalize(), .012);
+// surgeon pose: lean into the eyepieces, right hand on the pen handle, left wrist on the rest next to the head
+{ const to = J(surg, 'torso'), hd = J(surg, 'head'), nk = J(surg, 'neck'); if (to) to.rotation.x += .32; if (nk) nk.rotation.x += .12; if (hd) hd.rotation.x += .28; surg.updateMatrixWorld(true); }
+const WREST = V(-.44, .95, -.2); rbox(.08, .04, .34, .018, MAT.pad, -.44, .915, -.02); cyl(.012, .1, MAT.steel, -.44, .86, .12);
+const SURG_ARM = {R: [J(surg, 'elbowR'), J(surg, 'shoulderR')], L: [J(surg, 'elbowL'), J(surg, 'shoulderL')], hR: J(surg, 'handR'), hL: J(surg, 'handL')};
+const ARM0 = {}; for (const n of ['elbowR', 'shoulderR', 'elbowL', 'shoulderL']) ARM0[n] = J(surg, n).quaternion.clone();
+function surgArms(gripR, gripL) { for (const n in ARM0) J(surg, n).quaternion.copy(ARM0[n]); surg.updateMatrixWorld(true); ik(SURG_ARM.R, SURG_ARM.hR, gripR); ik(SURG_ARM.L, SURG_ARM.hL, gripL); }
+surgArms(V(-.66, .97, .4), WREST.clone().add(V(0, .03, 0)));
+const SEYE = (() => { const e = surg.userData.face.eyes; return W3(e[0]).add(W3(e[1])).multiplyScalar(.5); })();
+{ const p0 = MIC_HEAD.clone().add(V(-.07, .07, 0)); const p1 = SEYE.clone().add(V(.05, .02, 0)); const d = p1.clone().sub(p0).normalize(); rbox(.1, .08, .14, .02, MAT.white, p0.x, p0.y, p0.z, MIC);
+  for (const sz of [-1, 1]) { rod(p0.clone().add(V(0, 0, sz * .032)), p1.clone().add(V(0, 0, sz * .032)).addScaledVector(d, -.03), .024, MAT.white, MIC); rod(p1.clone().add(V(0, 0, sz * .032)).addScaledVector(d, -.035), p1.clone().add(V(0, 0, sz * .032)), .02, MAT.dark, MIC); } }
+
+const inLight = new THREE.SpotLight(0xfff4e6, 18, 6, .42, .7, 1.4); inLight.position.set(.7, 2.25, .5); inLight.target.position.set(0, 1.0, 0); inLight.castShadow = true; inLight.shadow.mapSize.set(1024, 1024); inLight.shadow.bias = -.0004; scene.add(inLight, inLight.target);
+const roomFill = new THREE.PointLight(0xe6f0ff, 3.0, 12, 1.2); roomFill.position.set(1.2, 2.7, 2.2); scene.add(roomFill);
+const macroKey = new THREE.SpotLight(0xfff0dc, 60, 14, .5, .6, 1.2); macroKey.position.set(MC.x + 2.5, MC.y + 3.5, 5); macroKey.target.position.copy(MC); macroKey.castShadow = true; scene.add(macroKey, macroKey.target);
+const macroFill = new THREE.PointLight(0xc8d6ff, 6, 10, 1.3); macroFill.position.set(MC.x - 1.5, MC.y + .5, 3.5); scene.add(macroFill);
+const macroIn = new THREE.PointLight(0xffe8c8, 3.5, 3, 1.5); macroIn.position.set(MC.x - .2, MC.y, -.1); scene.add(macroIn);
+
+// ================= cards =================
+const CK = {};
+const hairDraw = (c, t, r) => { const {x, y, w, h, p} = r; const k = CK.hair || 0; c.textBaseline = 'middle'; c.textAlign = 'center'; c.direction = 'rtl';
+  const hx = x + w * .72, hy = y + h * .44, hr = h * .3 * sm(0, .4, k);
+  const g = c.createRadialGradient(hx - hr * .3, hy - hr * .3, hr * .1, hx, hy, hr); g.addColorStop(0, '#8a5a3a'); g.addColorStop(1, '#4a2c1a'); c.fillStyle = g; c.beginPath(); c.arc(hx, hy, Math.max(.1, hr), 0, 7); c.fill();
+  const a2 = sm(.35, .7, k); c.globalAlpha = a2; c.fillStyle = '#eeebe4'; c.fillRect(x + w * .06, hy - .35 * p, w * .34, .7 * p + .6);
+  c.strokeStyle = ACC; c.lineWidth = .35 * p; c.beginPath(); c.moveTo(x + w * .06, hy - 2.6 * p); c.lineTo(x + w * .06, hy + 2.6 * p); c.moveTo(x + w * .4, hy - 2.6 * p); c.lineTo(x + w * .4, hy + 2.6 * p); c.stroke(); c.globalAlpha = 1;
+  c.fillStyle = '#fff'; c.font = `700 ${8 * p}px Rubik`; c.globalAlpha = sm(.2, .5, k); c.fillText('שערה', hx, y + h * .9); c.globalAlpha = a2; c.fillText('קרום', x + w * .23, y + h * .9); c.globalAlpha = 1; };
+const HC = glassCard(st, {w: .28, h: .2, title: 'דק משערה', draw: hairDraw});
+const oxDraw = (c, t, r) => { const {x, y, w, h, p} = r; c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#fff'; c.font = `800 ${13 * p}px Rubik`; c.fillText('פעם ראשונה', x + w / 2, y + h * .36); c.fillStyle = ACC; c.font = `700 ${8 * p}px Rubik`; c.fillText('בתוך עין של אדם', x + w / 2, y + h * .78); };
+const OC = glassCard(st, {w: .3, h: .19, title: 'אוקספורד, 2016', draw: oxDraw});
+const filtDraw = (c, t, r) => { const {x, y, w, h, p} = r; const jr = CK.jred || 0, out = CK.out || 0; c.direction = 'rtl'; c.textBaseline = 'middle'; c.textAlign = 'right';
+  const L = x + w * .02, Rr = x + w * .74; const row = (yy, fn, col, lw, a) => { if (a < .01) return; c.save(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = 'round'; c.beginPath(); for (let i = 0; i <= 120; i++) { const u = i / 120, xx = L + (Rr - L) * u; const yv = yy + fn(u); i ? c.lineTo(xx, yv) : c.moveTo(xx, yv); } c.stroke(); c.restore(); };
+  const slow = u => Math.sin(u * 5.5 + t * 1.2) * h * .09, jit = u => (Math.sin(u * 61 + t * 9) * .6 + Math.sin(u * 97 - t * 13) * .4) * h * .07;
+  const y1 = y + h * .27, y2 = y + h * .74;
+  row(y1, u => slow(u) + jit(u), jr > .5 ? RED : 'rgba(255,255,255,.9)', .65 * p, 1);
+  if (jr > .01 && jr <= .5) row(y1, u => slow(u) + jit(u), RED, .65 * p, jr * 2);
+  row(y2, slow, ACC, 1.0 * p, out);
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = .3 * p; c.beginPath(); c.moveTo(L, y + h * .5); c.lineTo(x + w, y + h * .5); c.stroke();
+  c.fillStyle = '#fff'; c.font = `700 ${8 * p}px Rubik`; c.fillText('יד', x + w, y1); c.globalAlpha = Math.max(.25, out); c.fillText('מחט', x + w, y2); c.globalAlpha = 1; };
+const FC = glassCard(st, {w: .3, h: .2, title: 'המחשב מסנן', draw: filtDraw});
+
+// ================= timeline helpers (pure in t) =================
+const CUT1 = A[2], CUT2 = A[10], CUT3 = A[19], CUT4 = A[20], CUT5 = A[24], CUT6 = A[26], CUT7 = A[27], CUT8 = A[28];
+const inMacro = t => (t >= CUT1 && t < CUT2) || (t >= CUT3 && t < CUT4) || (t >= CUT5 && t < CUT6) || (t >= CUT7 && t < CUT8);
+const jitter = (t, s = 1) => V(Math.sin(t * 57) * .6 + Math.sin(t * 83 + 1) * .4, Math.sin(t * 61 + 2) * .5 + Math.sin(t * 91) * .5, Math.sin(t * 71 + 3) * .5 + Math.sin(t * 43 + 1) * .5).multiplyScalar(s);
+const growK = t => t < CUT1 ? 1 : sm(A[4] - .1, B[4] + .2, t);
+const peelK = t => t < CUT1 ? .55 : lerp(.12 * sm(A[5], B[5], t), .88, sm(A[24] + .1, B[25], t));
+// macro needle tip (eye-local)
+function tipAt(t) { setMembrane(growK(t), peelK(t)); const edge = memEdge.clone(); const hover = edge.clone().addScaledVector(D_MEM, -.035);
+  const inside = PORT_N.clone().multiplyScalar(.75);
+  if (t < CUT1) return edge;
+  if (t < A[7]) return inside.clone().lerp(hover, sm(A[5] - .3, B[5] + .4, t));
+  if (t < CUT2) { const tr = sm(A[7], A[7] + .5, t); return hover.clone().add(jitter(t, .05 * tr)); }
+  if (t < CUT4) return hover.clone().addScaledVector(memT1, .03 * sm(A[19] + .3, B[19] - .2, t));
+  return edge; }
+// the pen handle angle (rad, about its z) + the surgeon's hand on it
+function handleAt(t) { let a = .04 * Math.sin(t * .9);
+  a += .1 * sm(A[12], B[12], t) * (1 - sm(B[13], A[14], t));                // 'moves a handle' (and the robot follows)
+  a += .12 * sm(A[18] + .05, B[18], t) * (1 - sm(B[19], A[20], t));          // the 1 cm move
+  let tr = 0; tr += win(t, A[21] + .6, B[23] + .2, .3) * .014; tr += win(t, A[31], B[32] + .4, .3) * .012; tr += win(t, A[7], B[9], .3) * .012;
+  return {a, tr}; }
+const trJ = (t, s) => V(Math.sin(t * 52) * .6 + Math.sin(t * 79) * .4, 0, Math.sin(t * 47 + 1) * .6 + Math.sin(t * 88) * .4).multiplyScalar(s);
+const gripPt = (t) => { const H = handleAt(t); HGIMB.rotation.set(0, 0, -H.a); HANDLE.updateMatrixWorld(true); return HGIMB.localToWorld(V(0, .12, 0)); };
+
+// ================= frame =================
+const k = (t, s) => [t, V(...s[0]), V(...s[1])];
+const camVP = (c0, t0, d, r = 0, u = 0) => { const dir = t0.clone().sub(c0).normalize(), rt = new THREE.Vector3().crossVectors(dir, V(0, 1, 0)).normalize(), up = new THREE.Vector3().crossVectors(rt, dir); return c0.clone().add(dir.multiplyScalar(d)).add(rt.multiplyScalar(r)).add(up.multiplyScalar(u)); };
+const Mw = v => EYE.localToWorld(v.clone());                                 // macro local → world
+const mc = (x, y, z) => [MC.x + x, MC.y + y, MC.z + z];
+const PM = D_MEM.clone().multiplyScalar(.942), NIN = D_MEM.clone().negate();
+const mp = (aN, aT2, aT1) => { const v = PM.clone().addScaledVector(NIN, aN).addScaledVector(memT2, aT2).addScaledVector(memT1, aT1).add(MC); return [v.x, v.y, v.z]; };
+const EO = EYE_OR;
+st.frame(t => {
+  const mac = inMacro(t);
+  // ---- macro state ----
+  const tip = tipAt(t); placeNeedle(tip);
+  const ndlOn = t < CUT1 || t >= A[5] - .3; for (const o of [NDL, NTIP, NSLEEVE]) o.visible = ndlOn;
+  EYE.updateMatrixWorld(true);
+  // ---- OR state: handle, hands, robot (the needle pivots about the port, scaled down from the handle) ----
+  const H = handleAt(t); const g = gripPt(t); const hand = g.clone().add(trJ(t, H.tr));
+  const off = sm(A[26], B[26], t) * (1 - sm(A[28] + .2, A[29], t));          // lets go of the handle
+  hand.add(V(0, .09 * off, -.03 * off)); if (H.tr > 0) HANDLE.position.set(-.66, .86, .4).add(trJ(t, H.tr * (off > .5 ? 0 : 1)).multiplyScalar(.9));
+  else HANDLE.position.set(-.66, .86, .4);
+  const g2 = gripPt(t);
+  surgArms(off > .02 ? hand : g2.clone().add(trJ(t, H.tr)), WREST.clone().add(V(0, .03, 0)));
+  const out = OUT0.clone().applyAxisAngle(V(1, 0, 0), H.a * .22).normalize();
+  placeRobot(out, .008);
+  setExpression(patBody, 'calm');
+  // ---------- camera ----------
+  let kf;
+  if (t < CUT1) kf = [k(0, [[.6, 1.6, 1.5], [-.3, 1.12, .02]]), k(B[0] - .2, [[.32, 1.52, 1.06], [-.24, 1.12, .03]]), k(A[1] + .35, [[.18, 2.1, .92], [-.22, 1.05, 0]]), k(CUT1, [[-.12, 1.6, .4], [-.175, 1.06, .02]])];
+  else if (t < CUT2) kf = [k(CUT1, [mc(1.5, .55, 4.7), mc(-.1, 0, -.35)]), k(B[3] - .3, [mc(.6, .35, 4.0), mc(-.2, 0, -.4)]),
+      k(A[4] + .3, [mc(.35, .3, 2.6), mc(-.55, .04, -.55)]), k(B[4], [mc(.25, .35, 2.2), mc(-.6, .05, -.58)]),
+      k(A[5] + .25, [mp(.82, .6, .1), mp(.03, 0, -.08)]), k(B[5], [mp(.8, .58, .12), mp(.05, 0, -.02)]),
+      k(A[6] + .3, [mc(-.05, .45, 1.55), mc(-.68, .08, -.62)]), k(B[6], [mc(-.1, .5, 1.45), mc(-.7, .08, -.62)]),
+      k(A[7] + .3, [mp(.75, .6, -.05), mp(.06, 0, -.18)]), k(CUT2, [mp(.72, .56, -.1), mp(.06, 0, -.18)])];
+  else if (t < CUT3) kf = [k(CUT2, [[.95, 1.45, 1.55], [.05, 1.15, .15]]), k(B[10], [[.66, 1.42, 1.22], [.0, 1.16, .15]]),
+      k(A[11] + .3, [[.35, 1.45, 1.55], [-.62, 1.02, .12]]), k(B[11], [[.25, 1.45, 1.45], [-.65, 1.0, .18]]),
+      k(A[12] + .3, [[-.05, 1.25, 1.25], [-.66, .98, .4]]), k(B[12], [[-.1, 1.24, 1.2], [-.66, .98, .4]]),
+      k(A[13] + .3, [[.28, 1.32, .88], [-.1, 1.15, .1]]), k(B[13], [[.24, 1.3, .82], [-.1, 1.14, .1]]),
+      k(A[14] + .3, [[1.5, 2.25, 2.3], [-.35, 1.0, 0]]), k(B[16], [[.7, 2.3, 2.5], [-.35, 1.0, 0]]),
+      k(A[17] + .3, [[-.08, 1.24, 1.2], [-.66, .98, .4]]), k(CUT3, [[-.12, 1.22, 1.15], [-.66, .98, .4]])];
+  else if (t < CUT4) kf = [k(CUT3, [mp(.72, .58, -.05), mp(.06, 0, -.18)]), k(CUT4, [mp(.68, .55, -.02), mp(.06, 0, -.16)])];
+  else if (t < CUT5) kf = [k(CUT4, [[-.55, 1.5, .75], [-1.5, 1.35, -.5]]), k(B[20], [[-.75, 1.45, .55], [-1.55, 1.38, -.55]]),
+      k(A[21] + .3, [[0, 1.3, 1.35], [-.66, .98, .4]]), k(B[21], [[-.08, 1.27, 1.28], [-.66, .98, .4]]),
+      k(A[22] + .2, [[-.3, 1.16, 1.0], [-.66, .98, .4]]), k(CUT5, [[-.33, 1.15, .97], [-.66, .98, .4]])];
+  else if (t < CUT6) kf = [k(CUT5, [mp(.78, .6, -.15), mp(.06, 0, -.06)]), k(CUT6, [mp(.74, .56, .05), mp(.07, 0, 0)])];
+  else if (t < CUT7) kf = [k(CUT6, [[-.1, 1.27, 1.25], [-.66, 1.0, .4]]), k(CUT7, [[-.15, 1.25, 1.15], [-.66, 1.0, .4]])];
+  else if (t < CUT8) kf = [k(CUT7, [mp(.74, .58, .08), mp(.07, 0, .02)]), k(CUT8, [mp(.7, .55, .12), mp(.07, 0, .03)])];
+  else kf = [k(CUT8, [[1.6, 2.2, 2.1], [-.35, 1.0, 0]]), k(B[28], [[1.2, 2.0, 2.2], [-.4, 1.0, 0]]), k(A[29] + .3, [[.45, 1.55, 1.1], [-.6, 1.18, .0]]), k(B[29], [[.35, 1.55, 1.0], [-.55, 1.2, 0]]),
+      k(A[30] + .3, [[.12, 1.42, -.72], [-.2, 1.04, 0]]), k(B[30], [[.08, 1.4, -.66], [-.2, 1.04, 0]]),
+      k(A[31] + .3, [[.5, 1.42, 1.55], [-.42, 1.02, .2]]), k(B[32], [[.58, 1.45, 1.62], [-.42, 1.02, .2]]),
+      k(A[33] + .3, [[.6, 1.6, 1.5], [-.3, 1.12, .02]]), k(END, [[.56, 1.59, 1.46], [-.3, 1.12, .02]])];
+  let [cp, ct] = camPath(t, kf);
+  if (Q.get('cam')) { const v = Q.get('cam').split(',').map(Number); cp = V(v[0], v[1], v[2]); ct = V(v[3], v[4], v[5]); }
+  // ---------- cards (~1.9 m from the camera, ≤ 1/3 of the frame) ----------
+  const D = 1.9;
+  CK.hair = sm(A[6], B[6], t); HC.set(t, {show: win(t, A[6], B[6] + .35, .3), pos: camVP(cp, ct, D, D * .12, D * .13), face: cp, target: null});
+  OC.set(t, {show: win(t, A[14] + .1, B[16] + .2, .3), pos: camVP(cp, ct, D, -D * .1, D * .13), face: cp, target: null});
+  CK.jred = sm(A[22], A[22] + .5, t); CK.out = sm(A[24] + .2, A[24] + .9, t);
+  FC.set(t, {show: win(t, A[21] + .2, B[25] + .2, .3), pos: camVP(cp, ct, D, D * .11, D * .13), face: cp, target: null});
+  // ---------- look ----------
+  PL.update(t, ct);
+  const rh = win(t, A[20] - .05, B[20] + .2, .3);
+  st.renderer.toneMappingExposure = (mac ? .95 : .78) * (1 - .6 * (1 - sm(.8, 2.6, t))) * (1 - .25 * rh);
+  const fov = mac ? 40 : 42;
+  return {cp, ct, fov, noFlash: true, overlay: t2 => {
+    const PJ = v => st.proj(v), c = st.ctx;
+    const tag = (v, lab, a, b, dx_, dy_) => { const [x, y, z] = PJ(v); if (z < 1) st.callout(Math.min(830, Math.max(250, x + dx_)), Math.max(470, Math.min(1130, y + dy_)), lab, x, y, win(t2, a, b, .25), 44); };
+    const dot = (v, al, r = 9, col = ACC) => { if (al < .01) return; const [x, y, z] = PJ(v); if (z > 1) return; c.save(); c.globalAlpha = al; c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = col === ACC ? 'rgba(142,166,255,.5)' : 'rgba(240,80,42,.5)'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r * 2 + 3 * Math.sin(t2 * 4), 0, 7); c.stroke(); c.restore(); };
+    const arrow = (p0, p1, al, col = ACC, w = 10) => { if (al < .01) return; const [x0, y0, z0] = PJ(p0), [x1, y1, z1] = PJ(p1); if (z0 > 1 || z1 > 1) return; const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0) * sm(0, 1, al);
+      const xe = x0 + Math.cos(a) * L, ye = y0 + Math.sin(a) * L; c.save(); c.globalAlpha = Math.min(1, al * 1.5); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x0, y0); c.lineTo(xe - Math.cos(a) * 18, ye - Math.sin(a) * 18); c.stroke();
+      c.beginPath(); c.moveTo(xe, ye); c.lineTo(xe - Math.cos(a - .5) * 34, ye - Math.sin(a - .5) * 34); c.lineTo(xe - Math.cos(a + .5) * 34, ye - Math.sin(a + .5) * 34); c.closePath(); c.fill(); c.restore(); return [xe, ye]; };
+    const line = (p0, p1, al, col, w = 7, dash = null) => { if (al < .01) return; const [x0, y0, z0] = PJ(p0), [x1, y1, z1] = PJ(p1); if (z0 > 1 || z1 > 1) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (dash) { c.setLineDash(dash); c.lineDashOffset = -t2 * 60; } c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.restore(); return [x1, y1]; };
+    const poly = (pts, al, col, w = 6) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.strokeStyle = col; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); pts.forEach((v, i) => { const [x, y] = PJ(v); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.restore(); };
+    const pill = (x, y, txt, al, col = ACC) => { if (al < .01) return; c.save(); c.globalAlpha = al; c.font = '800 46px Rubik'; c.direction = 'rtl'; const w = c.measureText(txt).width + 40; c.fillStyle = 'rgba(16,20,36,.92)'; c.beginPath(); c.roundRect(x - w / 2, y - 34, w, 68, 34); c.fill(); c.strokeStyle = col; c.lineWidth = 4; c.stroke(); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y + 2); c.restore(); };
+    if (inMacro(t2)) {
+      // light enters through the pupil and lands on the retina
+      const al = win(t2, A[3] - .2, B[3] + .3, .3); if (al > .01) { const F = D_MEM.clone().multiplyScalar(.93); for (const sy of [-1, 1]) { const s0 = Mw(V(2.4, sy * .3, -.28)), s1 = Mw(V(.77, sy * .12, -.22)), s2 = Mw(F); line(s0, s1, al, ACC, 6); line(s1, s2, al, ACC, 6); } }
+      tag(Mw(D_MEM.clone().applyAxisAngle(V(0, 1, 0), -.35).multiplyScalar(.95)), 'רשתית', A[2] + .3, B[3] + .2, -200, -240);
+      tag(Mw(D_MEM.clone().multiplyScalar(.94)), 'קרום', A[4] + .5, B[5] + .2, 210, -230);
+      // tremor: red trail of the tip
+      { const al2 = win(t2, A[7] + .3, B[9] + .2, .3); if (al2 > .01) { const pts = []; for (let i = 0; i < 26; i++) pts.push(Mw(tipAt(t2 - i * .02))); tipAt(t2); poly(pts, al2, RED, 6); tag(Mw(tipAt(t2)), 'רעד', A[7] + .5, B[9] + .2, -220, -250); tipAt(t2); } }
+      // the fraction: small light-blue arrow at the tip
+      { const al3 = win(t2, A[19] + .2, B[19] + .3, .25); if (al3 > .01) { const h0 = memEdge.clone().addScaledVector(D_MEM, -.035); const e = arrow(Mw(h0.clone().addScaledVector(D_MEM, -.06)), Mw(h0.clone().addScaledVector(D_MEM, -.06).addScaledVector(memT1, .04)), al3, ACC, 8); if (e) pill(Math.min(880, Math.max(200, e[0])), e[1] - 90, 'שבריר', al3); } }
+      // stays in place
+      { const al4 = win(t2, A[27] + .2, B[27] + .3, .25); dot(Mw(tipAt(t2)), al4, 10); tag(Mw(tipAt(t2)), 'במקום', A[27] + .3, B[27] + .3, 210, -230); }
+    } else {
+      const eye = EO.clone();
+      tag(RJ.s3.position.clone(), 'רובוט', A[10] + .2, B[10] + .2, 200, -200);
+      tag(gripPt(t2), 'ידית', A[12] + .2, B[12] + .3, -210, -200);
+      tag(PORT_OR.clone(), 'מחט', A[13] + .3, B[13] + .3, 200, -230);
+      // signal: handle → tower → robot
+      { const al = win(t2, A[13], B[13] + .3, .25); const tw = TOWER.localToWorld(V(0, 1.0, 0)); line(gripPt(t2), tw, al, ACC, 6, [16, 12]); line(tw, RJ.s3.position.clone(), al, ACC, 6, [16, 12]); }
+      // 1 cm move of the handle
+      { const al = win(t2, A[18], B[18] + .4, .25); if (al > .01) { const g0 = HGIMB.localToWorld(V(0, .12, 0)); const e = arrow(g0.clone().add(V(0, .05, 0)), g0.clone().add(V(.05, .05, 0)), al, ACC, 9); if (e) pill(Math.min(880, e[0] + 40), e[1] - 90, '1 ס"מ', al); } }
+      // tremor on the hand (red back-and-forth arrows) + the fast zigzag
+      { const al = win(t2, A[22], B[23] + .3, .25); if (al > .01) { const g0 = HGIMB.localToWorld(V(0, .14, 0)); arrow(g0, g0.clone().add(V(.035, .0, 0)), al, RED, 8); arrow(g0, g0.clone().add(V(-.035, 0, 0)), al, RED, 8); } }
+      { const al = win(t2, A[31], B[31] + .4, .25); if (al > .01) { const pts = []; for (let i = 0; i < 14; i++) pts.push(SURG_ARM.hR.getWorldPosition(new THREE.Vector3()).add(trJ(t2 - i * .02, .012).sub(trJ(t2, .012)))); poly(pts, al, RED, 6); tag(SURG_ARM.hR.getWorldPosition(new THREE.Vector3()), 'רועדת', A[31] + .1, B[31] + .4, -210, -220); } }
+      { const al = win(t2, A[32] - .1, B[32] + .4, .25); dot(PORT_OR.clone(), al, 11); tag(PORT_OR.clone(), 'יציבה', A[32], B[32] + .4, 210, -240); }
+      // letting go
+      { const al = win(t2, A[26] + .3, B[26] + .3, .25); const g0 = HGIMB.localToWorld(V(0, .14, 0)); arrow(g0.clone().add(V(0, .03, 0)), g0.clone().add(V(0, .1, 0)), al, ACC, 8); }
+    }
+  }};
+});
+st.ready();
+</script></body></html>
